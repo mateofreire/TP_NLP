@@ -1,0 +1,177 @@
+{"task": "t5_factual", "prompt": "The capital of France is", "answer": " Paris", "distractors": [" Madrid", " Budapest", " Prague"]}
+{"task": "t5_factual", "prompt": "The capital city of France is", "answer": " Paris", "distractors": [" Oslo", " Budapest", " Prague"]}
+{"task": "t5_factual", "prompt": "France's capital city is", "answer": " Paris", "distractors": [" Brussels", " Moscow", " Belgrade"]}
+{"task": "t5_factual", "prompt": "The capital of Germany is", "answer": " Berlin", "distractors": [" Helsinki", " Rome", " Moscow"]}
+{"task": "t5_factual", "prompt": "The capital city of Germany is", "answer": " Berlin", "distractors": [" Dublin", " Sofia", " Brussels"]}
+{"task": "t5_factual", "prompt": "Germany's capital city is", "answer": " Berlin", "distractors": [" Athens", " Sofia", " Brussels"]}
+{"task": "t5_factual", "prompt": "The capital of Italy is", "answer": " Rome", "distractors": [" Sofia", " Stockholm", " Dublin"]}
+{"task": "t5_factual", "prompt": "The capital city of Italy is", "answer": " Rome", "distractors": [" Budapest", " Vienna", " Prague"]}
+{"task": "t5_factual", "prompt": "Italy's capital city is", "answer": " Rome", "distractors": [" Moscow", " Belgrade", " Paris"]}
+{"task": "t5_factual", "prompt": "The capital of Spain is", "answer": " Madrid", "distractors": [" Dublin", " Prague", " Bucharest"]}
+{"task": "t5_factual", "prompt": "The capital city of Spain is", "answer": " Madrid", "distractors": [" Vienna", " Rome", " Warsaw"]}
+{"task": "t5_factual", "prompt": "Spain's capital city is", "answer": " Madrid", "distractors": [" Stockholm", " Berlin", " Belgrade"]}
+{"task": "t5_factual", "prompt": "The capital of Greece is", "answer": " Athens", "distractors": [" Reykjavik", " Copenhagen", " Moscow"]}
+{"task": "t5_factual", "prompt": "The capital city of Greece is", "answer": " Athens", "distractors": [" Berlin", " Brussels", " Helsinki"]}
+{"task": "t5_factual", "prompt": "Greece's capital city is", "answer": " Athens", "distractors": [" Sofia", " Vienna", " Bucharest"]}
+{"task": "t5_factual", "prompt": "The capital of Portugal is", "answer": " Lisbon", "distractors": [" Rome", " Warsaw", " Bucharest"]}
+{"task": "t5_factual", "prompt": "The capital city of Portugal is", "answer": " Lisbon", "distractors": [" Bern", " Berlin", " Budapest"]}
+{"task": "t5_factual", "prompt": "Portugal's capital city is", "answer": " Lisbon", "distractors": [" Rome", " Budapest", " Moscow"]}
+{"task": "t5_factual", "prompt": "The capital of Ireland is", "answer": " Dublin", "distractors": [" Amsterdam", " Bern", " Oslo"]}
+{"task": "t5_factual", "prompt": "The capital city of Ireland is", "answer": " Dublin", "distractors": [" Reykjavik", " Vienna", " Paris"]}
+{"task": "t5_factual", "prompt": "Ireland's capital city is", "answer": " Dublin", "distractors": [" Bern", " Zagreb", " Budapest"]}
+{"task": "t5_factual", "prompt": "The capital of Norway is", "answer": " Oslo", "distractors": [" Bern", " Moscow", " Amsterdam"]}
+{"task": "t5_factual", "prompt": "The capital city of Norway is", "answer": " Oslo", "distractors": [" Bern", " Belgrade", " Sofia"]}
+{"task": "t5_factual", "prompt": "Norway's capital city is", "answer": " Oslo", "distractors": [" Budapest", " Dublin", " Berlin"]}
+{"task": "t5_factual", "prompt": "The capital of Sweden is", "answer": " Stockholm", "distractors": [" Moscow", " Oslo", " Berlin"]}
+{"task": "t5_factual", "prompt": "The capital city of Sweden is", "answer": " Stockholm", "distractors": [" Copenhagen", " Bern", " Budapest"]}
+{"task": "t5_factual", "prompt": "Sweden's capital city is", "answer": " Stockholm", "distractors": [" Amsterdam", " Warsaw", " Brussels"]}
+{"task": "t5_factual", "prompt": "The capital of Finland is", "answer": " Helsinki", "distractors": [" Budapest", " Madrid", " Brussels"]}
+{"task": "t5_factual", "prompt": "The capital city of Finland is", "answer": " Helsinki", "distractors": [" Amsterdam", " Copenhagen", " Prague"]}
+{"task": "t5_factual", "prompt": "Finland's capital city is", "answer": " Helsinki", "distractors": [" Dublin", " Paris", " Sofia"]}
+{"task": "t5_factual", "prompt": "The capital of Denmark is", "answer": " Copenhagen", "distractors": [" Stockholm", " Budapest", " Bucharest"]}
+{"task": "t5_factual", "prompt": "The capital city of Denmark is", "answer": " Copenhagen", "distractors": [" Dublin", " Zagreb", " Brussels"]}
+{"task": "t5_factual", "prompt": "Denmark's capital city is", "answer": " Copenhagen", "distractors": [" Rome", " Warsaw", " Budapest"]}
+{"task": "t5_factual", "prompt": "The capital of Poland is", "answer": " Warsaw", "distractors": [" Prague", " Bucharest", " Paris"]}
+{"task": "t5_factual", "prompt": "The capital city of Poland is", "answer": " Warsaw", "distractors": [" Budapest", " Amsterdam", " Oslo"]}
+{"task": "t5_factual", "prompt": "Poland's capital city is", "answer": " Warsaw", "distractors": [" Paris", " Reykjavik", " Lisbon"]}
+{"task": "t5_factual", "prompt": "The capital of Austria is", "answer": " Vienna", "distractors": [" Bucharest", " Bern", " Belgrade"]}
+{"task": "t5_factual", "prompt": "The capital city of Austria is", "answer": " Vienna", "distractors": [" Bucharest", " Belgrade", " Oslo"]}
+{"task": "t5_factual", "prompt": "Austria's capital city is", "answer": " Vienna", "distractors": [" Bern", " Dublin", " Prague"]}
+{"task": "t5_factual", "prompt": "The capital of Hungary is", "answer": " Budapest", "distractors": [" Helsinki", " Bern", " Zagreb"]}
+{"task": "t5_factual", "prompt": "The capital city of Hungary is", "answer": " Budapest", "distractors": [" Prague", " Oslo", " Madrid"]}
+{"task": "t5_factual", "prompt": "Hungary's capital city is", "answer": " Budapest", "distractors": [" Dublin", " Bern", " Bucharest"]}
+{"task": "t5_factual", "prompt": "The capital of Belgium is", "answer": " Brussels", "distractors": [" Oslo", " Warsaw", " Dublin"]}
+{"task": "t5_factual", "prompt": "The capital city of Belgium is", "answer": " Brussels", "distractors": [" Bern", " Amsterdam", " Bucharest"]}
+{"task": "t5_factual", "prompt": "Belgium's capital city is", "answer": " Brussels", "distractors": [" Warsaw", " Helsinki", " Zagreb"]}
+{"task": "t5_factual", "prompt": "The capital of Netherlands is", "answer": " Amsterdam", "distractors": [" Reykjavik", " Athens", " Rome"]}
+{"task": "t5_factual", "prompt": "The capital city of Netherlands is", "answer": " Amsterdam", "distractors": [" Helsinki", " Bucharest", " Stockholm"]}
+{"task": "t5_factual", "prompt": "Netherlands's capital city is", "answer": " Amsterdam", "distractors": [" Helsinki", " Vienna", " Madrid"]}
+{"task": "t5_factual", "prompt": "The capital of Czech Republic is", "answer": " Prague", "distractors": [" Amsterdam", " Brussels", " Belgrade"]}
+{"task": "t5_factual", "prompt": "The capital city of Czech Republic is", "answer": " Prague", "distractors": [" Moscow", " Budapest", " Warsaw"]}
+{"task": "t5_factual", "prompt": "Czech Republic's capital city is", "answer": " Prague", "distractors": [" Sofia", " Bern", " Rome"]}
+{"task": "t5_factual", "prompt": "The capital of Switzerland is", "answer": " Bern", "distractors": [" Zagreb", " Vienna", " Belgrade"]}
+{"task": "t5_factual", "prompt": "The capital city of Switzerland is", "answer": " Bern", "distractors": [" Stockholm", " Madrid", " Berlin"]}
+{"task": "t5_factual", "prompt": "Switzerland's capital city is", "answer": " Bern", "distractors": [" Moscow", " Stockholm", " Reykjavik"]}
+{"task": "t5_factual", "prompt": "The capital of Romania is", "answer": " Bucharest", "distractors": [" Prague", " Madrid", " Rome"]}
+{"task": "t5_factual", "prompt": "The capital city of Romania is", "answer": " Bucharest", "distractors": [" Oslo", " Brussels", " Athens"]}
+{"task": "t5_factual", "prompt": "Romania's capital city is", "answer": " Bucharest", "distractors": [" Vienna", " Dublin", " Warsaw"]}
+{"task": "t5_factual", "prompt": "The capital of Bulgaria is", "answer": " Sofia", "distractors": [" Brussels", " Stockholm", " Warsaw"]}
+{"task": "t5_factual", "prompt": "The capital city of Bulgaria is", "answer": " Sofia", "distractors": [" Athens", " Amsterdam", " Lisbon"]}
+{"task": "t5_factual", "prompt": "Bulgaria's capital city is", "answer": " Sofia", "distractors": [" Helsinki", " Athens", " Paris"]}
+{"task": "t5_factual", "prompt": "The capital of Serbia is", "answer": " Belgrade", "distractors": [" Sofia", " Stockholm", " Vienna"]}
+{"task": "t5_factual", "prompt": "The capital city of Serbia is", "answer": " Belgrade", "distractors": [" Moscow", " Bern", " Athens"]}
+{"task": "t5_factual", "prompt": "Serbia's capital city is", "answer": " Belgrade", "distractors": [" Berlin", " Prague", " Vienna"]}
+{"task": "t5_factual", "prompt": "The capital of Croatia is", "answer": " Zagreb", "distractors": [" Vienna", " Bern", " Paris"]}
+{"task": "t5_factual", "prompt": "The capital city of Croatia is", "answer": " Zagreb", "distractors": [" Dublin", " Copenhagen", " Warsaw"]}
+{"task": "t5_factual", "prompt": "Croatia's capital city is", "answer": " Zagreb", "distractors": [" Vienna", " Copenhagen", " Stockholm"]}
+{"task": "t5_factual", "prompt": "The capital of Iceland is", "answer": " Reykjavik", "distractors": [" Oslo", " Moscow", " Amsterdam"]}
+{"task": "t5_factual", "prompt": "The capital city of Iceland is", "answer": " Reykjavik", "distractors": [" Copenhagen", " Helsinki", " Bucharest"]}
+{"task": "t5_factual", "prompt": "Iceland's capital city is", "answer": " Reykjavik", "distractors": [" Copenhagen", " Lisbon", " Sofia"]}
+{"task": "t5_factual", "prompt": "The capital of Russia is", "answer": " Moscow", "distractors": [" Paris", " Reykjavik", " Stockholm"]}
+{"task": "t5_factual", "prompt": "The capital city of Russia is", "answer": " Moscow", "distractors": [" Lisbon", " Berlin", " Madrid"]}
+{"task": "t5_factual", "prompt": "Russia's capital city is", "answer": " Moscow", "distractors": [" Vienna", " Bucharest", " Lisbon"]}
+{"task": "t5_factual", "prompt": "The capital of Argentina is", "answer": " Buenos Aires", "distractors": [" Bogota", " Montevideo", " Santiago"]}
+{"task": "t5_factual", "prompt": "The capital city of Argentina is", "answer": " Buenos Aires", "distractors": [" Havana", " Caracas", " Kingston"]}
+{"task": "t5_factual", "prompt": "Argentina's capital city is", "answer": " Buenos Aires", "distractors": [" Bogota", " Mexico City", " Caracas"]}
+{"task": "t5_factual", "prompt": "The capital of Peru is", "answer": " Lima", "distractors": [" Quito", " Bogota", " Caracas"]}
+{"task": "t5_factual", "prompt": "The capital city of Peru is", "answer": " Lima", "distractors": [" Kingston", " Buenos Aires", " Caracas"]}
+{"task": "t5_factual", "prompt": "Peru's capital city is", "answer": " Lima", "distractors": [" Ottawa", " Buenos Aires", " Havana"]}
+{"task": "t5_factual", "prompt": "The capital of Chile is", "answer": " Santiago", "distractors": [" Kingston", " Montevideo", " Quito"]}
+{"task": "t5_factual", "prompt": "The capital city of Chile is", "answer": " Santiago", "distractors": [" Mexico City", " Kingston", " Montevideo"]}
+{"task": "t5_factual", "prompt": "Chile's capital city is", "answer": " Santiago", "distractors": [" Montevideo", " Quito", " Lima"]}
+{"task": "t5_factual", "prompt": "The capital of Colombia is", "answer": " Bogota", "distractors": [" Havana", " Lima", " Kingston"]}
+{"task": "t5_factual", "prompt": "The capital city of Colombia is", "answer": " Bogota", "distractors": [" Buenos Aires", " Lima", " Kingston"]}
+{"task": "t5_factual", "prompt": "Colombia's capital city is", "answer": " Bogota", "distractors": [" Buenos Aires", " Lima", " Montevideo"]}
+{"task": "t5_factual", "prompt": "The capital of Venezuela is", "answer": " Caracas", "distractors": [" Mexico City", " Montevideo", " Kingston"]}
+{"task": "t5_factual", "prompt": "The capital city of Venezuela is", "answer": " Caracas", "distractors": [" Montevideo", " Havana", " Kingston"]}
+{"task": "t5_factual", "prompt": "Venezuela's capital city is", "answer": " Caracas", "distractors": [" Kingston", " Mexico City", " Buenos Aires"]}
+{"task": "t5_factual", "prompt": "The capital of Cuba is", "answer": " Havana", "distractors": [" Ottawa", " Kingston", " Buenos Aires"]}
+{"task": "t5_factual", "prompt": "The capital city of Cuba is", "answer": " Havana", "distractors": [" Santiago", " Montevideo", " Bogota"]}
+{"task": "t5_factual", "prompt": "Cuba's capital city is", "answer": " Havana", "distractors": [" Caracas", " Quito", " Kingston"]}
+{"task": "t5_factual", "prompt": "The capital of Mexico is", "answer": " Mexico City", "distractors": [" Bogota", " Montevideo", " Havana"]}
+{"task": "t5_factual", "prompt": "The capital city of Mexico is", "answer": " Mexico City", "distractors": [" Havana", " Montevideo", " Ottawa"]}
+{"task": "t5_factual", "prompt": "Mexico's capital city is", "answer": " Mexico City", "distractors": [" Santiago", " Quito", " Lima"]}
+{"task": "t5_factual", "prompt": "The capital of Canada is", "answer": " Ottawa", "distractors": [" Quito", " Mexico City", " Montevideo"]}
+{"task": "t5_factual", "prompt": "The capital city of Canada is", "answer": " Ottawa", "distractors": [" Lima", " Bogota", " Caracas"]}
+{"task": "t5_factual", "prompt": "Canada's capital city is", "answer": " Ottawa", "distractors": [" Kingston", " Mexico City", " Bogota"]}
+{"task": "t5_factual", "prompt": "The capital of Uruguay is", "answer": " Montevideo", "distractors": [" Lima", " Mexico City", " Bogota"]}
+{"task": "t5_factual", "prompt": "The capital city of Uruguay is", "answer": " Montevideo", "distractors": [" Ottawa", " Quito", " Bogota"]}
+{"task": "t5_factual", "prompt": "Uruguay's capital city is", "answer": " Montevideo", "distractors": [" Kingston", " Caracas", " Buenos Aires"]}
+{"task": "t5_factual", "prompt": "The capital of Ecuador is", "answer": " Quito", "distractors": [" Caracas", " Mexico City", " Montevideo"]}
+{"task": "t5_factual", "prompt": "The capital city of Ecuador is", "answer": " Quito", "distractors": [" Havana", " Caracas", " Buenos Aires"]}
+{"task": "t5_factual", "prompt": "Ecuador's capital city is", "answer": " Quito", "distractors": [" Bogota", " Caracas", " Mexico City"]}
+{"task": "t5_factual", "prompt": "The capital of Jamaica is", "answer": " Kingston", "distractors": [" Bogota", " Lima", " Havana"]}
+{"task": "t5_factual", "prompt": "The capital city of Jamaica is", "answer": " Kingston", "distractors": [" Buenos Aires", " Santiago", " Ottawa"]}
+{"task": "t5_factual", "prompt": "Jamaica's capital city is", "answer": " Kingston", "distractors": [" Havana", " Buenos Aires", " Lima"]}
+{"task": "t5_factual", "prompt": "The capital of Japan is", "answer": " Tokyo", "distractors": [" Beijing", " Jakarta", " Seoul"]}
+{"task": "t5_factual", "prompt": "The capital city of Japan is", "answer": " Tokyo", "distractors": [" Kabul", " Seoul", " Islamabad"]}
+{"task": "t5_factual", "prompt": "Japan's capital city is", "answer": " Tokyo", "distractors": [" Kabul", " Bangkok", " New Delhi"]}
+{"task": "t5_factual", "prompt": "The capital of China is", "answer": " Beijing", "distractors": [" Tokyo", " Canberra", " Seoul"]}
+{"task": "t5_factual", "prompt": "The capital city of China is", "answer": " Beijing", "distractors": [" Manila", " Hanoi", " Islamabad"]}
+{"task": "t5_factual", "prompt": "China's capital city is", "answer": " Beijing", "distractors": [" Jakarta", " Manila", " Islamabad"]}
+{"task": "t5_factual", "prompt": "The capital of India is", "answer": " New Delhi", "distractors": [" Manila", " Canberra", " Kabul"]}
+{"task": "t5_factual", "prompt": "The capital city of India is", "answer": " New Delhi", "distractors": [" Islamabad", " Bangkok", " Tokyo"]}
+{"task": "t5_factual", "prompt": "India's capital city is", "answer": " New Delhi", "distractors": [" Kabul", " Jakarta", " Hanoi"]}
+{"task": "t5_factual", "prompt": "The capital of Thailand is", "answer": " Bangkok", "distractors": [" Manila", " Hanoi", " Kabul"]}
+{"task": "t5_factual", "prompt": "The capital city of Thailand is", "answer": " Bangkok", "distractors": [" Manila", " Canberra", " Kabul"]}
+{"task": "t5_factual", "prompt": "Thailand's capital city is", "answer": " Bangkok", "distractors": [" Tokyo", " Manila", " Kabul"]}
+{"task": "t5_factual", "prompt": "The capital of Vietnam is", "answer": " Hanoi", "distractors": [" Manila", " Jakarta", " Canberra"]}
+{"task": "t5_factual", "prompt": "The capital city of Vietnam is", "answer": " Hanoi", "distractors": [" Kabul", " Canberra", " Manila"]}
+{"task": "t5_factual", "prompt": "Vietnam's capital city is", "answer": " Hanoi", "distractors": [" Islamabad", " Wellington", " Beijing"]}
+{"task": "t5_factual", "prompt": "The capital of Indonesia is", "answer": " Jakarta", "distractors": [" Beijing", " Islamabad", " New Delhi"]}
+{"task": "t5_factual", "prompt": "The capital city of Indonesia is", "answer": " Jakarta", "distractors": [" Canberra", " Hanoi", " Kabul"]}
+{"task": "t5_factual", "prompt": "Indonesia's capital city is", "answer": " Jakarta", "distractors": [" Hanoi", " Beijing", " Canberra"]}
+{"task": "t5_factual", "prompt": "The capital of Philippines is", "answer": " Manila", "distractors": [" New Delhi", " Bangkok", " Jakarta"]}
+{"task": "t5_factual", "prompt": "The capital city of Philippines is", "answer": " Manila", "distractors": [" New Delhi", " Bangkok", " Islamabad"]}
+{"task": "t5_factual", "prompt": "Philippines's capital city is", "answer": " Manila", "distractors": [" Hanoi", " Seoul", " Bangkok"]}
+{"task": "t5_factual", "prompt": "The capital of South Korea is", "answer": " Seoul", "distractors": [" Islamabad", " Beijing", " Hanoi"]}
+{"task": "t5_factual", "prompt": "The capital city of South Korea is", "answer": " Seoul", "distractors": [" Kabul", " Tokyo", " Islamabad"]}
+{"task": "t5_factual", "prompt": "South Korea's capital city is", "answer": " Seoul", "distractors": [" Wellington", " Jakarta", " New Delhi"]}
+{"task": "t5_factual", "prompt": "The capital of Afghanistan is", "answer": " Kabul", "distractors": [" New Delhi", " Islamabad", " Seoul"]}
+{"task": "t5_factual", "prompt": "The capital city of Afghanistan is", "answer": " Kabul", "distractors": [" Wellington", " Bangkok", " Canberra"]}
+{"task": "t5_factual", "prompt": "Afghanistan's capital city is", "answer": " Kabul", "distractors": [" Manila", " Tokyo", " New Delhi"]}
+{"task": "t5_factual", "prompt": "The capital of Pakistan is", "answer": " Islamabad", "distractors": [" New Delhi", " Hanoi", " Beijing"]}
+{"task": "t5_factual", "prompt": "The capital city of Pakistan is", "answer": " Islamabad", "distractors": [" Tokyo", " Kabul", " Hanoi"]}
+{"task": "t5_factual", "prompt": "Pakistan's capital city is", "answer": " Islamabad", "distractors": [" Manila", " Tokyo", " Canberra"]}
+{"task": "t5_factual", "prompt": "The capital of Australia is", "answer": " Canberra", "distractors": [" Tokyo", " New Delhi", " Bangkok"]}
+{"task": "t5_factual", "prompt": "The capital city of Australia is", "answer": " Canberra", "distractors": [" Bangkok", " Tokyo", " Hanoi"]}
+{"task": "t5_factual", "prompt": "Australia's capital city is", "answer": " Canberra", "distractors": [" Kabul", " Seoul", " Manila"]}
+{"task": "t5_factual", "prompt": "The capital of New Zealand is", "answer": " Wellington", "distractors": [" Tokyo", " Kabul", " Beijing"]}
+{"task": "t5_factual", "prompt": "The capital city of New Zealand is", "answer": " Wellington", "distractors": [" Islamabad", " Jakarta", " Bangkok"]}
+{"task": "t5_factual", "prompt": "New Zealand's capital city is", "answer": " Wellington", "distractors": [" New Delhi", " Islamabad", " Bangkok"]}
+{"task": "t5_factual", "prompt": "The capital of Egypt is", "answer": " Cairo", "distractors": [" Abuja", " Accra", " Beirut"]}
+{"task": "t5_factual", "prompt": "The capital city of Egypt is", "answer": " Cairo", "distractors": [" Riyadh", " Nairobi", " Accra"]}
+{"task": "t5_factual", "prompt": "Egypt's capital city is", "answer": " Cairo", "distractors": [" Accra", " Ankara", " Damascus"]}
+{"task": "t5_factual", "prompt": "The capital of Kenya is", "answer": " Nairobi", "distractors": [" Accra", " Ankara", " Tehran"]}
+{"task": "t5_factual", "prompt": "The capital city of Kenya is", "answer": " Nairobi", "distractors": [" Tehran", " Beirut", " Rabat"]}
+{"task": "t5_factual", "prompt": "Kenya's capital city is", "answer": " Nairobi", "distractors": [" Baghdad", " Rabat", " Beirut"]}
+{"task": "t5_factual", "prompt": "The capital of Nigeria is", "answer": " Abuja", "distractors": [" Cairo", " Beirut", " Rabat"]}
+{"task": "t5_factual", "prompt": "The capital city of Nigeria is", "answer": " Abuja", "distractors": [" Damascus", " Rabat", " Baghdad"]}
+{"task": "t5_factual", "prompt": "Nigeria's capital city is", "answer": " Abuja", "distractors": [" Damascus", " Tehran", " Baghdad"]}
+{"task": "t5_factual", "prompt": "The capital of Turkey is", "answer": " Ankara", "distractors": [" Addis Ababa", " Nairobi", " Damascus"]}
+{"task": "t5_factual", "prompt": "The capital city of Turkey is", "answer": " Ankara", "distractors": [" Baghdad", " Cairo", " Addis Ababa"]}
+{"task": "t5_factual", "prompt": "Turkey's capital city is", "answer": " Ankara", "distractors": [" Nairobi", " Cairo", " Accra"]}
+{"task": "t5_factual", "prompt": "The capital of Iran is", "answer": " Tehran", "distractors": [" Abuja", " Cairo", " Baghdad"]}
+{"task": "t5_factual", "prompt": "The capital city of Iran is", "answer": " Tehran", "distractors": [" Abuja", " Cairo", " Ankara"]}
+{"task": "t5_factual", "prompt": "Iran's capital city is", "answer": " Tehran", "distractors": [" Rabat", " Abuja", " Beirut"]}
+{"task": "t5_factual", "prompt": "The capital of Iraq is", "answer": " Baghdad", "distractors": [" Cairo", " Riyadh", " Tehran"]}
+{"task": "t5_factual", "prompt": "The capital city of Iraq is", "answer": " Baghdad", "distractors": [" Beirut", " Ankara", " Rabat"]}
+{"task": "t5_factual", "prompt": "Iraq's capital city is", "answer": " Baghdad", "distractors": [" Riyadh", " Damascus", " Accra"]}
+{"task": "t5_factual", "prompt": "The capital of Saudi Arabia is", "answer": " Riyadh", "distractors": [" Beirut", " Nairobi", " Ankara"]}
+{"task": "t5_factual", "prompt": "The capital city of Saudi Arabia is", "answer": " Riyadh", "distractors": [" Addis Ababa", " Nairobi", " Beirut"]}
+{"task": "t5_factual", "prompt": "Saudi Arabia's capital city is", "answer": " Riyadh", "distractors": [" Cairo", " Ankara", " Tehran"]}
+{"task": "t5_factual", "prompt": "The capital of Syria is", "answer": " Damascus", "distractors": [" Nairobi", " Riyadh", " Baghdad"]}
+{"task": "t5_factual", "prompt": "The capital city of Syria is", "answer": " Damascus", "distractors": [" Rabat", " Riyadh", " Tehran"]}
+{"task": "t5_factual", "prompt": "Syria's capital city is", "answer": " Damascus", "distractors": [" Addis Ababa", " Baghdad", " Nairobi"]}
+{"task": "t5_factual", "prompt": "The capital of Lebanon is", "answer": " Beirut", "distractors": [" Addis Ababa", " Rabat", " Accra"]}
+{"task": "t5_factual", "prompt": "The capital city of Lebanon is", "answer": " Beirut", "distractors": [" Addis Ababa", " Cairo", " Nairobi"]}
+{"task": "t5_factual", "prompt": "Lebanon's capital city is", "answer": " Beirut", "distractors": [" Accra", " Ankara", " Damascus"]}
+{"task": "t5_factual", "prompt": "The capital of Morocco is", "answer": " Rabat", "distractors": [" Cairo", " Riyadh", " Ankara"]}
+{"task": "t5_factual", "prompt": "The capital city of Morocco is", "answer": " Rabat", "distractors": [" Ankara", " Tehran", " Baghdad"]}
+{"task": "t5_factual", "prompt": "Morocco's capital city is", "answer": " Rabat", "distractors": [" Cairo", " Baghdad", " Nairobi"]}
+{"task": "t5_factual", "prompt": "The capital of Ethiopia is", "answer": " Addis Ababa", "distractors": [" Cairo", " Baghdad", " Abuja"]}
+{"task": "t5_factual", "prompt": "The capital city of Ethiopia is", "answer": " Addis Ababa", "distractors": [" Accra", " Beirut", " Ankara"]}
+{"task": "t5_factual", "prompt": "Ethiopia's capital city is", "answer": " Addis Ababa", "distractors": [" Baghdad", " Tehran", " Cairo"]}
+{"task": "t5_factual", "prompt": "The capital of Ghana is", "answer": " Accra", "distractors": [" Ankara", " Beirut", " Addis Ababa"]}
+{"task": "t5_factual", "prompt": "The capital city of Ghana is", "answer": " Accra", "distractors": [" Addis Ababa", " Rabat", " Damascus"]}
+{"task": "t5_factual", "prompt": "Ghana's capital city is", "answer": " Accra", "distractors": [" Nairobi", " Beirut", " Damascus"]}
