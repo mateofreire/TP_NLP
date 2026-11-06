@@ -1,0 +1,200 @@
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": true, "prompt": "( < > [ [ ] ] < > ) <", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 3, "shortcut_ok": true, "prompt": "[ [ ( ) ] ] [ ] ( { (", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": true, "prompt": "[ { < > { } } [", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "[ ( ) ( ) ] { ( )", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": true, "prompt": "< [ [ ] ] < >", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": true, "prompt": "< < > ( [ ] ) [", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": true, "prompt": "< > < { { } { } { } } (", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": true, "prompt": "( < ( ) > ) < > < [", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "{ ( { } ) } < { ( )", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": true, "prompt": "( < > < > ) ( ) (", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": true, "prompt": "< > [ ] < ( ) > < > [", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": true, "prompt": "( ) < > [ ] ( [", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 3, "shortcut_ok": true, "prompt": "( ( < > ) ) [ ] { { (", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 3, "shortcut_ok": true, "prompt": "< > < < > < {", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": true, "prompt": "< [ [ ] < > [ ] ] > < [", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": true, "prompt": "( ( ) ) < [ ( ) ] > {", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 3, "shortcut_ok": true, "prompt": "( ) ( { ( ) } { { } [", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "{ ( ) } [ ] < [ ( )", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": true, "prompt": "< > { } ( < { } < >", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "( ) [ ] { ( { }", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": true, "prompt": "[ [ ] < > ] [ <", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "< < { } > [ < > ( ) < >", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": true, "prompt": "[ ] { } ( ) { } [ (", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": true, "prompt": "{ ( { } ( ) ( ) ( )", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "< > < [ { } < > < >", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": true, "prompt": "< > [ ] { < > } < <", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": true, "prompt": "< [ ] { } < > <", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "( ) [ ( [ ] < > )", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 3, "shortcut_ok": true, "prompt": "< > ( ) [ [ < > { } [", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": true, "prompt": "{ { } } < <", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "( < ( ) ( ) { }", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 3, "shortcut_ok": true, "prompt": "( [ ] [ ] ) [ ] { ( <", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": true, "prompt": "[ ] < > ( ) { < { } >", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 3, "shortcut_ok": true, "prompt": "< > { [ ( ) ] { ( ) <", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": true, "prompt": "[ [ < > ] ] { [ [ ]", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": true, "prompt": "[ ] ( [ ] ) < > { <", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": true, "prompt": "( ) ( ) ( ( ) ( )", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": true, "prompt": "{ } < ( < > ) > <", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": true, "prompt": "[ { { } } ] < > ( <", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": true, "prompt": "( { [ ] } ) [ ] [", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": true, "prompt": "{ } { } { { } } [ (", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": true, "prompt": "( ) { } ( ) { <", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "< < ( ) < > > { }", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": true, "prompt": "{ [ ] [ ] } < > { < > {", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": true, "prompt": "{ ( ) } { < > } [", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": true, "prompt": "{ } { [ { } ] ( { } ) <", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": true, "prompt": "[ ] < > [ { } < > ] [", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 3, "shortcut_ok": true, "prompt": "[ ] { < > ( {", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": true, "prompt": "[ ] [ ] < ( ) > [ [", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "< { < > ( ) }", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": true, "prompt": "< < { } ( ) { } > (", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": true, "prompt": "( ) [ { } [", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "[ ( { } { } ) { < >", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": true, "prompt": "{ } [ ( ) { < > { }", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": true, "prompt": "< > { } ( ( [ ] ( )", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "[ ] { } { } { [ ]", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": true, "prompt": "( ) [ < > ] { {", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": true, "prompt": "[ ] < { } > < ( ) { { }", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "< ( { } ) > [ [ { } ]", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": true, "prompt": "{ } ( ) ( ( ) < { } > [", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "( ( ) [ [ ] < > < > ]", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": true, "prompt": "< ( ) > [ ] < > { <", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "( ) { } ( < > { } < { }", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": true, "prompt": "[ ( ) ( [ ] ) [ ] ] <", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": true, "prompt": "{ < > } ( ) { <", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "< > { ( < >", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "[ ( ( ) [ ]", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "< > { < [ ] > < [ ] >", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "{ } < > < [ ( )", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "( ) [ ( ) ] < > [ [ ( )", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "{ } [ < < > > < [ ]", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "( ) [ { { } } < >", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "< ( { } ) ( [ ] )", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "{ { [ ] ( )", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "{ } < [ { }", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "( ( ) { < >", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "[ < > ( < >", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "[ ] ( ) < < ( ) >", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "[ { [ ] { } }", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "< > [ ( ) [ ] ] { [ ( )", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "[ < < > ( ) { } >", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "[ ] [ [ ] [ ( ) ]", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "( ) < > [ ] [ ] { [ ]", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "[ { ( ) < > < >", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "( ) < ( { }", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "{ } ( < [ ]", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "( ) [ ( [ ] { } )", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "{ < [ ] ( )", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "{ } { } < ( < > < > < >", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "{ { < > { } } [ ( ) ]", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "( ) < > { } { } ( ( < >", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "< < ( ) > [ ]", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "( ) ( ) ( ) [ [ < >", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "( ( ) ) < > { { ( )", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "{ [ < > { }", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "[ < > ] ( { ( ) < > }", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "[ < [ ] < > > [ ] < >", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "< > < > ( ( [ ] { }", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "( ) [ ( [ ]", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "( ) < < [ ]", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "[ ] < [ [ ] ] [ ] [ ]", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "< > < ( ) { < >", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "{ { } ( < > [ ]", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "[ { [ ] ( ) < >", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "{ } < ( ( ) ) > [ < { }", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "{ { ( ) ( )", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "[ { } { < >", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "< > { } < [ < >", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "( { [ ] < > }", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "[ { ( ) { } }", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "( ) < [ ] [ ( )", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "[ < > ] < { ( ) [ ] }", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "( { } < ( )", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "[ ( < > { } [ ]", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "( < [ ] [ ] < > [ ]", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "( ) { [ ] ( < >", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "[ ] { { } < > ( { }", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "< < { } [ ] >", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "< < > > [ ( { }", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "[ ] ( ) < { }", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "[ ] < < ( )", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "[ { } ] ( { [ ]", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "{ } [ ] [ { [ ]", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "< [ ( ) ] > { ( < >", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "< ( ) [ ] > < ( ) ( )", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "[ ( ( ) ) ] [ [ ( ) ( )", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "{ { } ( ) } ( < > [ ( )", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "{ } < [ ( )", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "{ } { } ( ) [ { }", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "{ } < > ( ) < > { [ ]", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "( ) ( [ [ ] ] [ [ ] ( )", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "( { } ) [ < > < >", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "< [ ] > < < < > < > ( )", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "[ ] { } < ( ) [ ]", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "( < ( ) { } >", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "[ ] { [ ( ) ] ( [ ] )", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "{ } { } { } ( < ( )", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "[ [ ] [ ( ) { } ] < >", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "< [ [ ] ] { }", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "[ ( { } < >", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "( ( ) ) { < >", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "{ } ( < { } >", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "< { } { < >", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "< < [ ] > [ ] [ ]", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "{ { } } ( ) < { [ ]", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "< < > > ( ( ( ) < >", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "( < > ( < >", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "[ [ [ ] ] [ ] < >", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "( ) ( { [ ]", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "( { [ ] ( ) } { }", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "[ ( [ ] ) < ( ) ( ) >", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "{ } [ [ ( ) { } ]", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "( ) [ ( ) ] { < < > ( )", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "( ) [ ] [ { } ( ) < { }", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "< > ( [ { } ] [ ]", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "{ { [ ] } ( < >", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "< { } > { } { { [ ]", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "( [ ] [ < >", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "[ { } ] < ( )", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "{ } < [ ] > { } { { ( )", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "( ( ) < ( )", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "{ } [ ] { { ( )", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "< [ { } { } ] ( { }", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "[ < > ] < < { } [ ] [ ]", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "[ { { } } ( )", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "( ) [ < [ ] [ ] ( ) [ ]", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "< < < > < > [ ] >", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "{ } [ [ { }", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "[ ( ) ] { { < >", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "( ) < > ( ( { }", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "( [ < > { } ]", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "( { } ) [ { } < { } >", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "( ) < > [ { { } < > }", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "( ) [ [ { } < >", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "( ) < ( [ ] < > < >", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "< { { } } [ ]", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "( ) [ < ( ) >", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "{ } [ ] [ ] ( { { } }", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "[ < ( ) [ ]", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "( < > < [ ] < > >", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "{ { } } { } { } { < >", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "( [ { } ( )", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "[ ] [ ] { { } { [ ] }", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "{ { { } < > }", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "[ ] < { < > } > ( { [ ]", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "{ < { } > < > ( [ ] [ ]", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "[ [ ] [ < > { }", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "( ) ( [ < >", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "[ < > ] { { [ ] }", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "[ ( ( ) ( ) )", "answer": " ]", "distractors": [" )", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "[ ( [ ] ) ( ) ] ( [ ]", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "< { [ ] < > < > ( )", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "( ) { { [ ]", "answer": " }", "distractors": [" )", " ]", " >"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "{ { [ ] } } [ < [ ] [ ]", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "{ } < { ( ) }", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "( ( ( ) < > { }", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "< ( < > { } { } )", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "< ( [ ] [ ] )", "answer": " >", "distractors": [" )", " ]", " }"]}
+{"task": "t3_brackets", "depth": 2, "shortcut_ok": false, "prompt": "{ } [ { } ( < > { }", "answer": " )", "distractors": [" ]", " }", " >"]}
+{"task": "t3_brackets", "depth": 1, "shortcut_ok": false, "prompt": "( ) ( [ ] < { } > [ ]", "answer": " )", "distractors": [" ]", " }", " >"]}

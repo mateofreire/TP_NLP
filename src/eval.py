@@ -4,8 +4,8 @@ Para cada ejemplo calculamos log P(candidato | prompt) para la respuesta
 correcta y los 3 distractores, y de ahí sacamos tres métricas:
   - logp_correct: log-prob de la respuesta correcta (continua, sin techo)
   - p_correct:    probabilidad de la correcta normalizada entre las 4 opciones
-                  (continua, 0-1, azar = 0.25)  <- métrica principal
-  - acc:          1 si la correcta tiene la mayor log-prob (azar = 25%)
+                  (continua, 0-1, azar = 1/n_opciones)  <- métrica principal
+  - acc:          1 si la correcta tiene la mayor log-prob (azar = 1/n_opciones)
 """
 import math
 
@@ -29,7 +29,7 @@ def candidate_logprobs(model, tok, prompt, candidates, device):
 
 def evaluate_task(model, tok, examples, device):
     model.eval()
-    lp, pc, acc = [], [], []
+    lp, pc, acc, chance = [], [], [], []
     for e in examples:
         s = candidate_logprobs(model, tok, e["prompt"], [e["answer"]] + e["distractors"], device)
         m = max(s)
@@ -37,5 +37,7 @@ def evaluate_task(model, tok, examples, device):
         lp.append(s[0])
         pc.append(math.exp(s[0] - m) / z)
         acc.append(float(s[0] == m))
+        chance.append(1 / len(s))
     n = len(examples)
-    return {"n": n, "logp_correct": sum(lp) / n, "p_correct": sum(pc) / n, "acc": sum(acc) / n}
+    return {"n": n, "chance": sum(chance) / n, "logp_correct": sum(lp) / n,
+            "p_correct": sum(pc) / n, "acc": sum(acc) / n}
