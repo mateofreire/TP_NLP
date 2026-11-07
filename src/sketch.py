@@ -60,6 +60,20 @@ def doc_loss(model, tok, text, device, max_tokens):
     return model(input_ids=ids, labels=ids).loss, ids.shape[1]
 
 
+def answer_loss(model, tok, prompt, answer, device, max_len=1024):
+    """Pérdida promedio por token SOLO sobre los tokens de la respuesta.
+
+    Los tokens del prompt reciben la etiqueta -100, que la función de pérdida
+    ignora. Si el total supera max_len, se recorta el prompt por la izquierda
+    (la respuesta se conserva entera salvo que ella sola supere max_len)."""
+    p_ids = tok(prompt)["input_ids"]
+    a_ids = tok(answer)["input_ids"][:max_len - 1]
+    p_ids = p_ids[-(max_len - len(a_ids)):] if len(p_ids) + len(a_ids) > max_len else p_ids
+    ids = torch.tensor([p_ids + a_ids], device=device)
+    labels = torch.tensor([[-100] * len(p_ids) + a_ids], device=device)
+    return model(input_ids=ids, labels=labels).loss, len(a_ids)
+
+
 def exact_mean_gradient(model, tok, texts, device, max_tokens, group="body"):
     """Gradiente promedio EXACTO (sin comprimir) de un conjunto de textos.
     Se usa solo para verificar que el sketch preserva los cosenos."""
