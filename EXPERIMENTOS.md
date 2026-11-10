@@ -155,12 +155,23 @@ no cumple el criterio, H2 se reporta como no cumplida en ambos, con el diagnóst
 
 ## H2 — Resultado del segundo experimento
 
-*(Completar después de correr `notebooks/h2_alineacion.ipynb`, se cumpla o no.)*
-
-- Fecha:
-- Chequeo few-shot (pérdida antes → después): SciQ … ; ARC-Easy … ; PubMedQA … ; MedMCQA …
-- H1 con ventanas aleatorias:
-- S = … ; p (permutación) = … ; IC 95% = …
-- Criterio original: … de 8
-- Test por grupo: p = …
-- Conclusión:
+- Fecha: 2026-11-10
+- Chequeo few-shot (pérdida antes → después): PubMedQA 8,40 → 2,70; SciQ 6,16 → 4,12;
+  ARC-Easy 5,86 → 5,12; MedMCQA 5,17 → 4,66. Baja clara en las dos primeras, moderada
+  en las otras dos.
+- H1 con ventanas aleatorias: se cumple. Entre mitades 0,893–0,929 (peor caso 0,876);
+  máximo entre dominios 0,798 (Matemática–Python; antes 0,776); identificación 100%.
+- S = 0,534; p (permutación) = 0,0036 (9 de 2520); IC 95% = (0,138; 0,766)
+- Criterio original: 4 de 8 (igual que en el primer experimento)
+- Test por grupo (prosa/formal): p = 0,014
+- Robustez: p < 0,005 en las cinco variantes de la medida.
+- Conclusión: H2 se cumple según el criterio declarado, pero de forma parcial. El
+  efecto está concentrado en el bloque formal: GSM8K, AQuA-RAT y HumanEval se alinean
+  con Matemática y Python, y no con arXiv ni PubMed. Las cuatro tareas de prosa (SciQ,
+  ARC-Easy, PubMedQA, MedMCQA) no muestran alineación con ningún subdominio. Dentro de
+  cada grupo los dominios no se distinguen tarea por tarea.
+- Sobre el diagnóstico: el few-shot redujo la pérdida (el formato era un problema real)
+  pero no generó alineación en las tareas de prosa, así que el formato no era la causa
+  de esa falta de alineación. La ventana aleatoria no cambió el resultado de MBPP.
+  De las tres causas propuestas, la que explicaba el primer resultado era la tercera:
+  el criterio de aciertos no detectaba una estructura que existe a nivel de grupo.

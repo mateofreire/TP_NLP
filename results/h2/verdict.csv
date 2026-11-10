@@ -1,0 +1,10 @@
+,0
+S (contraste diagonal),0.5338516414559233
+p permutación,0.0035714285714285713
+S IC 95% (bootstrap),"(0.138, 0.766)"
+aciertos,4
+de,8
+p aciertos (azar),0.1138153076171875
+tareas confiables,7
+p grupo (prosa/formal),0.014285714285714285
+se cumple,True

@@ -1,0 +1,62 @@
+{
+  "sciq": {
+    "split": "validation",
+    "ejemplos nuevos": true,
+    "few-shot": 3,
+    "n": 500
+  },
+  "arc_easy": {
+    "split": "test",
+    "ejemplos nuevos": true,
+    "few-shot": 3,
+    "n": 500
+  },
+  "pubmedqa": {
+    "split": "train",
+    "ejemplos nuevos": true,
+    "few-shot": 3,
+    "n": 497
+  },
+  "medmcqa": {
+    "split": "validation",
+    "ejemplos nuevos": true,
+    "few-shot": 3,
+    "n": 500
+  },
+  "gsm8k": {
+    "split": "test",
+    "ejemplos nuevos": true,
+    "few-shot": 3,
+    "n": 500
+  },
+  "aqua_rat": {
+    "split": "validation",
+    "ejemplos nuevos": true,
+    "few-shot": 3,
+    "n": 251
+  },
+  "humaneval": {
+    "split": "test",
+    "ejemplos nuevos": false,
+    "few-shot": 0,
+    "n": 164
+  },
+  "mbpp": {
+    "split": "train",
+    "ejemplos nuevos": true,
+    "few-shot": 0,
+    "n": 374
+  },
+  "hellaswag": {
+    "split": "validation",
+    "ejemplos nuevos": true,
+    "few-shot": 0,
+    "n": 500
+  },
+  "lambada": {
+    "split": "test",
+    "ejemplos nuevos": true,
+    "few-shot": 0,
+    "n": 500
+  }
+}

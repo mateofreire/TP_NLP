@@ -1,0 +1,11 @@
+,dominio emparejado,dominio ganador,P(ganador) bootstrap,acierto,P(emparejado gana),margen
+SciQ,arxiv,arxiv,0.35,True,0.35,0.007007279477305117
+ARC-Easy,arxiv,math,0.47,False,0.325,0.011461588676735279
+PubMedQA,pubmed,python,0.9,False,0.075,0.0556142903901546
+MedMCQA,pubmed,pubmed,0.545,True,0.545,0.03459898197566259
+GSM8K,math,math,0.56,True,0.56,0.005439410905198699
+AQuA-RAT,math,math,0.605,True,0.605,0.0668277595507111
+HumanEval,python,math,0.555,False,0.42,0.0034431727910164134
+MBPP,python,math,0.645,False,0.14,0.03434194923912792
+HellaSwag,(control),python,0.53,,,0.06030289384732357
+LAMBADA,(control),math,0.69,,,0.0761619395954137
