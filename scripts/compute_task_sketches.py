@@ -17,7 +17,9 @@ Salida: data/sketches/tasks/<tarea>.npz con
     loss_A (N_A,), loss_B (N_B,)   pérdida por token de la respuesta
     ans_tokens_A, ids_A, ids_B
 
-Tiempo estimado en Mac con MPS: ~10-20 min para las 10 tareas.
+Tiempo estimado en Mac con MPS: ~20-40 min para las 10 tareas (los prompts
+few-shot son más largos que los del primer experimento).
+Para recalcular una tarea, borrar su .npz.
 """
 import argparse
 import json
@@ -68,7 +70,9 @@ def losses_only(model, tok, examples, device, max_len):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", nargs="*", default=TASKS, choices=TASKS)
-    ap.add_argument("--max-len", type=int, default=1024)
+    # 2048 = contexto máximo de Pythia. Hace falta para que entren los ejemplos
+    # few-shot (PubMedQA: 4 resúmenes). Si falta memoria: --max-len 1536
+    ap.add_argument("--max-len", type=int, default=2048)
     args = ap.parse_args()
 
     meta = json.loads(META.read_text())

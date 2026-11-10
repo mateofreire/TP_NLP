@@ -53,14 +53,28 @@ class CountSketch:
         return {g: v.cpu() for g, v in out.items()}
 
 
-def doc_loss(model, tok, text, device, max_tokens):
-    """Pérdida promedio por token de un documento (la misma del preentrenamiento)."""
-    ids = tok(text, truncation=True, max_length=max_tokens, return_tensors="pt")["input_ids"]
-    ids = ids.to(device)
-    return model(input_ids=ids, labels=ids).loss, ids.shape[1]
+def doc_ids(tok, text, max_tokens, rng=None):
+    """Tokens de un documento, recortados a max_tokens.
+
+    Si el documento es más largo, se toma una VENTANA AL AZAR (rng con semilla
+    fija) en lugar del comienzo. Motivo (EXPERIMENTOS.md): el comienzo de un
+    archivo de código suele ser licencia, comentarios e imports, y el de una
+    página web, encabezados; no son representativos del subdominio.
+    Sin rng se toma el comienzo (comportamiento del primer experimento)."""
+    ids = tok(text)["input_ids"]
+    if len(ids) > max_tokens:
+        start = rng.randrange(len(ids) - max_tokens + 1) if rng is not None else 0
+        ids = ids[start:start + max_tokens]
+    return ids
 
 
-def answer_loss(model, tok, prompt, answer, device, max_len=1024):
+def lm_loss(model, ids, device):
+    """Pérdida promedio por token de una secuencia (la misma del preentrenamiento)."""
+    t = torch.tensor([ids], device=device)
+    return model(input_ids=t, labels=t).loss
+
+
+def answer_loss(model, tok, prompt, answer, device, max_len=2048):
     """Pérdida promedio por token SOLO sobre los tokens de la respuesta.
 
     Los tokens del prompt reciben la etiqueta -100, que la función de pérdida
@@ -74,16 +88,15 @@ def answer_loss(model, tok, prompt, answer, device, max_len=1024):
     return model(input_ids=ids, labels=labels).loss, len(a_ids)
 
 
-def exact_mean_gradient(model, tok, texts, device, max_tokens, group="body"):
-    """Gradiente promedio EXACTO (sin comprimir) de un conjunto de textos.
+def exact_mean_gradient(model, id_lists, device, group="body"):
+    """Gradiente promedio EXACTO (sin comprimir) de un conjunto de secuencias.
     Se usa solo para verificar que el sketch preserva los cosenos."""
     params = [p for n, p in model.named_parameters() if param_group(n) == group]
     acc = [torch.zeros_like(p, dtype=torch.float32) for p in params]
-    for t in texts:
+    for ids in id_lists:
         model.zero_grad(set_to_none=True)
-        loss, _ = doc_loss(model, tok, t, device, max_tokens)
-        loss.backward()
+        lm_loss(model, ids, device).backward()
         for a, p in zip(acc, params):
-            a += p.grad / len(texts)
+            a += p.grad / len(id_lists)
     model.zero_grad(set_to_none=True)
     return torch.cat([a.reshape(-1) for a in acc])

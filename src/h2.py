@@ -16,6 +16,7 @@ Tres medidas de alineación entre D y T:
                 Es la "corrección por atenuación": compensa que las tareas, con
                 pocos ejemplos, tienen direcciones más ruidosas.
 """
+from itertools import combinations, permutations
 from math import comb
 from pathlib import Path
 
@@ -128,19 +129,64 @@ def binom_p(k, n, p=0.25):
     return sum(comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(k, n + 1))
 
 
-def verdict(ct, rel_task, threshold=5, min_rel=0.3):
-    """Criterio de H2 (fijado antes de ver los datos): el dominio emparejado es
-    el más alineado en al menos `threshold` de las 8 tareas emparejadas
-    (azar: 2/8; P(>=5 | azar) = 0.027). Se reporta también excluyendo las
-    tareas cuya dirección no es confiable (f_T < min_rel)."""
-    paired = ct[ct["dominio emparejado"] != "(control)"]
-    hits = int(paired["acierto"].sum())
-    reliable = [t for t in paired.index if rel_task[t] >= min_rel]
-    hits_rel = int(paired.loc[reliable, "acierto"].sum())
-    return {"aciertos": hits, "de": len(paired), "p_azar": binom_p(hits, len(paired)),
-            "aciertos (tareas confiables)": hits_rel, "tareas confiables": len(reliable),
-            "p_azar (confiables)": binom_p(hits_rel, len(reliable)) if reliable else np.nan,
-            "se cumple": hits >= threshold}
+# ---------------------------------------------------------------------------
+# Criterio del segundo experimento: contraste de la diagonal + permutaciones
+# ---------------------------------------------------------------------------
+GROUPS = {"arxiv": "prosa", "pubmed": "prosa", "math": "formal", "python": "formal"}
+
+
+def diagonal_stat(M, pairing=None):
+    """S = suma de la alineación de cada tarea emparejada con su dominio."""
+    pairing = pairing or {t: PAIRED[t] for t in M.columns if PAIRED[t]}
+    return float(sum(M.loc[d, t] for t, d in pairing.items()))
+
+
+def permutation_test(M):
+    """Hipótesis nula: el emparejamiento tarea-dominio no tiene relación con la
+    alineación. Se recorren TODAS las formas de asignar las 8 tareas a los 4
+    dominios con 2 tareas por dominio (2520) y se calcula S en cada una.
+    p = fracción de asignaciones con S mayor o igual que el observado."""
+    tasks = [t for t in M.columns if PAIRED[t]]
+    labels = [PAIRED[t] for t in tasks]
+    obs = diagonal_stat(M)
+    null = np.array([diagonal_stat(M, dict(zip(tasks, perm)))
+                     for perm in set(permutations(labels))])
+    return {"S": obs, "p": float(np.mean(null >= obs - 1e-12)), "null": null}
+
+
+def group_test(M):
+    """Lo mismo a nivel de grupo (prosa = arXiv + PubMed; formal = Matemática +
+    Python): para cada tarea, alineación media con su grupo menos con el otro.
+    Nula: las 70 formas de repartir las 8 tareas en dos grupos de 4."""
+    tasks = [t for t in M.columns if PAIRED[t]]
+    G = M.groupby(GROUPS).mean()
+    diff = (G.loc["prosa"] - G.loc["formal"])[tasks]     # > 0: la tarea "es de prosa"
+    sign = np.array([1 if GROUPS[PAIRED[t]] == "prosa" else -1 for t in tasks])
+    obs = float((sign * diff.values).sum())
+    null = []
+    for chosen in combinations(range(len(tasks)), len(tasks) // 2):
+        sg = np.array([1 if j in chosen else -1 for j in range(len(tasks))])
+        null.append(float((sg * diff.values).sum()))
+    return {"S": obs, "p": float(np.mean(np.array(null) >= obs - 1e-12))}
+
+
+def verdict(M, boots, rel_task, alpha=0.05, min_rel=0.3):
+    """Criterio de H2, segundo experimento (declarado en EXPERIMENTOS.md antes
+    de correr): test de permutación sobre el contraste de la diagonal, p < alpha.
+    Se reportan además el criterio original (aciertos sobre 8) y el test por grupo."""
+    perm = permutation_test(M)
+    paired = [t for t in M.columns if PAIRED[t]]
+    domains = list(M.index)
+    j = [list(M.columns).index(t) for t in paired]
+    i = [domains.index(PAIRED[t]) for t in paired]
+    s_boot = boots[:, i, j].sum(axis=1)                  # S en cada remuestra
+    hits = int(sum(M[t].idxmax() == PAIRED[t] for t in paired))
+    reliable = [t for t in paired if rel_task[t] >= min_rel]
+    return {"S (contraste diagonal)": perm["S"], "p permutación": perm["p"],
+            "S IC 95% (bootstrap)": tuple(round(float(x), 3) for x in np.percentile(s_boot, [2.5, 97.5])),
+            "aciertos": hits, "de": len(paired), "p aciertos (azar)": binom_p(hits, len(paired)),
+            "tareas confiables": len(reliable), "p grupo (prosa/formal)": group_test(M)["p"],
+            "se cumple": bool(perm["p"] < alpha)}
 
 
 def row_view(M):

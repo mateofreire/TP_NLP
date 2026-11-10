@@ -1,14 +1,20 @@
 """Las 10 tareas de evaluación (survey, Tabla 2).
 
 Cada ejemplo se guarda como {"id", "prompt", "answer", "half"}:
-  - prompt: lo que ve el modelo
+  - prompt: lo que ve el modelo (incluye los ejemplos few-shot si corresponde)
   - answer: la respuesta correcta; la pérdida se calcula SOLO sobre sus tokens
   - half:   "A" (se usa para calcular el gradiente de la tarea, H2)
             "B" (se reserva para medir el efecto del entrenamiento, H3)
 
-Los conjuntos ya formateados se guardan en task_sets/<tarea>.jsonl y SE COMMITEAN:
-son una variable fija del experimento (mismos ejemplos, mismo formato, misma
-partición para todos).
+Segundo experimento de H2 (ver EXPERIMENTOS.md):
+  * Few-shot: en las tareas con formato pregunta-respuesta se anteponen N_SHOTS
+    ejemplos resueltos, FIJOS para toda la tarea. Así el formato de la respuesta
+    queda resuelto por el contexto y el gradiente refleja el contenido.
+  * Ejemplos nuevos: se excluyen los ejemplos usados en el primer experimento
+    (task_sets_v1/), o se toma otro split del dataset, siempre que haya
+    suficientes. Si no los hay (HumanEval), se reutilizan y queda registrado.
+
+Los conjuntos se guardan en task_sets/<tarea>.jsonl y SE COMMITEAN.
 """
 import json
 import random
@@ -16,6 +22,9 @@ import re
 from pathlib import Path
 
 TASK_DIR = Path("task_sets")
+V1_DIR = Path("task_sets_v1")   # ejemplos del primer experimento (para excluirlos)
+N_SHOTS = 3
+MIN_FRESH = 100                 # mínimo de ejemplos nuevos para no reutilizar
 
 # tarea -> subdominio emparejado (None = control)
 PAIRED = {
@@ -26,6 +35,10 @@ PAIRED = {
     "hellaswag": None, "lambada": None,
 }
 TASKS = list(PAIRED)
+
+# Tareas con formato pregunta-respuesta (el prompt termina en "Answer:").
+# Las demás son continuación natural de texto o de código y no llevan few-shot.
+FEWSHOT = {"sciq", "arc_easy", "pubmedqa", "medmcqa", "gsm8k", "aqua_rat"}
 
 
 # ---------------------------------------------------------------------------
@@ -61,8 +74,6 @@ def fmt_gsm8k(r):
 
 
 def fmt_aqua(r):
-    # PENDIENTE (survey): respuesta = justificación completa (rationale), que
-    # termina con la opción correcta. Alternativa: solo la letra.
     opts = " ".join(r["options"])
     return (f"Question: {r['question']}\nOptions: {opts}\nAnswer:",
             f" {r['rationale'].strip()}")
@@ -94,18 +105,20 @@ def fmt_lambada(r):
     return context, f" {last}"
 
 
-# nombre -> (dataset, config, split, formateador)
+# nombre -> (dataset, config, split del primer experimento, formateador, split nuevo)
+# "split nuevo": otro split del mismo dataset, nunca usado en el primer
+# experimento. Si es None, se usa el mismo split excluyendo los ejemplos ya usados.
 SOURCES = {
-    "sciq": ("allenai/sciq", None, "test", fmt_sciq),
-    "arc_easy": ("allenai/ai2_arc", "ARC-Easy", "test", fmt_arc),
-    "pubmedqa": ("qiaojin/PubMedQA", "pqa_labeled", "train", fmt_pubmedqa),
-    "medmcqa": ("openlifescienceai/medmcqa", None, "validation", fmt_medmcqa),
-    "gsm8k": ("openai/gsm8k", "main", "test", fmt_gsm8k),
-    "aqua_rat": ("deepmind/aqua_rat", "raw", "test", fmt_aqua),
-    "humaneval": ("openai/openai_humaneval", None, "test", fmt_humaneval),
-    "mbpp": ("google-research-datasets/mbpp", "full", "test", fmt_mbpp),
-    "hellaswag": ("Rowan/hellaswag", None, "validation", fmt_hellaswag),
-    "lambada": ("EleutherAI/lambada_openai", None, "test", fmt_lambada),
+    "sciq": ("allenai/sciq", None, "test", fmt_sciq, "validation"),
+    "arc_easy": ("allenai/ai2_arc", "ARC-Easy", "test", fmt_arc, None),
+    "pubmedqa": ("qiaojin/PubMedQA", "pqa_labeled", "train", fmt_pubmedqa, None),
+    "medmcqa": ("openlifescienceai/medmcqa", None, "validation", fmt_medmcqa, None),
+    "gsm8k": ("openai/gsm8k", "main", "test", fmt_gsm8k, None),
+    "aqua_rat": ("deepmind/aqua_rat", "raw", "test", fmt_aqua, "validation"),
+    "humaneval": ("openai/openai_humaneval", None, "test", fmt_humaneval, None),
+    "mbpp": ("google-research-datasets/mbpp", "full", "test", fmt_mbpp, "train"),
+    "hellaswag": ("Rowan/hellaswag", None, "validation", fmt_hellaswag, None),
+    "lambada": ("EleutherAI/lambada_openai", None, "test", fmt_lambada, None),
 }
 
 
@@ -121,36 +134,74 @@ def _load_hf(name, config, split):
                             revision="refs/convert/parquet")
 
 
-def build_task(name, n_max=500, seed=0):
-    """Toma hasta n_max ejemplos al azar (semilla fija) y los parte en dos mitades."""
-    hf_name, config, split, fmt = SOURCES[name]
-    ds = _load_hf(hf_name, config, split)
-    idx = list(range(len(ds)))
-    random.Random(seed).shuffle(idx)
-    out = []
+def _used_in_v1(name):
+    """Índices (dentro del split original) usados en el primer experimento."""
+    path = V1_DIR / f"{name}.jsonl"
+    if not path.exists():
+        return set()
+    with open(path) as f:
+        return {int(json.loads(line)["id"].rsplit("-", 1)[1]) for line in f}
+
+
+def build_task(name, n_max=500, seed=1):
+    """Devuelve (ejemplos, info). info registra de dónde salieron los ejemplos."""
+    hf_name, config, split, fmt, fresh_split = SOURCES[name]
+    exclude, fresh, ds = _used_in_v1(name), True, None
+    if fresh_split:
+        try:
+            ds, split, exclude = _load_hf(hf_name, config, fresh_split), fresh_split, set()
+        except Exception as e:  # noqa: BLE001
+            print(f"  {name}: no pude cargar el split '{fresh_split}' ({type(e).__name__})")
+    if ds is None:
+        ds = _load_hf(hf_name, config, split)
+    order = list(range(len(ds)))
+    random.Random(seed).shuffle(order)
+    idx = [i for i in order if i not in exclude]
+    if len(idx) < MIN_FRESH:        # no alcanzan los ejemplos nuevos: se reutilizan
+        idx, fresh = order, False
+
+    n_shots = N_SHOTS if name in FEWSHOT else 0
+    shots, out = [], []
     for i in idx:
         try:
             prompt, answer = fmt(ds[i])
         except (KeyError, ValueError, IndexError, TypeError):
             continue  # fila mal formada (p. ej. sin etiqueta)
-        if prompt.strip() and answer.strip():
-            out.append({"id": f"{name}-{i}", "prompt": prompt, "answer": answer})
+        if not (prompt.strip() and answer.strip()):
+            continue
+        if len(shots) < n_shots:    # los primeros válidos son los ejemplos few-shot
+            shots.append(f"{prompt}{answer}\n\n")
+            continue
+        out.append({"id": f"{name}-{split}-{i}", "prompt": "".join(shots) + prompt,
+                    "answer": answer})
         if len(out) >= n_max:
             break
     half = len(out) // 2
     for j, e in enumerate(out):
         e["half"] = "A" if j < half else "B"
-    return out
+    info = {"split": split, "ejemplos nuevos": fresh, "few-shot": n_shots, "n": len(out)}
+    return out, info
 
 
-def save_task(name, examples, task_dir=TASK_DIR):
-    Path(task_dir).mkdir(parents=True, exist_ok=True)
-    with open(Path(task_dir) / f"{name}.jsonl", "w") as f:
+def save_task(name, examples, info=None, task_dir=TASK_DIR):
+    task_dir = Path(task_dir)
+    task_dir.mkdir(parents=True, exist_ok=True)
+    with open(task_dir / f"{name}.jsonl", "w") as f:
         for e in examples:
             f.write(json.dumps(e, ensure_ascii=False) + "\n")
+    if info is not None:
+        path = task_dir / "_info.json"
+        all_info = json.loads(path.read_text()) if path.exists() else {}
+        all_info[name] = info
+        path.write_text(json.dumps(all_info, indent=2, ensure_ascii=False))
 
 
 def load_task(name, half=None, task_dir=TASK_DIR):
     with open(Path(task_dir) / f"{name}.jsonl") as f:
         ex = [json.loads(line) for line in f]
     return [e for e in ex if half is None or e["half"] == half]
+
+
+def load_info(task_dir=TASK_DIR):
+    path = Path(task_dir) / "_info.json"
+    return json.loads(path.read_text()) if path.exists() else {}
