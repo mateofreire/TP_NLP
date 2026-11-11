@@ -19,7 +19,8 @@ from datetime import datetime
 from pathlib import Path
 
 DOMAINS = ["arxiv", "pubmed", "math", "python"]
-DATA_DIR = Path("data/domains")
+DATA_DIR = Path("data/domains")          # documentos para estimar gradientes (H1, H2)
+TRAIN_DIR = Path("data/domains_train")   # documentos para entrenar (H3), disjuntos de los anteriores
 USER_AGENT = "udesa-nlp-tp/0.1 (research project)"
 
 
@@ -64,15 +65,17 @@ def parse_arxiv(xml_text):
     return out
 
 
-def fetch_arxiv(n, since="202401010000", cats=ARXIV_CATS, page=100, sleep=3.1):
+def fetch_arxiv(n, since="202401010000", cats=ARXIV_CATS, page=100, sleep=3.1,
+                exclude=(), max_start=6000):
     """n resúmenes repartidos en partes iguales entre las categorías.
-    arXiv pide como máximo una consulta cada 3 segundos."""
+    arXiv pide como máximo una consulta cada 3 segundos.
+    exclude: ids que no se deben devolver (documentos ya usados)."""
     until = datetime.now().strftime("%Y%m%d%H%M")
     per_cat = -(-n // len(cats))
-    docs, seen = [], set()
+    docs, seen = [], set(exclude)
     for cat in cats:
         got, start = 0, 0
-        while got < per_cat:
+        while got < per_cat and start < max_start:
             q = f"cat:{cat} AND submittedDate:[{since} TO {until}]"
             params = urllib.parse.urlencode({
                 "search_query": q, "start": start, "max_results": page,
@@ -83,7 +86,7 @@ def fetch_arxiv(n, since="202401010000", cats=ARXIV_CATS, page=100, sleep=3.1):
                 break
             for d in entries:
                 if d["id"] in seen or got >= per_cat:
-                    continue  # artículos con varias categorías aparecen repetidos
+                    continue  # repetidos (varias categorías) o ya usados
                 seen.add(d["id"])
                 docs.append({**d, "source": f"arxiv:{cat}"})
                 got += 1
@@ -117,16 +120,19 @@ def parse_pubmed(xml_text):
     return out
 
 
-def fetch_pubmed(n, mindate="2024/01/01", batch=200, sleep=0.4, api_key=None):
-    """Sin api_key NCBI permite 3 consultas por segundo (con clave, 10)."""
+def fetch_pubmed(n, mindate="2024/01/01", batch=200, sleep=0.4, api_key=None, exclude=()):
+    """Sin api_key NCBI permite 3 consultas por segundo (con clave, 10).
+    exclude: PMIDs que no se deben devolver (documentos ya usados)."""
     maxdate = datetime.now().strftime("%Y/%m/%d")
     key = {"api_key": api_key} if api_key else {}
+    exclude = set(exclude)
     params = urllib.parse.urlencode({
         "db": "pubmed", "term": "hasabstract AND english[lang]",
         "datetype": "pdat", "mindate": mindate, "maxdate": maxdate,
-        "retmax": min(int(n * 1.3), 9999), "retmode": "json", **key})
+        "retmax": min(int((n + len(exclude)) * 1.3), 9999), "retmode": "json", **key})
     ids = json.loads(_get(f"{EUTILS}/esearch.fcgi?{params}"))["esearchresult"]["idlist"]
-    print(f"  pubmed: {len(ids)} ids")
+    ids = [i for i in ids if i not in exclude]
+    print(f"  pubmed: {len(ids)} ids nuevos")
     docs = []
     for i in range(0, len(ids), batch):
         params = urllib.parse.urlencode({
@@ -143,24 +149,30 @@ def fetch_pubmed(n, mindate="2024/01/01", batch=200, sleep=0.4, api_key=None):
 # Hugging Face (OpenWebMath y Python)
 # ---------------------------------------------------------------------------
 def fetch_hf(n, dataset, text_field, source, split="train", min_chars=200,
-             buffer=10_000, seed=0, **kwargs):
-    """Lee en streaming (sin descargar todo) y toma n documentos de un buffer barajado."""
+             buffer=10_000, seed=0, skip=0, exclude_texts=(), **kwargs):
+    """Lee en streaming (sin descargar todo) y toma n documentos de un buffer barajado.
+    skip: saltea los primeros documentos del dataset (para no repetir los ya usados).
+    exclude_texts: textos que no se deben devolver (segunda protección)."""
     from datasets import load_dataset
     ds = load_dataset(dataset, split=split, streaming=True, **kwargs)
+    if skip:
+        ds = ds.skip(skip)
     ds = ds.shuffle(seed=seed, buffer_size=buffer)
+    exclude_texts = set(exclude_texts)
     docs = []
     for i, row in enumerate(ds):
         text = row[text_field]
-        if text and len(text) >= min_chars:
-            docs.append({"id": f"{source}-{i}", "text": text, "source": source,
+        if text and len(text) >= min_chars and text not in exclude_texts:
+            docs.append({"id": f"{source}-s{skip}-{i}", "text": text, "source": source,
                          "date": str(row.get("date", ""))})
         if len(docs) >= n:
             break
     return docs
 
 
-def fetch_math(n, seed=0):
-    return fetch_hf(n, "open-web-math/open-web-math", "text", "openwebmath", seed=seed)
+def fetch_math(n, seed=0, skip=0, exclude_texts=()):
+    return fetch_hf(n, "open-web-math/open-web-math", "text", "openwebmath", seed=seed,
+                    skip=skip, exclude_texts=exclude_texts)
 
 
 # PENDIENTE: confirmar la fuente de Python con los docentes. Esta es una opción
@@ -169,8 +181,9 @@ PYTHON_DATASET = "codeparrot/codeparrot-clean-valid"
 PYTHON_FIELD = "content"
 
 
-def fetch_python(n, dataset=PYTHON_DATASET, field=PYTHON_FIELD, seed=0):
-    return fetch_hf(n, dataset, field, "python", seed=seed)
+def fetch_python(n, dataset=PYTHON_DATASET, field=PYTHON_FIELD, seed=0, skip=0, exclude_texts=()):
+    return fetch_hf(n, dataset, field, "python", seed=seed, skip=skip,
+                    exclude_texts=exclude_texts)
 
 
 # ---------------------------------------------------------------------------

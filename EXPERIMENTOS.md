@@ -175,3 +175,113 @@ no cumple el criterio, H2 se reporta como no cumplida en ambos, con el diagnóst
   de esa falta de alineación. La ventana aleatoria no cambió el resultado de MBPP.
   De las tres causas propuestas, la que explicaba el primer resultado era la tercera:
   el criterio de aciertos no detectaba una estructura que existe a nivel de grupo.
+
+---
+
+## H3 — Predicción de la transferencia: diseño declarado el 2026-11-10, antes de entrenar
+
+**Pregunta.** ¿La alineación geométrica entre un subdominio D y una tarea T predice
+cuánto mejora T al aumentar la proporción de D en el entrenamiento?
+
+### Intervención
+
+Continuación del preentrenamiento de Pythia-160M (`step143000`), una corrida por
+condición y por semilla, todas desde el mismo checkpoint.
+
+- **Base:** los 4 subdominios en partes iguales.
+- **Condición D** (una por subdominio): la misma secuencia de entrenamiento que la
+  base, con una fracción α = 0,5 de las posiciones reemplazada por texto de D. La
+  proporción de D pasa de 25% a 62,5%.
+- Para una misma semilla, todas las condiciones comparten el orden, las secuencias de
+  la base y las posiciones reemplazadas. Lo único que cambia son los textos
+  reemplazados.
+- 3 semillas (0, 1, 2): 15 corridas.
+
+### Variables fijas
+
+Presupuesto de 2M de tokens por corrida, secuencias de 512 tokens, lote de 8, AdamW
+(tasa 2e-5 constante tras 50 pasos de calentamiento, betas 0,9/0,95, weight decay
+0,01, recorte de gradiente 1,0). El script rechaza corridas con otra configuración.
+
+*Presupuesto y tasa se fijan antes de ver ningún efecto. Si el piloto de velocidad
+muestra que 15 corridas no entran en el tiempo disponible, se reduce el presupuesto
+de tokens antes de empezar y se anota acá.*
+
+### Datos de entrenamiento
+
+- Documentos **distintos** de los usados para estimar los gradientes (H1 y H2).
+- Descontaminación: se descarta todo documento que comparta un 13-grama con algún
+  ejemplo de las tareas.
+- 200 secuencias de cada subdominio se reservan para evaluar y no se usan al entrenar.
+
+### Medición
+
+E[D, T] = pérdida de T en la base − pérdida de T en la condición D, sobre la mitad B
+de cada tarea (no usada para calcular gradientes), comparando ejemplo a ejemplo y
+promediando sobre semillas. Pérdida solo sobre la respuesta, con los mismos prompts
+que en H2.
+
+### Predicción
+
+P[D, T] = ⟨g_T, g_D − c⟩, el producto interno entre el gradiente de la tarea (mitad A)
+y la dirección del subdominio relativa a la dirección común. Sale de la expansión de
+primer orden (survey, ec. 5) y está calculada con los gradientes de H1 y H2, **antes**
+de entrenar.
+
+### Criterio
+
+Correlación de Spearman entre P y E sobre los 40 pares (4 subdominios × 10 tareas).
+**H3 queda respaldada si ρ > 0 y p < 0,05** en un test de permutación de las tareas
+(se permutan las columnas de la matriz de predicción).
+
+Análisis secundarios, que no deciden el veredicto: coincidencia por tarea entre el
+subdominio predicho como más útil y el medido; acuerdo de signo; comparación con los
+predictores basados en coseno; control positivo subdominio → subdominio (16 pares).
+
+### Chequeo de la intervención (se mira antes que las tareas)
+
+Para cada subdominio, la condición D tiene que tener menor pérdida que la base en el
+texto reservado de D, con una diferencia mayor que 2 errores estándar. Se revisa al
+terminar la semilla 0, **sin mirar las tareas**. Si no se cumple, el entrenamiento fue
+demasiado débil: se aumenta la intensidad una vez (tokens o tasa), se anota acá y se
+empieza de nuevo. Si en el análisis final el chequeo no pasa, H3 se reporta como no
+concluyente.
+
+### Predicciones concretas que dejó H2
+
+1. Python mejora GSM8K casi tanto como Matemática.
+2. arXiv y PubMed mejoran las tareas formales menos que la base (efecto negativo).
+3. En las tareas de prosa, los cuatro subdominios dan efectos parecidos.
+
+### Lo que no se va a hacer
+
+Cambiar el predictor principal, el criterio o las variables fijas después de ver los
+efectos; descartar tareas, subdominios o semillas; repetir con otra configuración si
+el resultado no es el esperado.
+
+---
+
+## H3 — Resultado
+
+- Fecha: 2026-11-11
+- Configuración final: 2M tokens, α = 0,5, tasa 2e-5 (sin cambios respecto de lo declarado).
+- Chequeo de la intervención: pasa. Mejora en texto reservado del propio dominio (3 semillas):
+  arXiv 0,099; PubMed 0,076; Matemática 0,069; Python 0,057 (13 a 35 errores estándar).
+- Spearman ρ = 0,123; p = 0,255; IC 95% = [0,057; 0,212]
+- Coincidencias por tarea: 4 de 10 (MedMCQA, GSM8K, AQuA-RAT, LAMBADA)
+- Control positivo subdominio → subdominio: ρ = 0,768
+- Predicciones de H2: (1) no se cumple: Python → GSM8K −0,050, Matemática → GSM8K +0,057;
+  (2) se cumple: arXiv y PubMed tienen efecto negativo en las 4 tareas formales;
+  (3) no se cumple: las tareas de prosa son las de mayor diferencia entre subdominios.
+- Predictores secundarios: coseno relativo corregido ρ = 0,247 (p = 0,056); no se
+  cambia el predictor principal.
+- Conclusión: H3 no queda respaldada. La intervención funcionó y la geometría predice
+  la transferencia entre subdominios (control positivo), pero no el efecto sobre las
+  tareas. En las tareas de respuesta larga, el efecto medido sigue el emparejamiento
+  tarea–dominio (cada dominio mejora sus tareas y empeora las demás); la geometría
+  había predicho una transferencia más amplia entre dominios similares
+  (Matemática–Python), que el entrenamiento no mostró.
+- Análisis posterior (exploratorio): ρ = 0,51 en las tareas de respuesta larga y
+  −0,14 en las de respuesta corta. Los efectos de los cuatro subdominios promedian
+  negativo en las diez tareas (la teoría de primer orden predice cero), lo que indica
+  efectos de curvatura que el predictor no contempla.
