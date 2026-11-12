@@ -1,360 +1,358 @@
 # Experiments Spec — ¿La geometría de los gradientes predice la transferencia entre dominios?
 
-> **Pendiente de alinear con `EXPERIMENTOS.md` (bitácora de Mateo, segundo experimento de H2
-> declarado el 10/11):**
-> 1. Las tareas pasan a tener prompts *few-shot* y ejemplos nuevos en `task_sets/`; los
->    viejos quedaron en `task_sets_v1/`. Este spec usa siempre la versión vigente de
->    `task_sets/`.
-> 2. Los documentos de dominio se recortan en una ventana al azar, no en su comienzo. Este
->    spec hereda esa regla para `data/grad/`.
-> 3. **A decidir:** la bitácora usa como medida principal la alineación centrada *corregida*
->    por confiabilidad; este spec propone la *sin corregir* como principal (sección 2.2).
->    Hay que elegir una sola antes de entregar.
+Receta ejecutable. Cada paso dice qué comando correr, qué archivo produce y
+cómo comprobar que salió bien. El código ya existe en este repo y está probado; este
+documento no repite fórmulas que el código implementa, salvo las que definen un
+criterio. La bitácora `EXPERIMENTOS.md` registra, con fecha, cada decisión tomada antes
+de correr.
 
 ## 0. Reglas generales
 
-- **Objetivo.** Medir si el coseno entre el gradiente de un subdominio de datos y el
-  gradiente de una tarea predice cuánto mejora esa tarea al continuar el preentrenamiento
-  de Pythia-160M con más de ese subdominio.
-- **Hardware.** 1 GPU con 16 GB de memoria o más (probado en Kaggle, T4). Ningún paso con
-  modelo corre en CPU salvo las pruebas de humo con Pythia-70M.
-- **Credenciales.** Se leen de variables de entorno o de `~/.kaggle/access_token`. Nunca
-  se escriben en el repo ni en logs.
-- **Semillas.** Toda aleatoriedad (muestreo de datos, orden, inicialización) usa una
-  semilla explícita. Semilla de datos: 0. Semillas de entrenamiento: 0, 1, 2.
-- **Punto de partida.** El repo `juanwisz/alineamiento-gradientes-pythia` ya contiene el
-  código de descarga (`src/domains.py`, `src/tasks.py`), de gradientes (`src/sketch.py`) y
-  los conjuntos de tareas (`task_sets/*.jsonl`). Reutilizarlo; no reescribir lo que existe.
+- **Pregunta.** Si el gradiente promedio de un subdominio de texto D apunta en la misma
+  dirección que el gradiente de una tarea T, ¿entrenar Pythia-160M con más de D mejora
+  más a T? Se responde en tres pasos: H1 (el gradiente de un subdominio es una
+  dirección estable), H2 (esa dirección se alinea con las tareas de su dominio) y H3
+  (la alineación predice la mejora medida al entrenar).
+- **Modelo.** `EleutherAI/pythia-160m`, revisión `step143000`, cargado en float32.
+- **Gradientes.** Comprimidos con CountSketch (proyección aleatoria a k = 16384
+  coordenadas, semilla 0), solo el grupo `body` (bloques transformer, sin embeddings).
+- **Semillas.** Datos: 0. Entrenamiento: 0, 1, 2.
+- **Entorno.** Python 3.12. `pip install -r requirements.txt`. Todos los comandos se
+  corren desde la raíz del repo.
+- **Credenciales.** Kaggle lee su token de `~/.kaggle/access_token`. Nunca se copia al
+  repo ni a un log.
+- **Cómputo.** H1, H2 y H3 (primer experimento) entran en una Mac con MPS o una GPU
+  cualquiera. H3 (segundo experimento) necesita GPU: se corre en Kaggle (2 × T4).
+- **Orden y ceguera.** Cada criterio se escribe en `EXPERIMENTOS.md` antes de correr el
+  paso que lo evalúa. Nada de lo que sigue se cambia después de ver un efecto: ni el
+  predictor, ni el criterio, ni los hiperparámetros, ni qué tareas o semillas se usan.
+- **Si un archivo de salida ya existe, el script lo saltea.** Para rehacer un paso,
+  borrar su salida.
 
-## 1. Datos
+## 1. Datos comunes
 
-### 1.1 Subdominios de entrenamiento
+### 1.1 Tareas (ya en el repo, no se regeneran)
 
-| Nombre | Fuente | Filtro |
-|---|---|---|
-| `arxiv` | API de arXiv | Resúmenes enviados desde 2024-01-01. Categorías `cs.LG`, `cs.CL`, `cs.CV`, `cs.DS`, `quant-ph`, `cond-mat.mtrl-sci`, `hep-th`, `astro-ph.GA`, en partes iguales |
-| `pubmed` | E-utilities de NCBI | Resúmenes publicados desde 2024-01-01 |
-| `math` | `open-web-math/open-web-math` (Hugging Face) | Ninguno |
-| `python` | `codeparrot/codeparrot-clean-valid` (Hugging Face), campo `content` | Ninguno |
-| `arxiv_visto` | API de arXiv | Resúmenes enviados entre 2015-01-01 y 2019-12-31, mismas 8 categorías en partes iguales |
+`task_sets/*.jsonl`: 10 tareas, hasta 500 ejemplos cada una, con campos `id, prompt,
+answer, half`. Mitad A: gradiente de la tarea. Mitad B: medir el efecto del
+entrenamiento. Origen de cada conjunto en `task_sets/_info.json`.
 
-Las funciones de descarga ya existen en `src/domains.py`; `arxiv_visto` reutiliza
-`fetch_arxiv` cambiando el rango de fechas.
-
-### 1.2 Cantidades
-
-Cada subdominio se descarga en dos conjuntos **disjuntos** (sin documentos en común,
-verificado por `id`):
-
-| Conjunto | Para qué | Cantidad |
-|---|---|---|
-| `data/grad/<nombre>.jsonl` | Calcular el gradiente del subdominio | 2000 documentos de entre 64 y 512 tokens |
-| `data/train/<nombre>.jsonl` | Entrenar | Al menos 10M tokens (tokenizador de Pythia) después de descontaminar |
-
-Por qué 10M: la condición con más texto de un mismo subdominio usa 8,75M tokens de él
-(3,75M de la base más 5M del reemplazo; ver sección 3). Los 10M dejan margen.
-
-Si `data/grad/` ya existe de corridas anteriores (H1 y H2), se conserva tal cual y
-`data/train/` se descarga excluyendo esos `id`.
-
-### 1.3 Tareas de evaluación
-
-Las 10 tareas están en `task_sets/*.jsonl` (versión vigente, con *few-shot*; ver `EXPERIMENTOS.md`): `sciq`, `arc_easy`, `pubmedqa`, `medmcqa`,
-`gsm8k`, `aqua_rat`, `humaneval`, `mbpp`, `hellaswag`, `lambada`. No se modifican.
-
-Cada tarea ya está partida en dos mitades disjuntas; se leen con
-`src.tasks.load_task(nombre, half="A")` y `half="B"`:
-- mitad **A**: se usa para calcular el gradiente de la tarea;
-- mitad **B**: se usa para medir el cambio después de entrenar.
-
-### 1.4 Texto general
-
-1000 documentos de `monology/pile-uncopyrighted`, partición de validación, semilla 0,
-guardados en `data/general.jsonl`. Se usa solo para la regla del piloto (sección 3) y
-nunca para entrenar.
-
-### 1.5 Descontaminación
-
-Se hace sobre `data/train/` antes de cualquier entrenamiento.
-
-1. Normalizar todo el texto: minúsculas y cualquier secuencia de espacios en blanco
-   reemplazada por un espacio.
-2. Partir en palabras por espacios.
-3. Armar el conjunto de todas las secuencias de 13 palabras seguidas que aparecen en
-   cualquier ejemplo (prompt y respuesta) de las 10 tareas, ambas mitades.
-4. Borrar de `data/train/` todo documento que contenga al menos una de esas secuencias.
-   Nunca se borra un ejemplo de evaluación.
-5. Guardar en `results/decontam.csv` cuántos documentos y tokens se borraron por
-   subdominio. Si un subdominio pierde más del 5 % de sus documentos, anotarlo como
-   advertencia en el informe y seguir.
-6. Si después de borrar quedan menos de 10M tokens, descargar más y repetir.
-
-### 1.6 Chequeo de `arxiv_visto`
-
-Con Pythia-160M (`step143000`), sin entrenar, calcular la pérdida media por token sobre
-500 documentos de `data/grad/arxiv_visto.jsonl` y 500 de `data/grad/arxiv.jsonl`.
-
-- Si la pérdida de `arxiv_visto` es menor, el control es válido.
-- Si no lo es, se sigue igual, pero en el informe la comparación `arxiv` contra
-  `arxiv_visto` se marca como no informativa.
-
-Guardar el resultado en `results/arxiv_visto_check.json`.
-
-## 2. Medición geométrica (etapas 1 y 2)
-
-No entrena. Reutiliza `scripts/compute_sketches.py` y `scripts/compute_task_sketches.py`
-sin cambiar sus parámetros: modelo `EleutherAI/pythia-160m`, revisión `step143000`,
-CountSketch con `k = 16384` y semilla 0, documentos de 64 a 512 tokens, recortados en una ventana al azar con semilla fija.
-
-### 2.1 Qué se calcula
-
-- **Gradiente de cada subdominio:** promedio de los gradientes de los 2000 documentos de
-  `data/grad/<nombre>.jsonl`, con la pérdida de preentrenamiento (todos los tokens).
-- **Gradiente de cada tarea:** promedio sobre la mitad A, con la pérdida **solo sobre los
-  tokens de la respuesta** (`src.sketch.answer_loss`).
-- Si los archivos de `data/sketches/` ya existen para los 4 subdominios y las 10 tareas,
-  no se recalculan. Solo falta `arxiv_visto`.
-
-### 2.2 Predictores
-
-Todos se calculan para los 5 subdominios × 10 tareas = 50 pares, usando solo el grupo
-de parámetros `body` (sin las matrices de embedding).
-
-Sea `c` el promedio de los gradientes de **los 4 subdominios de la base** (`arxiv`,
-`pubmed`, `math`, `python`). `arxiv_visto` **no** entra en `c`, porque no forma parte de
-la mezcla base.
-
-| Nombre | Fórmula | Rol |
-|---|---|---|
-| `P1_centrado` | cos(g_T, g_D − c) | **Predictor principal** |
-| `P2_crudo` | cos(g_T, g_D) | Referencia: cuánto del alineamiento viene de la dirección común |
-| `P3_producto` | ⟨g_T, g_D − c⟩ | Lo que dice literalmente la aproximación de primer orden |
-| `P1_todos` | `P1_centrado` con todos los parámetros (`body` + `embed`) | Secundario |
-| `P0_ngramas` | Ver 2.3 | Comparación barata |
-
-`src/h2.py` tiene una corrección por confiabilidad (`corrected=True`). Los predictores de
-esta tabla se calculan **sin** esa corrección (`corrected=False`); la versión corregida se
-reporta aparte como secundaria.
-
-Salida: `results/geom/predictores.csv` con columnas `dominio, tarea, predictor, valor`.
-
-### 2.3 Comparación barata (`P0_ngramas`)
-
-Para cada par (D, T): proporción de secuencias distintas de 4 palabras de la mitad A de
-T (prompt y respuesta, normalizadas igual que en 1.5) que aparecen al menos una vez en
-`data/train/<D>.jsonl`. No usa el modelo.
-
-### 2.4 Chequeos que ya están hechos y uno que falta
-
-- H1 (representatividad) y H2 (alineación) ya se corrieron para los 4 subdominios; sus
-  resultados están en `results/h1_primer_experimento/` y `results/h2_*/`. No se repiten.
-- Falta correr el chequeo de mitades de H1 (`src.h1.split_half`) para `arxiv_visto`. Si su
-  coseno entre mitades con n = 1000 es menor que 0,8, anotarlo como advertencia.
-
-## 3. Entrenamiento (etapa 3)
-
-### 3.1 Armado de las secuencias
-
-1. Para cada subdominio, tokenizar los documentos de `data/train/<nombre>.jsonl` en el
-   orden del archivo, agregar el token de fin de texto al final de cada uno,
-   concatenar todo y cortar en bloques de 2048 tokens. Descartar el último bloque si
-   queda incompleto.
-2. Mezclar los bloques de cada subdominio una sola vez con semilla 0 y guardar ese orden.
-   Todas las condiciones toman bloques **desde el principio** de esa lista. Así, los
-   bloques de la base que se conservan en una condición son los mismos en todas.
-
-### 3.2 Condiciones
-
-Presupuesto por corrida: K = 305 pasos × 32 secuencias × 2048 tokens = 19,99M tokens,
-es decir 9760 secuencias.
-
-| Condición | Secuencias por subdominio |
+| Tarea | Subdominio emparejado |
 |---|---|
-| `base` | 2440 de cada uno de `arxiv`, `pubmed`, `math`, `python` |
-| `+D` (D = `arxiv`, `pubmed`, `math`, `python`) | 1830 de cada subdominio de la base, más 2440 adicionales de D (D usa sus primeras 4270) |
-| `+arxiv_visto` | 1830 de cada subdominio de la base, más 2440 de `arxiv_visto` |
+| `sciq`, `arc_easy` | `arxiv` |
+| `pubmedqa`, `medmcqa` | `pubmed` |
+| `gsm8k`, `aqua_rat` | `math` |
+| `humaneval`, `mbpp` | `python` |
+| `hellaswag`, `lambada` | ninguno (control) |
 
-Esto es α = 25 %: 2440 de 9760 secuencias son el reemplazo.
+Las 6 tareas cuyo prompt termina en `Answer:` llevan 3 ejemplos resueltos fijos al
+principio (few-shot). La pérdida de una tarea se calcula solo sobre los tokens de la
+respuesta.
 
-Dentro de cada corrida, las 9760 secuencias se mezclan con la semilla de entrenamiento
-(0, 1 o 2). Los datos son idénticos entre semillas; solo cambia el orden.
+Para regenerarlas desde cero: `python scripts/fetch_tasks.py` (requiere
+`task_sets_v1/` para excluir los ejemplos del primer experimento de H2).
+Comprobación: `python scripts/fetch_tasks.py --show` imprime un ejemplo por tarea.
 
-### 3.3 Hiperparámetros
+### 1.2 Documentos para estimar gradientes
+
+```bash
+python scripts/fetch_domains.py
+```
+
+Produce `data/domains/{arxiv,pubmed,math,python}.jsonl`, 2400 documentos cada uno:
+
+| Subdominio | Fuente |
+|---|---|
+| `arxiv` | API de arXiv, resúmenes más recientes de `cs.LG`, `cs.CL`, `cs.CV`, `cs.DS`, `quant-ph`, `cond-mat.mtrl-sci`, `hep-th`, `astro-ph.GA` |
+| `pubmed` | E-utilities de NCBI, resúmenes desde 2024-01-01 |
+| `math` | `open-web-math/open-web-math`, campo `text` |
+| `python` | `codeparrot/codeparrot-clean-valid`, campo `content` |
+
+`data/` no se commitea. **Advertencia:** la API de arXiv devuelve los resúmenes "más
+recientes", así que rehacer esta descarga otro día da documentos distintos. Para
+reproducir exactamente, pedir los archivos a los autores.
+
+## 2. H1 — Representatividad
+
+```bash
+python scripts/compute_sketches.py --verify
+jupyter nbconvert --to notebook --execute --inplace notebooks/h1_representatividad.ipynb
+```
+
+- `compute_sketches.py`: gradiente de 2000 documentos por subdominio, entre 64 y 512
+  tokens; los más largos se recortan en una ventana al azar con semilla fija. Salida
+  `data/sketches/<dominio>.npz` y `data/sketches/meta.json`. `--verify` compara un
+  coseno exacto con el comprimido. Tiempo: ~20 min en Mac (MPS).
+- Notebook: parte cada subdominio en dos mitades disjuntas de n documentos, 20
+  particiones al azar por n. Salida en `results/h1/`.
+
+**Criterio** (con n = 1000 por mitad): (a) el peor coseno entre mitades de un mismo
+dominio supera al mejor coseno contra cualquier otro dominio; (b) cada mitad identifica
+a su propio dominio en el 100 % de las particiones. Veredicto en `results/h1/verdict.csv`.
+
+## 3. H2 — Alineación dominio–tarea
+
+```bash
+python scripts/compute_task_sketches.py
+jupyter nbconvert --to notebook --execute --inplace notebooks/h2_alineacion.ipynb
+```
+
+- `compute_task_sketches.py`: gradiente de cada ejemplo de la mitad A y pérdida de la
+  mitad B, con el mismo modelo, k y semilla que `data/sketches/meta.json`. Salida
+  `data/sketches/tasks/<tarea>.npz`.
+- Medida principal: alineación relativa corregida, cos(g_T, g_D − c) / √(f_D · f_T),
+  con c el promedio de los gradientes de los 4 subdominios y f la confiabilidad de cada
+  dirección (`src/h2.py`, `alignment(..., "relative", corrected=True)`).
+
+**Criterio:** S = suma de la alineación de las 8 tareas emparejadas con su subdominio.
+Se compara contra las 2520 formas de asignar las 8 tareas a los 4 subdominios con 2 por
+subdominio (`src.h2.permutation_test`). **H2 se cumple si p < 0,05.** También se
+reportan los aciertos sobre 8 y el test por grupo (prosa = arXiv + PubMed, formal =
+Matemática + Python). Salida en `results/h2/`.
+
+## 4. H3 — Predicción de la transferencia
+
+### 4.1 Lo común a los dos experimentos
+
+**Intervención.** Continuar el preentrenamiento desde `step143000`.
+- `base`: los 4 subdominios en partes iguales.
+- Condición D: la misma lista de secuencias que la base, con la mitad de las posiciones
+  (α = 0,5) reemplazadas por secuencias de D. D pasa de 25 % a 62,5 % del texto.
+- Para una semilla, todas las condiciones comparten orden, secuencias de la base y
+  posiciones reemplazadas (`src.h3_train.build_sequences`).
+
+**Hiperparámetros fijos** (el script se niega a correr con otros):
 
 | Parámetro | Valor |
 |---|---|
-| Modelo inicial | `EleutherAI/pythia-160m`, revisión `step143000` |
-| Optimizador | AdamW, β = (0,9; 0,95), ε = 1e-8, weight decay 0,01, estado nuevo |
-| Velocidad de aprendizaje | La elegida en el piloto (3.4) |
-| Calentamiento | Lineal de 0 al valor elegido en los primeros 30 pasos; después constante |
-| Secuencias por paso | 32 de 2048 tokens, procesadas en 8 tandas de 4 acumulando el gradiente (en una T4 no entran tandas de 8) |
-| Recorte de gradiente | Norma máxima 1,0 |
-| Precisión | Pesos en fp32: cargar con `torch_dtype=torch.float32`, porque si no `transformers` carga Pythia en fp16 y `GradScaler` falla con "Attempting to unscale FP16 gradients". Cálculo en fp16 con `torch.autocast` y `GradScaler` (la T4 no soporta bf16) |
-| Atención | `attn_implementation="sdpa"` |
+| Secuencias | 512 tokens, documentos concatenados con el token de fin de texto; un documento aporta como máximo 2048 tokens (ventana al azar) |
+| Lote | 8 secuencias por paso, sin acumulación |
+| Optimizador | AdamW, β = (0,9; 0,95), weight decay 0,01, estado nuevo en cada corrida |
+| Tasa | 2e-5, calentamiento lineal en 50 pasos, después constante |
+| Recorte de gradiente | norma 1,0 |
 
-### 3.4 Piloto de calibración
+**Datos de entrenamiento.** Distintos de los de `data/domains/`. Se descarta todo
+documento que comparta una secuencia de 13 tokens con cualquier ejemplo de las tareas
+(ambas mitades). Las últimas 200 secuencias de cada subdominio se reservan para
+evaluar.
 
-1. Entrenar `+python`, semilla 0, con velocidad 1e-5 y, por separado, con 6e-5.
-2. Para cada una medir, antes y después de entrenar:
-   - la pérdida en el dominio: 500 documentos de `data/grad/python.jsonl`;
-   - la pérdida en texto general: `data/general.jsonl`.
-3. Elegir la velocidad **más baja** que cumpla las dos condiciones:
-   - la pérdida en el dominio baja al menos 1 % relativo;
-   - la pérdida en texto general no sube más de 2 % relativo.
-4. Si ninguna cumple, aplicar la contingencia de la sección 7.
-5. Guardar todo en `results/piloto.json`. La corrida con la velocidad elegida cuenta como
-   la corrida `+python`, semilla 0, del experimento principal; no se repite.
+**Medición.** Después de cada corrida, y una vez con el modelo sin entrenar
+(`pretrained`), en float32: pérdida de cada ejemplo de la mitad B de cada tarea, y de
+cada secuencia reservada de cada subdominio. Se guardan en `runs/<condición>_s<semilla>.npz`.
+No se guardan pesos.
 
-### 3.5 Orden de las corridas y chequeo de poder
+**Efecto.** E[D, T] = pérdida de T en `base` − pérdida de T en D, ejemplo a ejemplo,
+promediada sobre semillas y después sobre ejemplos (`src.h3.improvements` y
+`effect_tables`). E > 0: más D ayudó a T. SE = error estándar sobre ejemplos.
 
-Las corridas se hacen en este orden. Cada sesión de GPU ejecuta como máximo 6 corridas y
-guarda los resultados de cada una apenas termina, así un corte de sesión pierde a lo
-sumo una corrida.
+**Predicción.** P[D, T] = ⟨g_T, g_D − c⟩, con g los gradientes promedio de H1 y H2 y c
+el promedio de los 4 subdominios (`src.h3.predictors`). Se calcula antes de entrenar.
 
-1. Piloto (2 corridas).
-2. `base`, semillas 0, 1 y 2.
-3. **Chequeo de poder.** Con las 3 semillas de la base, calcular para cada tarea σ_T, el
-   desvío estándar entre semillas de la pérdida media de la mitad B. Si en `+python`
-   semilla 0 ni MBPP ni HumanEval bajan más de 2σ_T respecto de la base, el
-   experimento no tiene poder: aplicar la contingencia de la sección 7 antes de seguir.
-4. `+arxiv`, `+pubmed`, `+math`, semilla 0.
-5. Las 4 condiciones de subdominio, semillas 1 y 2.
-6. `+arxiv_visto`, semillas 0, 1 y 2.
+**Chequeo de la intervención** (antes de mirar las tareas): para cada subdominio, D
+tiene que bajar la pérdida de su propio texto reservado respecto de `base` en más de 2
+SE. Si no pasa, H3 es no concluyente en ese experimento.
 
-Total: 19 corridas (18 del diseño más la corrida descartada del piloto).
+**Criterio principal.** Spearman entre P y E sobre los 40 pares (4 subdominios × 10
+tareas). Test: se permutan las columnas (tareas) de P, 20.000 veces, semilla 0, p
+unilateral (`src.h3.column_permutation_test`). **H3 queda respaldada si ρ > 0, p < 0,05
+y el chequeo de la intervención pasa.**
 
-No se guardan los pesos de los modelos entrenados, solo las mediciones de la sección 4.
+### 4.2 Primer experimento: 2M tokens (Mac)
 
-## 4. Evaluación
+```bash
+python scripts/fetch_domains.py --train
+python scripts/prepare_h3_data.py
+python scripts/train_h3.py --pilot
+python scripts/train_h3.py --seeds 0
+python scripts/train_h3.py
+jupyter nbconvert --to notebook --execute --inplace notebooks/h3_transferencia.ipynb
+```
 
-Después de cada corrida, y una vez para el modelo sin entrenar (`inicial`), medir con
-el modelo en modo evaluación y fp16:
-
-| Qué | Sobre qué | Cómo |
+| Paso | Produce | Comprobación |
 |---|---|---|
-| Pérdida de cada tarea | Mitad B de las 10 tareas | `src.sketch.answer_loss`, un valor por ejemplo |
-| Pérdida en cada dominio | 500 documentos de `data/grad/<nombre>.jsonl`, los 5 subdominios | Pérdida media por token |
-| Pérdida en texto general | `data/general.jsonl` | Pérdida media por token |
+| `fetch_domains.py --train` | `data/domains_train/*.jsonl` (arXiv 9000, PubMed 6000, Math 3000, Python 3000 docs; en OWM y Python se saltan los primeros 15.000 del dataset) | Ningún id ni texto en común con `data/domains/` |
+| `prepare_h3_data.py` | `data/h3/<dominio>_{train,eval}.npy`, `data/h3/prep.json` | Cada subdominio tiene al menos 2928 secuencias de entrenamiento (976 de la base + 1952 de reemplazo) |
+| `train_h3.py --pilot` | Velocidad (tokens/s) | 15 corridas de 488 pasos entran en el tiempo disponible |
+| `train_h3.py --seeds 0` | 5 corridas + `pretrained` en `results/h3/runs/` | Imprime solo el chequeo de la intervención |
+| `train_h3.py` | Semillas 1 y 2 | 15 archivos `.npz` |
+| Notebook | `results/h3/` (efectos, predicción, `verdict.csv`, gráficos) | `verdict.csv` con ρ, p e IC |
 
-Salida: `results/eval/<condicion>_s<semilla>.csv` con columnas
-`conjunto, id_ejemplo, perdida, n_tokens`.
+Análisis secundarios (no deciden): coincidencia por tarea entre el subdominio predicho
+como más útil y el medido; acuerdo de signo; predictores por coseno; control positivo
+subdominio → subdominio (16 pares, `src.h3.domain_predictor`).
 
-## 5. Análisis
+### 4.3 Segundo experimento: 20M tokens + `arxiv_visto` (Kaggle)
 
-### 5.1 Efecto de cada condición
+Cambia respecto del primero: 20M tokens por corrida (4882 pasos); una sexta condición,
+`arxiv_visto` (resúmenes de 2015 a 2019, texto que Pythia ya vio en The Pile);
+entrenamiento con pesos en float32 y cálculo en float16 (`torch.autocast` + `GradScaler`),
+porque en float32 una corrida tarda más de una hora en una T4. La evaluación sigue en
+float32. El criterio principal se calcula sobre los mismos 40 pares, sin `arxiv_visto`,
+y con la predicción del primer experimento. `arxiv_visto` no entra en c.
 
-Para cada condición D, tarea T y ejemplo i de la mitad B: promediar la pérdida sobre las 3
-semillas, restar la de la base (también promediada) y promediar sobre los ejemplos.
-Eso da Δ_{D,T}. Negativo = la tarea mejoró.
+**Paso 1. arXiv desde el snapshot de Kaggle** (la API corta con error 429).
 
-σ_T es el desvío estándar entre semillas de la pérdida media de T, combinado entre las 6
-condiciones. "Mejora" quiere decir Δ_{D,T} < −2σ_T.
+```bash
+uvx --python 3.12 --with six kaggle kernels push -p scripts/kaggle_h3_segundo/arxiv
+uvx --python 3.12 --with six kaggle kernels output chinotastic/tp-nlp-h3-segundo-arxiv -p data/h3_segundo/arxiv_snapshot -o
+python scripts/fetch_h3_segundo.py --arxiv-snapshot data/h3_segundo/arxiv_snapshot
+```
 
-Una tarea está **en el piso** si ninguna de las 5 condiciones la mueve más de 2σ_T en
-ninguna dirección. Se excluye del test principal y se reporta aparte.
+El kernel (CPU) filtra `Cornell-University/arxiv` (versión del 2026-11-08) por fecha de
+la primera versión y sortea con semilla 0: `arxiv`, 2024-01-01 a 2026-09-30, 9000 por
+categoría; `arxiv_visto`, 2015-01-01 a 2019-12-31, 7300 por categoría. De
+`arxiv_visto` se apartan 300 por categoría (2400) a `data/domains/arxiv_visto.jsonl`
+para su gradiente.
 
-### 5.2 Test principal
+**Paso 2. PubMed, Matemática y Python.**
 
-1. Para cada tarea T que no esté en el piso, calcular la correlación de Spearman, a lo
-   largo de los 5 subdominios, entre `P1_centrado` y −Δ_{D,T}.
-2. El estadístico S es el promedio de esas correlaciones entre tareas.
-3. **Distribución bajo azar:** repetir 10.000 veces, con semilla 0, mezclando al azar
-   las etiquetas de los subdominios dentro de cada tarea, cada tarea por separado, y
-   recalcular S.
-4. p = (1 + cantidad de mezclas con S ≥ S real) / 10.001. Es un test de una cola.
-5. Repetir los pasos 1 a 4 con `P0_ngramas` en lugar de `P1_centrado`.
+```bash
+python scripts/fetch_h3_segundo.py --only pubmed math python
+```
 
-**Criterio:** la geometría predice la transferencia si p < 0,05 **y** S con `P1_centrado`
-es mayor que S con `P0_ngramas`.
+PubMed: 2000 resúmenes por mes, de 2024-01 a 2026-09 (66.000). OWM y Python: se saltan
+los primeros 15.000 documentos y se lee hasta ~17M tokens. Tiempo: ~25 min.
+Salida: `data/h3_segundo/raw/<dominio>.jsonl`.
 
-### 5.3 Análisis secundarios
+**Paso 3. Armar las secuencias.**
 
-- El mismo test con `P2_crudo`, `P3_producto`, `P1_todos` y la versión corregida.
-- El mismo test incluyendo las tareas en el piso.
-- Correlación de Spearman sobre los 50 pares juntos, con intervalo de confianza por
-  bootstrap sobre los ejemplos (1000 remuestreos). Es la versión del survey; se reporta
-  pero no decide nada.
-- **Novedad:** Δ de `+arxiv` contra Δ de `+arxiv_visto` en SciQ y ARC-Easy. Solo si el
-  chequeo de la sección 1.6 dio válido.
-- **Advertencia:** si `+math` mejora más de la mitad de las tareas, reportar la norma de
-  ‖g_math − c‖ comparada con la de los otros subdominios.
+```bash
+python scripts/prepare_h3_segundo.py
+python scripts/ngramas_h3_segundo.py
+```
 
-### 5.4 Gráficos
+`prepare_h3_segundo.py` excluye los documentos de `data/domains/` (por id en arXiv y
+PubMed, por texto en los demás), descontamina y empaqueta. **Comprobación** en
+`data/h3_segundo/prep.json`: cada subdominio de la base tiene al menos 29.295 secuencias
+de entrenamiento y `arxiv_visto` al menos 19.530. Si `data/domains/` no está, se sigue
+y la superposición se verifica después (ver contingencias).
 
-1. Dispersión de los 50 pares: `P1_centrado` en el eje x, −Δ en el eje y, con un color
-   por tarea.
-2. Matriz 5 × 10 de Δ_{D,T}, marcando las celdas con mejora.
-3. Pérdida en texto general por condición, para mostrar que ninguna dañó al modelo.
+`ngramas_h3_segundo.py`: comparación barata, sin modelo. P0[D, T] = proporción de las
+secuencias distintas de 4 palabras de la mitad A de T (minúsculas, espacios
+normalizados) que aparecen en los documentos de entrenamiento de D, menos el promedio
+sobre los 4 subdominios de la base. Salida `results/h3_segundo/prediccion_ngramas.csv`.
 
-## 6. Resultados esperados
+**Paso 4. Subir datos y código a Kaggle.** Copiar a `data/h3_segundo/kaggle_dataset/repo/`
+las carpetas `src/`, `scripts/`, `task_sets/`, `results/h3/`, los `.npy` de
+`data/h3_segundo/` y `data/domains/`. Después:
 
-### 6.1 Por condición
+```bash
+uvx --python 3.12 --with six kaggle datasets version -p data/h3_segundo/kaggle_dataset -m "datos h3 segundo" --dir-mode zip
+```
+
+(La primera vez es `datasets create` en lugar de `datasets version`.)
+
+**Paso 5. Entrenar.** En `scripts/kaggle_h3_segundo/gpu/run.py`, `MODE = "pilot"`:
+
+```bash
+uvx --python 3.12 --with six kaggle kernels push -p scripts/kaggle_h3_segundo/gpu
+```
+
+Comprobación: el log de cada GPU termina sin error y muestra la velocidad (esperado
+~12.700 tokens/s, ~28 min por corrida). Después `MODE = "train"` y el mismo `push`. El
+kernel corre dos procesos en paralelo: GPU 0 `pretrained`, `base`, `arxiv`, `pubmed`;
+GPU 1 `math`, `python`, `arxiv_visto`; cada uno con semillas 0, 1 y 2. Tiempo: 9
+corridas por GPU de 33–37 min, ~5,5 h de reloj (dentro del límite de 12 h por sesión).
+Bajar los resultados:
+
+```bash
+uvx --python 3.12 --with six kaggle kernels output chinotastic/tp-nlp-h3-segundo -p data/h3_segundo/kaggle_train_output -o
+```
+
+y copiar `results_h3_segundo/runs/` y `config.json` a `results/h3_segundo/`.
+Comprobación: 19 archivos `.npz` (18 corridas + `pretrained_s0`).
+
+**Paso 6. Gradientes y predicción** (necesita `data/domains/` completo). `MODE = "geom"`,
+mismo `push` y `output`. Corre `compute_sketches.py` para los 5 subdominios,
+`compute_task_sketches.py` y `geom_h3_segundo.py`. Copiar a `results/h3_segundo/`:
+`prediccion*.csv`, `reproduccion.json`, `arxiv_visto_check.json`, `geom_means.npz`.
+
+- **Chequeo de reproducción:** `reproduccion.json` tiene que decir `"reproduce": true`
+  (Pearson > 0,99 contra `results/h3/prediccion.csv`). Si no, para los 40 pares se usa
+  la de `results/h3/`.
+- **Chequeo de `arxiv_visto`:** `arxiv_visto_check.json` tiene que decir
+  `"valido": true` (pérdida del modelo sin entrenar menor en `arxiv_visto` que en
+  `arxiv`). Si no, la comparación de novedad se reporta como no informativa.
+
+**Paso 7. Análisis.**
+
+```bash
+python scripts/analyze_h3_segundo.py
+```
+
+Salida `results/h3_segundo/resumen.json` y `verdict.csv`. Si falta un archivo de
+predicción, el script hace el resto y avisa. Calcula, en este orden:
+
+1. Chequeo de datos: la pérdida de PubMed y la de Matemática no son iguales (detecta
+   un archivo copiado por error).
+2. Chequeo de la intervención (5 subdominios).
+3. **Criterio principal** (40 pares), IC 95 % por bootstrap sobre ejemplos (1000
+   remuestreos) y coincidencias por tarea.
+4. Secundarios, que no deciden el veredicto:
+   - **Respuesta larga:** promedio del Spearman dentro de GSM8K, AQuA-RAT, HumanEval y
+     MBPP; nula: permutar los subdominios dentro de cada tarea (20.000 veces). Se
+     confirma si p < 0,05.
+   - **n-gramas:** mismo test que el principal con P0. La geometría aporta algo sobre
+     el solapamiento de palabras solo si su ρ es mayor.
+   - **Novedad:** N[T] = E[arxiv, T] − E[arxiv_visto, T] con su SE; Spearman sobre los
+     50 pares si hay predicción de `arxiv_visto`.
+   - **Comparación entre experimentos:** Pearson y Spearman entre las matrices E de los
+     dos experimentos (40 pares) y cociente de escala.
+   - Predictores por coseno y control positivo subdominio → subdominio.
+
+## 5. Resultados esperados
+
+| Hipótesis | Esperado (declarado antes de correr) | Obtenido |
+|---|---|---|
+| H1 | Se cumple en los 4 subdominios | Se cumple: entre mitades 0,88–0,93, contra otros ≤ 0,80, identificación 100 % |
+| H2 (primer exp., criterio de aciertos) | ≥ 5 de 8 | 4 de 8, p = 0,11: no se cumple |
+| H2 (segundo exp., permutación) | p < 0,05 | S = 0,534, p = 0,0036: se cumple, concentrado en las tareas formales |
+| H3 intervención | Cada D mejora su texto en > 2 SE | Pasa en los dos experimentos (13–40 SE) |
+| H3 primer exp. (2M) | ρ > 0, p < 0,05 | ρ = 0,12, p = 0,26: no respaldada |
+| H3 segundo exp. (20M) | ρ > 0, p < 0,05 | ρ = 0,56, p = 0,00015: respaldada |
+| Respuesta larga | p < 0,05 | ρ medio 0,60, p = 0,021: confirmado |
+| n-gramas | Menor ρ que la geometría | 0,515 contra 0,558: la geometría gana por poco |
+| Novedad (SciQ, ARC) | N > 0 (el texto nuevo ayuda más) | N < 0 en las dos; lectura pendiente del chequeo de `arxiv_visto` |
+
+Patrón esperado por condición:
 
 | Entrenar con | Ciencia (SciQ, ARC) | Biomédico (PubMedQA, MedMCQA) | Matemática (GSM8K, AQuA) | Código (HumanEval, MBPP) | Control (HellaSwag, LAMBADA) |
 |---|---|---|---|---|---|
-| `+arxiv` | **Mejora** | Algo | — | — | — |
-| `+pubmed` | Algo | **Mejora** | — | — | — |
-| `+math` | — | — | **Mejora** | Algo (sugerido por H2 y la literatura) | — |
-| `+python` | — | — | Algo (Aryabumi et al.) | **Mejora** | — |
-| `+arxiv_visto` | Menos que `+arxiv` | — | — | — | — |
+| `arxiv` | **Mejora** | Algo | Empeora | Empeora | — |
+| `pubmed` | Algo | **Mejora** | Empeora | Empeora | — |
+| `math` | — | — | **Mejora** | Algo | — |
+| `python` | — | — | Algo | **Mejora** | — |
+| `arxiv_visto` | Menos que `arxiv` | — | — | — | — |
 
-### 6.2 Cómo se lee el resultado principal
+Cómo se lee el criterio principal:
 
 | Resultado | Lectura |
 |---|---|
-| p < 0,05 y le gana a `P0_ngramas` | La geometría predice la transferencia |
-| p < 0,05 pero no le gana a `P0_ngramas` | Predice, pero no aporta nada sobre el solapamiento de palabras |
-| p ≥ 0,05 y la diagonal mejora | El entrenamiento funcionó y la geometría no lo anticipa: resultado negativo válido |
-| La diagonal no mejora | El entrenamiento no movió nada: no concluyente |
+| Intervención pasa, ρ > 0, p < 0,05 | La geometría predice la transferencia |
+| Intervención pasa, p ≥ 0,05 | El entrenamiento movió el modelo y la geometría no lo anticipó: negativo válido |
+| Intervención no pasa | El entrenamiento fue demasiado débil: no concluyente |
 
-## 7. Contingencias
+## 6. Contingencias
 
 | Qué falla | Cómo se detecta | Qué se hace |
 |---|---|---|
-| Ninguna velocidad del piloto cumple | Regla de 3.4 | Si las dos dañan el texto general, probar 3e-6. Si ninguna baja el dominio, probar 1e-4. Un solo intento extra; si falla, seguir con 1e-5 y anotarlo |
-| Falta de poder | Chequeo de 3.5 | Subir a K = 763 pasos (50M tokens), manteniendo α. Si sigue sin poder, subir α a 50 %. Rehacer todo desde el paso 2 de 3.5 |
-| La sesión de GPU se corta | La corrida no guardó resultados | Repetir solo esa corrida en la sesión siguiente |
-| Se acaba la cuota semanal de GPU | Aviso de Kaggle | Seguir con la cuenta del otro autor, o esperar la semana siguiente respetando el orden de 3.5 |
-| Falta de memoria | `OutOfMemoryError` | Bajar a tandas de 2 secuencias, acumulando 16 tandas hasta llegar a 32 |
-| No hay tiempo para todo | Calendario | Se analiza lo que haya, respetando el orden de 3.5. Sin las 3 semillas de la base no hay σ_T; en ese caso se reporta Δ sin criterio de mejora |
-| Descontaminación borra más del 5 % | `results/decontam.csv` | Seguir y anotarlo |
-| `arxiv_visto` no parece visto | Chequeo de 1.6 | Seguir y marcar la comparación de novedad como no informativa |
-| Un subdominio no llega a 10M tokens | Conteo de 1.2 | Descargar más (ampliar fechas en `arxiv`/`pubmed` hacia atrás, nunca antes de 2024) |
+| La API de arXiv corta (error 429) | Log de `fetch_h3_segundo.py` | Usar el snapshot de Kaggle (paso 1). Nunca lanzar dos procesos contra la API a la vez |
+| PubMed da error de red | `reintento` en el log | El script reintenta solo; si falla un mes, volver a correr: saltea lo bajado |
+| Un subdominio no llega a las secuencias necesarias | `prep.json` | Bajar más documentos del mismo período; nunca ampliar fechas fuera de lo declarado. `cs.DS` tiene solo 6184 resúmenes en el período: se usa lo que hay y se anota que las categorías no pesan igual |
+| Falta `data/domains/` | `prepare_h3_segundo.py` avisa | Entrenar igual; cuando aparezca, contar cuántos documentos de entrenamiento coinciden por id o texto y reportarlo. En arXiv no puede haber (fechas disjuntas) ni en OWM/Python (se saltan los primeros 15.000) |
+| El kernel no encuentra el código | `glob` vacío en el log | `run.py` ya busca en `/kaggle/input` y, si el dataset quedó como zip, lo descomprime |
+| Se corta la sesión de Kaggle | Faltan `.npz` | Volver a lanzar: las corridas hechas se saltean |
+| La descarga de resultados queda incompleta | Menos de 19 `.npz` | Repetir `kernels output` con `-o` |
+| Falta de memoria en la T4 | `OutOfMemoryError` | No pasó con lote 8 × 512; si pasa, bajar a 4 y acumular 2 pasos, y anotarlo |
+| `GradScaler` falla con "unscale FP16 gradients" | Error al primer paso | El modelo se cargó en float16: cargarlo con `torch_dtype=torch.float32` |
+| No hay tiempo para las 3 semillas | Calendario | Analizar con las semillas completas (las 6 condiciones de esa semilla) y anotarlo |
+| No se reproduce la predicción | `reproduccion.json` | Usar `results/h3/prediccion.csv` para los 40 pares y anotarlo |
+| `arxiv_visto` no parece visto | `arxiv_visto_check.json` | Seguir; la novedad se reporta como no informativa |
 
-## 8. Ejecución
+## 7. Entregables
 
-### 8.1 Dónde corre cada cosa
-
-| Paso | Necesita GPU | Dónde |
-|---|---|---|
-| Descarga, descontaminación, `P0_ngramas` (secciones 1 y 2.3) | No | Cualquier máquina. El resultado (`data/`) se sube como dataset privado de Kaggle |
-| Gradientes de `arxiv_visto` y chequeo 1.6 (sección 2) | Sí | Notebook de Kaggle con GPU que monta ese dataset |
-| Entrenamiento y evaluación (secciones 3 y 4) | Sí | Notebooks de Kaggle con GPU, como máximo 6 corridas por sesión |
-| Análisis (sección 5) | No | Cualquier máquina |
-
-### 8.2 Tiempo estimado
-
-Medido con una prueba de humo en Kaggle el 10/11/2026: Pythia-160M en fp32, autocast fp16,
-tandas de 4 secuencias de 2048 (las tandas de 8 y 16 no entran en memoria), 10,3 GB de
-pico.
-
-| Qué | Tiempo |
-|---|---|
-| Entrenamiento de 1 corrida (20M tokens, 1 T4) | 24,5 min (13.600 tokens/s) |
-| Evaluación de 1 corrida (~8.500 ejemplos) | ~2 min |
-| 19 corridas | ~8,5 h de GPU |
-
-Kaggle asigna 2 T4 por sesión. Correr **una corrida por GPU en paralelo** (dos procesos,
-`CUDA_VISIBLE_DEVICES=0` y `=1`) baja el total a ~4,5 h de reloj, y la cuota semanal de
-Kaggle se descuenta por hora de sesión, no por GPU.
-
-### 8.3 Entregables
-
-- `results/decontam.csv`, `results/arxiv_visto_check.json`
-- `results/geom/predictores.csv`
-- `results/piloto.json`
-- `results/eval/*.csv` (19 archivos más `inicial`)
-- `results/analisis/test_principal.json` con S, p y el criterio para `P1_centrado` y
-  `P0_ngramas`
-- Los 3 gráficos de 5.4 en `results/analisis/`
-- `results/env.json` con las versiones de Python, torch y transformers usadas
+- `EXPERIMENTOS.md`: declaraciones y resultados, con fecha.
+- `results/h1/`, `results/h2/` (más `*_primer_experimento/`).
+- `results/h3/`: primer experimento.
+- `results/h3_segundo/`: `runs/*.npz`, `config.json`, `efecto_*.csv`, `prediccion*.csv`,
+  `resumen.json`, `verdict.csv`.

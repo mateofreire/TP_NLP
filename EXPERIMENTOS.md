@@ -285,3 +285,183 @@ el resultado no es el esperado.
   −0,14 en las de respuesta corta. Los efectos de los cuatro subdominios promedian
   negativo en las diez tareas (la teoría de primer orden predice cero), lo que indica
   efectos de curvatura que el predictor no contempla.
+
+---
+
+## H3 — Segundo experimento: diseño declarado el 2026-11-11, antes de entrenar
+
+El primer experimento dio un resultado negativo con la intervención funcionando: el
+entrenamiento movió el modelo, pero la predicción geométrica no anticipó qué tareas
+mejoraron. El segundo experimento hace tres preguntas que el primero deja abiertas:
+
+1. **¿El negativo se sostiene con 10 veces más entrenamiento?** Con 2M tokens los
+   efectos sobre las tareas son chicos (milésimas de nat)¹. Si el negativo se debía al
+   ruido, con más entrenamiento la correlación debería subir. Si se mantiene, el
+   negativo es más firme. Advertencia de antemano: la predicción sale de una expansión
+   de primer orden, que es más exacta cuanto más chico es el cambio del modelo; con
+   más entrenamiento la predicción puede empeorar por esa razón.
+   ¹ *Corrección del 12/11, después de correr: decir "milésimas" fue un error de
+   lectura. En el primer experimento los efectos van de centésimas (tareas de
+   respuesta larga) a décimas de nat (tareas de respuesta corta). No cambia el diseño
+   ni el análisis.*
+2. **¿Importa que el texto sea nuevo para el modelo?** (pregunta del survey) Se agrega
+   un quinto subdominio, `arxiv_visto`: resúmenes de arXiv de 2015 a 2019, anteriores
+   al corte de The Pile, con que se entrenó Pythia.
+3. **¿La geometría le gana a algo barato?** Se agrega una comparación que no usa el
+   modelo: cuántas palabras comparten la tarea y el subdominio.
+
+### Qué cambia respecto del primer experimento
+
+| | Primer experimento | Segundo |
+|---|---|---|
+| Presupuesto por corrida | 2M tokens (488 pasos) | 20M tokens (4882 pasos) |
+| Condiciones | base + 4 subdominios | base + 4 subdominios + `arxiv_visto` |
+| Corridas | 15 | 18 (6 condiciones × 3 semillas) |
+| Hardware | Mac (MPS), cálculo en float32 | Kaggle (T4), pesos en float32 y cálculo en float16 con `torch.autocast` y `GradScaler` |
+| Documentos de entrenamiento | los de `data/domains_train/` | descargados de nuevo, en mayor cantidad (ver abajo) |
+
+El cambio de precisión es necesario por tiempo: en float32 una corrida de 20M tokens
+en una T4 tarda más de una hora. Los pesos y el optimizador siguen en float32. La
+evaluación (pérdidas de las tareas y de los dominios) se hace en float32, igual que
+en el primer experimento.
+
+### Lo que no cambia
+
+Modelo y checkpoint; α = 0,5 (la proporción de D en su condición pasa de 25% a
+62,5%); tasa 2e-5 constante tras 50 pasos de calentamiento; AdamW (0,9/0,95), weight
+decay 0,01, recorte 1,0; secuencias de 512 tokens, lote de 8; armado de las
+secuencias (`build_sequences`): para una semilla, todas las condiciones comparten
+orden, secuencias de la base y posiciones reemplazadas; descontaminación por
+13-gramas; 200 secuencias de cada subdominio reservadas para evaluar; tareas, mitades
+A y B y prompts de H2; medición E[D, T]; **predictor principal P = ⟨g_T, g_D − c⟩**;
+**criterio principal** (Spearman sobre los 40 pares de los 4 subdominios de la base,
+test de permutación de las tareas, respaldada si ρ > 0 y p < 0,05); chequeo de la
+intervención (mismo criterio: mejora en su propio texto reservado mayor que 2 errores
+estándar).
+
+El criterio principal se calcula **sobre los mismos 40 pares** que el primer
+experimento, para que los dos resultados se puedan comparar directamente.
+`arxiv_visto` no entra en el criterio principal ni en la dirección común c.
+
+### Datos
+
+- **Documentos nuevos** (`scripts/fetch_h3_segundo.py`), distintos de los usados para
+  estimar los gradientes (excluidos contra `data/domains/` por id en arXiv y PubMed, y por
+  texto idéntico en OpenWebMath y Python):
+  - arXiv: resúmenes de las mismas 8 categorías con primera versión entre 2024-01-01 y
+    2026-09-30; 9000 por categoría al azar (semilla 0), del snapshot de metadatos de
+    arXiv en Kaggle (`Cornell-University/arxiv`, versión del 2026-11-08). Se usa el
+    snapshot porque la API corta por límite de consultas (error 429).
+  - PubMed: resúmenes publicados entre 2024-01 y 2026-09, pedidos por mes.
+  - OpenWebMath y Python (`codeparrot/codeparrot-clean-valid`): se saltan los primeros
+    15.000 documentos del dataset (igual que el primer experimento) y se leen hasta
+    juntar ~17M tokens.
+  - `arxiv_visto`: igual, con primera versión entre 2015-01-01 y 2019-12-31, 7300 por
+    categoría. 300 por categoría (2400), elegidos al azar con semilla 0,
+    se apartan para estimar su gradiente; el resto es para entrenar.
+- Si los documentos de gradiente de H1/H2 (`data/domains/`) no están disponibles al
+  preparar los datos, se entrena igual y la superposición se verifica después, por id
+  y por texto; se reporta cuántos documentos de entrenamiento coinciden. En arXiv no
+  puede haber (los de gradiente son de noviembre de 2026; los de entrenamiento terminan
+  en septiembre) y en OpenWebMath y Python tampoco (se saltan los primeros 15.000).
+- Hacen falta 29.296 secuencias de 512 tokens por subdominio de la base (~15M tokens)
+  y 19.531 de `arxiv_visto` (~10M), más las 200 reservadas para evaluar.
+- La condición `arxiv_visto` reemplaza las mismas posiciones que las demás
+  condiciones, con secuencias de `arxiv_visto` sorteadas por separado; el sorteo de la
+  base no cambia.
+
+### Gradientes
+
+Se recalculan en Kaggle los sketches de los 4 subdominios y de las 10 tareas con los
+mismos documentos, ejemplos y parámetros que H1 y H2 (`compute_sketches.py`,
+`compute_task_sketches.py`), y se agrega `arxiv_visto`. **Chequeo de reproducción:**
+la predicción P de los 40 pares tiene que coincidir con `results/h3/prediccion.csv`
+(correlación > 0,99). Si no coincide, se usa la de `results/h3/` para los 40 pares y
+se anota.
+
+### Chequeo de `arxiv_visto` (antes de mirar efectos)
+
+La pérdida del modelo sin entrenar en los 2400 documentos de gradiente de
+`arxiv_visto` tiene que ser menor que en los 2000 de `arxiv`. Si no lo es, el control
+de novedad se reporta como no informativo.
+
+### Análisis secundarios declarados (no deciden el veredicto)
+
+1. **Respuesta larga (confirmatorio del análisis exploratorio del primer
+   experimento).** En GSM8K, AQuA-RAT, HumanEval y MBPP: promedio sobre las 4 tareas
+   del Spearman entre P y E dentro de cada tarea (4 subdominios). Test: se permutan los
+   subdominios dentro de cada tarea, de forma independiente (20.000 permutaciones),
+   p unilateral. Se considera confirmado si p < 0,05.
+2. **Comparación barata, n-gramas.** P0[D, T] = proporción de las secuencias distintas
+   de 4 palabras de la mitad A de T (prompt y respuesta; minúsculas, espacios
+   normalizados) que aparecen al menos una vez en los documentos de entrenamiento de
+   D, menos el promedio de esa proporción sobre los 4 subdominios de la base (igual
+   que P, es relativa a la base). Se reporta el mismo Spearman y test que el criterio
+   principal. Lectura: la geometría aporta algo sobre el solapamiento de palabras solo
+   si su ρ es mayor que el de P0.
+3. **Novedad.** Para cada tarea, N[T] = E[arxiv, T] − E[arxiv_visto, T], comparando
+   ejemplo a ejemplo y promediando sobre semillas, con su error estándar. Hipótesis del
+   survey: el texto nuevo ayuda más (N > 0), sobre todo en SciQ y ARC-Easy. También el
+   valor predicho P[arxiv_visto, T] contra el medido E[arxiv_visto, T], y el Spearman
+   sobre los 50 pares.
+4. **Comparación entre experimentos.** Correlación entre la matriz E del primer
+   experimento y la del segundo (40 pares): si el patrón de efectos se mantiene al
+   escalar el entrenamiento.
+5. Los mismos predictores secundarios que el primer experimento (cosenos) y el
+   control positivo subdominio → subdominio.
+
+### Tiempo y qué se hace si no alcanza
+
+Dos sesiones de Kaggle independientes: (a) entrenamiento: semilla 0 de las 6
+condiciones, después semillas 1 y 2, repartidas entre las 2 GPUs; (b) gradientes y
+predicción. La predicción no depende del entrenamiento, y el entrenamiento no usa la
+predicción: se pueden correr en cualquier orden. Si el
+jueves 12/11 a las 18:00 no están las 3 semillas, el análisis se hace con las semillas
+completas que haya (todas las condiciones de esa semilla) y se anota.
+
+### Lo que no se va a hacer
+
+Cambiar el predictor principal, el criterio, α, la tasa o el presupuesto después de ver
+efectos; descartar tareas, subdominios o semillas completas; repetir con otra
+configuración si el resultado no es el esperado. Si el chequeo de la intervención no
+pasa con 20M tokens, H3 se reporta como no concluyente en este experimento.
+
+---
+
+## H3 — Resultado del segundo experimento
+
+- Fecha: 2026-11-12. 18 corridas en Kaggle (2 × T4), 3 semillas completas, ~33–37 min
+  por corrida. Configuración sin cambios respecto de lo declarado.
+- **Predicción usada:** la de `results/h3/prediccion.csv`, calculada por el primer
+  experimento antes de entrenar (mismo predictor, mismos gradientes). No se pudo
+  recalcular porque faltan en esta copia los documentos de gradiente
+  (`data/domains/`); la declaración prevé este caso. Quedan pendientes por la misma
+  razón: el chequeo de reproducción, la predicción de `arxiv_visto`, el chequeo de
+  `arxiv_visto` y los predictores secundarios por coseno.
+- Chequeo de la intervención: pasa. Mejora en el propio texto reservado, en errores
+  estándar: arXiv 32, PubMed 30, Matemática 17, Python 27, `arxiv_visto` 40.
+- **Criterio principal: Spearman ρ = 0,558; p = 0,00015 (20.000 permutaciones);
+  IC 95% = [0,43; 0,59]. H3 queda respaldada en este experimento.**
+- Coincidencias por tarea: 5 de 10 (ARC-Easy, MedMCQA, GSM8K, AQuA-RAT, LAMBADA).
+- Respuesta larga (confirmatorio): ρ medio dentro de cada tarea = 0,60; p = 0,021.
+  Se confirma lo que el primer experimento había mostrado de forma exploratoria.
+- Comparación barata (n-gramas): ρ = 0,515; p = 0,0024. La geometría le gana por poco
+  (0,558 contra 0,515). Las dos predicciones se parecen poco entre sí (ρ = 0,38), y
+  cada una sigue correlacionando con el efecto descontando la otra (Spearman parcial:
+  geometría 0,46; n-gramas 0,39; análisis no declarado, exploratorio). En el primer
+  experimento los n-gramas daban ρ = 0,22 (p = 0,38).
+- Comparación entre experimentos: la matriz de efectos se parece poco a la del primero
+  (Spearman 0,38) y no es más grande (mediana de |E| 0,8 veces la del primero). Diez
+  veces más entrenamiento cambió el efecto sobre el texto de cada dominio, no el tamaño
+  del efecto sobre las tareas.
+- Novedad: N = E[arxiv] − E[arxiv_visto] es negativo en SciQ (−0,20 ± 0,035) y en
+  ARC-Easy (−0,05 ± 0,03): el texto viejo ayudó **más** que el nuevo, al revés de lo
+  esperado. Lectura pendiente del chequeo de `arxiv_visto`.
+- Conclusión provisoria: con 2M tokens la geometría no predijo la transferencia
+  (ρ = 0,12); con 20M sí (ρ = 0,56), con la misma predicción calculada antes de
+  entrenar. La advertencia de la declaración (que más entrenamiento podía empeorar la
+  aproximación de primer orden) no se cumplió. Una lectura posible, no verificada: con
+  2M tokens los efectos sobre las tareas eran sobre todo ruido de corrida, y la
+  geometría solo se ve cuando el entrenamiento es suficiente. El acierto es por grupo
+  y por tarea de respuesta larga; dentro de las tareas de prosa sigue fallando a veces
+  (SciQ, HellaSwag) y en código predice Matemática donde gana Python.
