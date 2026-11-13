@@ -4,7 +4,7 @@
 #   MODE = "geom":  sketches de los 5 subdominios y las 10 tareas, y predicción (GPU 0).
 # El código y los datos vienen del dataset privado tp-nlp-h3-segundo-data.
 import glob, os, shutil, subprocess, sys, time
-MODE = "train"
+MODE = "geom"
 
 REPO = "/kaggle/working/repo"
 hits = glob.glob("/kaggle/input/**/src/h3_segundo.py", recursive=True)

@@ -98,12 +98,25 @@ if __name__ == "__main__":
         res["respuesta_larga"] = within_task_test(Pb, Eb, LONG)
         print("respuesta larga:", res["respuesta_larga"])
         res["signo"] = h3.sign_agreement(Pb, Eb, SE.loc[BASE])
-        if "arxiv_visto" in P.index:
-            t50 = h3.column_permutation_test(P.loc[ALL, TT], E.loc[ALL, TT], n_perm=5000)
+        # Predicción recalculada en Kaggle (geom_h3_segundo.py). Si no reproduce la del
+        # primer experimento, el criterio principal sigue con prediccion.csv y esta se usa
+        # solo para arxiv_visto y como robustez (ver EXPERIMENTOS.md).
+        Pv = load_pred("prediccion_recalculada.csv")
+        if Pv is None and "arxiv_visto" in P.index:
+            Pv = P
+        if Pv is not None and "arxiv_visto" in Pv.index:
+            t50 = h3.column_permutation_test(Pv.loc[ALL, TT], E.loc[ALL, TT], n_perm=5000)
             res["50_pares"] = {"rho": t50["rho"], "p": t50["p"]}
-            res["arxiv_visto_pred_vs_medido"] = h3.spearman(P.loc["arxiv_visto", TT].values, E.loc["arxiv_visto", TT].values)
+            res["arxiv_visto_pred_vs_medido"] = h3.spearman(Pv.loc["arxiv_visto", TT].values, E.loc["arxiv_visto", TT].values)
+            tr = h3.column_permutation_test(Pv.loc[BASE, TT], Eb, n_perm=20000)
+            res["principal_con_prediccion_recalculada"] = {"rho": tr["rho"], "p": tr["p"]}
+            print("50 pares:", res["50_pares"], "| arxiv_visto pred vs medido:", round(res["arxiv_visto_pred_vs_medido"], 3),
+                  "| principal con predicción recalculada:", res["principal_con_prediccion_recalculada"])
         else:
-            print("AVISO: la predicción no tiene arxiv_visto (falta geom_h3_segundo.py)")
+            print("AVISO: no hay predicción de arxiv_visto (falta geom_h3_segundo.py)")
+        for f in ["reproduccion.json", "arxiv_visto_check.json"]:
+            if (OUT / f).exists():
+                res[f.removesuffix(".json")] = json.loads((OUT / f).read_text())
         sec = {}
         for name in ["prediccion_coseno_relativo_corregido.csv", "prediccion_coseno_relativo.csv",
                      "prediccion_coseno_crudo.csv", "prediccion_ngramas.csv"]:

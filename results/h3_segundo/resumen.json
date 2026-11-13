@@ -99,10 +99,50 @@
     "signo coincide": 21,
     "p (azar 50%)": 0.02138697262853384
   },
+  "50_pares": {
+    "rho": 0.4218487394957983,
+    "p": 0.002599480103979204
+  },
+  "arxiv_visto_pred_vs_medido": -0.006060606060606061,
+  "principal_con_prediccion_recalculada": {
+    "rho": 0.5703564727954973,
+    "p": 9.99950002499875e-05
+  },
+  "reproduccion": {
+    "pearson": 0.9511563041879267,
+    "spearman": 0.9643527204502815,
+    "reproduce": false
+  },
+  "arxiv_visto_check": {
+    "arxiv": {
+      "media": 3.806300318837166,
+      "error estandar": 0.013051050466537767,
+      "n": 2000
+    },
+    "arxiv_visto": {
+      "media": 3.2599640393853186,
+      "error estandar": 0.008597876493676722,
+      "n": 2000
+    },
+    "valido": true
+  },
   "secundarios": {
+    "prediccion_coseno_relativo_corregido.csv": {
+      "rho": 0.5210131332082553,
+      "p": 0.0001999600079984003
+    },
+    "prediccion_coseno_relativo.csv": {
+      "rho": 0.5348968105065667,
+      "p": 0.0001999600079984003
+    },
+    "prediccion_coseno_crudo.csv": {
+      "rho": -0.1200750469043152,
+      "p": 0.909618076384723
+    },
     "prediccion_ngramas.csv": {
       "rho": 0.5150093808630395,
       "p": 0.0023995200959808036
     }
-  }
+  },
+  "control_dominios_rho": 0.7411764705882353
 }

@@ -435,9 +435,10 @@ pasa con 20M tokens, H3 se reporta como no concluyente en este experimento.
 - **Predicción usada:** la de `results/h3/prediccion.csv`, calculada por el primer
   experimento antes de entrenar (mismo predictor, mismos gradientes). No se pudo
   recalcular porque faltan en esta copia los documentos de gradiente
-  (`data/domains/`); la declaración prevé este caso. Quedan pendientes por la misma
-  razón: el chequeo de reproducción, la predicción de `arxiv_visto`, el chequeo de
-  `arxiv_visto` y los predictores secundarios por coseno.
+  (`data/domains/`); la declaración prevé este caso. Quedaban pendientes por la misma
+  razón el chequeo de reproducción, la predicción de `arxiv_visto`, el chequeo de
+  `arxiv_visto` y los predictores secundarios por coseno: ver la actualización del
+  13/11 más abajo.
 - Chequeo de la intervención: pasa. Mejora en el propio texto reservado, en errores
   estándar: arXiv 32, PubMed 30, Matemática 17, Python 27, `arxiv_visto` 40.
 - **Criterio principal: Spearman ρ = 0,558; p = 0,00015 (20.000 permutaciones);
@@ -445,8 +446,9 @@ pasa con 20M tokens, H3 se reporta como no concluyente en este experimento.
 - Coincidencias por tarea: 5 de 10 (ARC-Easy, MedMCQA, GSM8K, AQuA-RAT, LAMBADA).
 - Respuesta larga (confirmatorio): ρ medio dentro de cada tarea = 0,60; p = 0,021.
   Se confirma lo que el primer experimento había mostrado de forma exploratoria.
-- Comparación barata (n-gramas): ρ = 0,515; p = 0,0024. La geometría le gana por poco
-  (0,558 contra 0,515). Las dos predicciones se parecen poco entre sí (ρ = 0,38), y
+- Comparación barata (n-gramas): ρ = 0,515; p = 0,0024. Empatan con la geometría
+  (0,558 contra 0,515): la diferencia no se testeó y con 40 pares está dentro del
+  ruido. *(Corregido el 13/11: antes decía "la geometría le gana por poco".)* Las dos predicciones se parecen poco entre sí (ρ = 0,38), y
   cada una sigue correlacionando con el efecto descontando la otra (Spearman parcial:
   geometría 0,46; n-gramas 0,39; análisis no declarado, exploratorio). En el primer
   experimento los n-gramas daban ρ = 0,22 (p = 0,38).
@@ -456,7 +458,7 @@ pasa con 20M tokens, H3 se reporta como no concluyente en este experimento.
   del efecto sobre las tareas.
 - Novedad: N = E[arxiv] − E[arxiv_visto] es negativo en SciQ (−0,20 ± 0,035) y en
   ARC-Easy (−0,05 ± 0,03): el texto viejo ayudó **más** que el nuevo, al revés de lo
-  esperado. Lectura pendiente del chequeo de `arxiv_visto`.
+  esperado. El chequeo de `arxiv_visto` dio válido (ver la actualización del 13/11).
 - Conclusión provisoria: con 2M tokens la geometría no predijo la transferencia
   (ρ = 0,12); con 20M sí (ρ = 0,56), con la misma predicción calculada antes de
   entrenar. La advertencia de la declaración (que más entrenamiento podía empeorar la
@@ -465,3 +467,34 @@ pasa con 20M tokens, H3 se reporta como no concluyente en este experimento.
   geometría solo se ve cuando el entrenamiento es suficiente. El acierto es por grupo
   y por tarea de respuesta larga; dentro de las tareas de prosa sigue fallando a veces
   (SciQ, HellaSwag) y en código predice Matemática donde gana Python.
+
+### Actualización del 13/11: gradientes recalculados
+
+Llegaron los documentos de gradiente de H1/H2 (`data/domains/`). Se corrió la sesión
+de gradientes en Kaggle (`MODE = "geom"`) y se rehízo el análisis. Ningún número del
+criterio principal cambia.
+
+- **Superposición entrenamiento–gradiente** (verificación declarada): arXiv, Matemática
+  y Python, 0 documentos. PubMed, 262 de 66.000 (0,4 %) coinciden por id y texto. No se
+  excluyeron porque `data/domains/` no estaba al preparar los datos; no se reentrena.
+- **Chequeo de reproducción: no pasa.** La predicción recalculada correlaciona 0,95
+  (Pearson; Spearman 0,96) con la de `results/h3/`, por debajo del umbral declarado de
+  0,99. Causa probable, no verificada: la de `results/h3/` se calculó en MPS (Mac) y
+  esta en CUDA (T4). Según lo declarado, el criterio principal sigue con
+  `results/h3/prediccion.csv` (`results/h3_segundo/prediccion.csv`). La recalculada
+  queda en `prediccion_recalculada.csv` y se usa solo para `arxiv_visto` y como
+  robustez: con ella el criterio principal da ρ = 0,570, p = 0,0001.
+- **Chequeo de `arxiv_visto`: válido.** Pérdida del modelo sin entrenar: `arxiv_visto`
+  3,26 ± 0,009 contra `arxiv` 3,81 ± 0,013. El modelo conoce mejor el texto de 2015–2019,
+  así que la comparación de novedad es informativa. Sigue teniendo una limitación del
+  diseño: viejo contra nuevo también cambia los temas (por ejemplo, el peso de modelos
+  de lenguaje en `cs.CL` y `cs.LG`), así que N < 0 en SciQ no se puede atribuir solo a
+  la novedad.
+- **Predicción de `arxiv_visto` contra lo medido:** Spearman −0,006 sobre las 10
+  tareas. La geometría no anticipa el perfil de `arxiv_visto`: predice algo muy distinto
+  de `arxiv` (por ejemplo, PubMedQA +42 contra −17), pero los efectos medidos de los dos
+  se parecen. Sobre los 50 pares (con `arxiv_visto`): ρ = 0,42, p = 0,0026.
+- **Predictores por coseno:** coseno relativo ρ = 0,53, corregido ρ = 0,52 (los dos
+  p = 0,0002); coseno crudo, sin restar la dirección común, ρ = −0,12 (p = 0,91). Restar
+  la dirección común es lo que hace funcionar a la predicción.
+- **Control positivo subdominio → subdominio:** ρ = 0,74.
