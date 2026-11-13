@@ -21,25 +21,40 @@ con 20 particiones al azar por cada *n*.
 mitades de un dominio supera al mejor coseno contra cualquier otro dominio; (b) cada
 mitad identifica a su propio dominio en el 100% de las particiones.
 
-**Resultado (n = 1000 por mitad).**
+**Resultado (n = 1000 por mitad).** H1 se corrió dos veces. La primera (2026-11-06)
+recortaba cada documento largo en su comienzo. La segunda (2026-11-10) es la **final**:
+se rehízo con ventanas al azar, por el cambio B declarado para el segundo experimento de
+H2 (ver más abajo), y es la que está en `results/h1/` y en el notebook
+`h1_representatividad.ipynb`. Las dos cumplen el criterio.
 
 | Subdominio | Entre mitades (media / peor) | Contra otros (mejor) | Identificación |
 |---|---|---|---|
+| **Final, ventana al azar (2026-11-10)** | | | |
+| Ciencia (arXiv) | 0,917 / 0,905 | 0,768 | 100% |
+| Biomédico (PubMed) | 0,929 / 0,922 | 0,768 | 100% |
+| Matemática (OpenWebMath) | 0,893 / 0,876 | 0,798 | 100% |
+| Código Python | 0,904 / 0,892 | 0,798 | 100% |
+| **Primera corrida, comienzo del documento (2026-11-06)** | | | |
 | Ciencia (arXiv) | 0,917 / 0,905 | 0,766 | 100% |
 | Biomédico (PubMed) | 0,929 / 0,919 | 0,766 | 100% |
 | Matemática (OpenWebMath) | 0,901 / 0,891 | 0,776 | 100% |
 | Código Python | 0,893 / 0,884 | 0,776 | 100% |
 
-Se cumplió en el primer intento, sin modificaciones. Otros resultados:
+*(Corregido el 2026-11-13: hasta esta fecha la tabla mostraba solo la primera corrida,
+aunque la final es la segunda. Ninguna conclusión cambia.)*
+
+Se cumplió en el primer intento, sin modificaciones. Otros resultados (de la primera
+corrida, salvo que se indique):
 
 - El sketch preserva los cosenos: 0,4092 exacto contra 0,4084 comprimido.
 - Robusto a incluir los embeddings (0,909 contra 0,908) y a centrar los gradientes (4/4).
 - Modelo de ruido: la señal de un documento es ~1% de su gradiente; hacen falta entre
   ~700 y ~1150 documentos para que dos mitades tengan coseno 0,9.
 - Los subdominios comparten una dirección común grande y forman dos grupos:
-  prosa (arXiv–PubMed, coseno 0,75) y formal (Matemática–Python, 0,73).
+  prosa (arXiv–PubMed, coseno 0,75) y formal (Matemática–Python, 0,74; 0,78 en la
+  corrida final).
 
-Resultados: `results/h1_primer_experimento/`.
+Resultados: `results/h1/` (final) y `results/h1_primer_experimento/` (primera corrida).
 
 ---
 

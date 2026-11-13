@@ -1,0 +1,75 @@
+{
+  "nota": "Exploratorio, agregado el 2026-11-13 después de ver los resultados. No cambia ningún veredicto.",
+  "tareas_cortas": [
+    "SciQ",
+    "ARC-Easy",
+    "PubMedQA",
+    "MedMCQA",
+    "LAMBADA"
+  ],
+  "tareas_largas": [
+    "GSM8K",
+    "AQuA-RAT",
+    "HumanEval",
+    "MBPP",
+    "HellaSwag"
+  ],
+  "E_2M_vs_20M": {
+    "todas": 0.37542213883677306,
+    "cortas": 0.09774436090225563,
+    "largas": 0.8601503759398496
+  },
+  "rho_por_tipo": {
+    "2M tokens": {
+      "rho todas": 0.12288930581613511,
+      "p todas": 0.2565486902619476,
+      "rho corta": 0.03458646616541353,
+      "p corta": 0.34953009398120377,
+      "rho larga": 0.4330827067669173,
+      "p larga": 0.2933413317336533,
+      "pares bien ordenados": 0.5448717948717948,
+      "signo coincide (de 40)": 23.0
+    },
+    "20M tokens": {
+      "rho todas": 0.5579737335834898,
+      "p todas": 0.0001999600079984003,
+      "rho corta": 0.5669172932330826,
+      "p corta": 0.008998200359928014,
+      "rho larga": 0.5894736842105263,
+      "p larga": 0.14537092581483704,
+      "pares bien ordenados": 0.7012820512820512,
+      "signo coincide (de 40)": 30.0
+    }
+  },
+  "consistencia_semillas": {
+    "2M tokens": {
+      "min": {
+        "corta": -0.47368421052631576,
+        "larga": 0.5458646616541353,
+        "todas": -0.36078799249530963
+      },
+      "max": {
+        "corta": 0.43458646616541347,
+        "larga": 0.8360902255639097,
+        "todas": 0.5335834896810507
+      }
+    },
+    "20M tokens": {
+      "min": {
+        "corta": -0.3443609022556391,
+        "larga": 0.7699248120300751,
+        "todas": -0.007879924953095686
+      },
+      "max": {
+        "corta": 0.5458646616541353,
+        "larga": 0.831578947368421,
+        "todas": 0.46510318949343343
+      }
+    }
+  },
+  "sacar_uno_20M_rango_rho": [
+    0.4780867630700778,
+    0.6473616473616475
+  ],
+  "sacar_uno_20M_p_max": 0.0057988402319536095
+}
