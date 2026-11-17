@@ -1,0 +1,205 @@
+{
+  "semillas": [
+    0,
+    1,
+    2
+  ],
+  "intervencion": {
+    "arxiv": {
+      "mejora": 0.10665414412816367,
+      "error": 0.002340771671175663,
+      "mejora/error": 45.56366835839061
+    },
+    "pubmed": {
+      "mejora": 0.08014719823996225,
+      "error": 0.002658055552584133,
+      "mejora/error": 30.15256703797782
+    },
+    "math": {
+      "mejora": 0.09564898878335953,
+      "error": 0.0074349646695161245,
+      "mejora/error": 12.864753638376667
+    },
+    "python": {
+      "mejora": 0.08047183524817228,
+      "error": 0.0025229935915378884,
+      "mejora/error": 31.895378378317936
+    }
+  },
+  "intervencion_ok": true,
+  "principal": {
+    "rho": 0.28780487804878047,
+    "p": 0.1544422778861057,
+    "ic": [
+      0.1858395872420263,
+      0.36230300187617265
+    ],
+    "coincidencias": 4,
+    "respaldada": false
+  },
+  "respuesta_larga": {
+    "rho medio": 0.7999999999999999,
+    "p": 0.0015999200039998
+  },
+  "signo": {
+    "pares con efecto claro": 28,
+    "signo coincide": 17,
+    "p (azar 50%)": 0.17246422544121742
+  },
+  "secundarios": {
+    "prediccion_recalculada.csv": {
+      "rho": 0.24915572232645408,
+      "p": 0.22635472905418916
+    },
+    "prediccion_coseno_relativo_corregido.csv": {
+      "rho": 0.44878048780487806,
+      "p": 0.01919616076784643
+    },
+    "prediccion_coseno_relativo.csv": {
+      "rho": 0.4410881801125704,
+      "p": 0.023195360927814438
+    },
+    "prediccion_coseno_crudo.csv": {
+      "rho": 0.21969981238273922,
+      "p": 0.15416916616676665
+    },
+    "prediccion_ngramas.csv (50M)": {
+      "rho": 0.09699812382739213,
+      "p": 0.29054189162167565
+    }
+  },
+  "control_dominios_rho": 0.8058823529411765,
+  "curva_rho": {
+    "2M": 0.123,
+    "20M": 0.5579737335834898,
+    "50M": 0.28780487804878047
+  },
+  "E_2M_vs_50M": {
+    "spearman": 0.578799249530957,
+    "escala (mediana |E50|/|Eo|)": 0.7089367095790945
+  },
+  "E_20M_vs_50M": {
+    "spearman": 0.16622889305816138,
+    "escala (mediana |E50|/|Eo|)": 0.8920923744702227
+  },
+  "familia": {
+    "rho": 0.32688513740786895,
+    "p": 0.0050497475126243686,
+    "parcial_geometria_descontando_familia": 0.16589970679494925,
+    "parcial_familia_descontando_geometria": 0.23020337922849374
+  },
+  "dentro_de_familia": {
+    "aciertos": 10,
+    "de": 20,
+    "p (azar 50%)": 0.5880985260009766,
+    "detalle": [
+      {
+        "tarea": "task:sciq",
+        "par": "arxiv vs pubmed",
+        "acierta": false
+      },
+      {
+        "tarea": "task:sciq",
+        "par": "math vs python",
+        "acierta": false
+      },
+      {
+        "tarea": "task:arc_easy",
+        "par": "arxiv vs pubmed",
+        "acierta": false
+      },
+      {
+        "tarea": "task:arc_easy",
+        "par": "math vs python",
+        "acierta": false
+      },
+      {
+        "tarea": "task:pubmedqa",
+        "par": "arxiv vs pubmed",
+        "acierta": false
+      },
+      {
+        "tarea": "task:pubmedqa",
+        "par": "math vs python",
+        "acierta": true
+      },
+      {
+        "tarea": "task:medmcqa",
+        "par": "arxiv vs pubmed",
+        "acierta": true
+      },
+      {
+        "tarea": "task:medmcqa",
+        "par": "math vs python",
+        "acierta": true
+      },
+      {
+        "tarea": "task:gsm8k",
+        "par": "arxiv vs pubmed",
+        "acierta": true
+      },
+      {
+        "tarea": "task:gsm8k",
+        "par": "math vs python",
+        "acierta": true
+      },
+      {
+        "tarea": "task:aqua_rat",
+        "par": "arxiv vs pubmed",
+        "acierta": true
+      },
+      {
+        "tarea": "task:aqua_rat",
+        "par": "math vs python",
+        "acierta": true
+      },
+      {
+        "tarea": "task:humaneval",
+        "par": "arxiv vs pubmed",
+        "acierta": true
+      },
+      {
+        "tarea": "task:humaneval",
+        "par": "math vs python",
+        "acierta": false
+      },
+      {
+        "tarea": "task:mbpp",
+        "par": "arxiv vs pubmed",
+        "acierta": true
+      },
+      {
+        "tarea": "task:mbpp",
+        "par": "math vs python",
+        "acierta": false
+      },
+      {
+        "tarea": "task:hellaswag",
+        "par": "arxiv vs pubmed",
+        "acierta": false
+      },
+      {
+        "tarea": "task:hellaswag",
+        "par": "math vs python",
+        "acierta": false
+      },
+      {
+        "tarea": "task:lambada",
+        "par": "arxiv vs pubmed",
+        "acierta": false
+      },
+      {
+        "tarea": "task:lambada",
+        "par": "math vs python",
+        "acierta": true
+      }
+    ]
+  },
+  "geometria_menos_ngramas": {
+    "diferencia": 0.19080675422138832,
+    "ic95": [
+      0.07222795497185744,
+      0.2938086303939963
+    ]
+  }
+}

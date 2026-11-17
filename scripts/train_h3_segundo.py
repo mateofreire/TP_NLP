@@ -53,10 +53,15 @@ if __name__ == "__main__":
     ap.add_argument("--clip", type=float, default=1.0)
     ap.add_argument("--pilot", action="store_true")
     ap.add_argument("--pretrained", action="store_true")
+    # Experimento de 50M (ver EXPERIMENTOS.md): otras carpetas y sin arxiv_visto
+    ap.add_argument("--data-dir", default=str(DATA))
+    ap.add_argument("--out-dir", default=str(OUT))
+    ap.add_argument("--domains", nargs="*", default=BASE + EXTRA, choices=BASE + EXTRA)
     args = ap.parse_args()
+    DATA, OUT = Path(args.data_dir), Path(args.out_dir)
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    domains = BASE + EXTRA
+    domains = args.domains
     config = {"model": MODEL, "revision": REVISION, "tokens": args.tokens, "alpha": args.alpha,
               "lr": args.lr, "warmup": args.warmup, "batch_size": args.batch_size,
               "weight_decay": args.weight_decay, "clip": args.clip, "seq_len": SEQ_LEN,

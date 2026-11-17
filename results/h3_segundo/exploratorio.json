@@ -1,0 +1,127 @@
+{
+  "nota": "exploratorio, decidido después de ver los resultados",
+  "familia": {
+    "rho": 0.21308068216216644,
+    "p": 0.03699815009249537
+  },
+  "geometria": {
+    "rho": 0.5579737335834898
+  },
+  "parcial_geometria_descontando_familia": 0.5297573308198646,
+  "parcial_familia_descontando_geometria": -0.05347631063950887,
+  "dentro_de_familia": {
+    "aciertos": 12,
+    "de": 20,
+    "p (azar 50%)": 0.2517223358154297,
+    "detalle": [
+      {
+        "tarea": "task:sciq",
+        "par": "arxiv vs pubmed",
+        "acierta": false
+      },
+      {
+        "tarea": "task:sciq",
+        "par": "math vs python",
+        "acierta": true
+      },
+      {
+        "tarea": "task:arc_easy",
+        "par": "arxiv vs pubmed",
+        "acierta": false
+      },
+      {
+        "tarea": "task:arc_easy",
+        "par": "math vs python",
+        "acierta": true
+      },
+      {
+        "tarea": "task:pubmedqa",
+        "par": "arxiv vs pubmed",
+        "acierta": true
+      },
+      {
+        "tarea": "task:pubmedqa",
+        "par": "math vs python",
+        "acierta": true
+      },
+      {
+        "tarea": "task:medmcqa",
+        "par": "arxiv vs pubmed",
+        "acierta": true
+      },
+      {
+        "tarea": "task:medmcqa",
+        "par": "math vs python",
+        "acierta": true
+      },
+      {
+        "tarea": "task:gsm8k",
+        "par": "arxiv vs pubmed",
+        "acierta": true
+      },
+      {
+        "tarea": "task:gsm8k",
+        "par": "math vs python",
+        "acierta": true
+      },
+      {
+        "tarea": "task:aqua_rat",
+        "par": "arxiv vs pubmed",
+        "acierta": false
+      },
+      {
+        "tarea": "task:aqua_rat",
+        "par": "math vs python",
+        "acierta": true
+      },
+      {
+        "tarea": "task:humaneval",
+        "par": "arxiv vs pubmed",
+        "acierta": false
+      },
+      {
+        "tarea": "task:humaneval",
+        "par": "math vs python",
+        "acierta": false
+      },
+      {
+        "tarea": "task:mbpp",
+        "par": "arxiv vs pubmed",
+        "acierta": true
+      },
+      {
+        "tarea": "task:mbpp",
+        "par": "math vs python",
+        "acierta": false
+      },
+      {
+        "tarea": "task:hellaswag",
+        "par": "arxiv vs pubmed",
+        "acierta": true
+      },
+      {
+        "tarea": "task:hellaswag",
+        "par": "math vs python",
+        "acierta": false
+      },
+      {
+        "tarea": "task:lambada",
+        "par": "arxiv vs pubmed",
+        "acierta": false
+      },
+      {
+        "tarea": "task:lambada",
+        "par": "math vs python",
+        "acierta": true
+      }
+    ]
+  },
+  "geometria_menos_ngramas": {
+    "diferencia": 0.042964352720450294,
+    "ic95": [
+      -0.06154315196998124,
+      0.11314258911819884
+    ],
+    "nota": "bootstrap solo sobre el ruido de los ejemplos (P y P0 fijos)"
+  }
+}

@@ -39,7 +39,11 @@ if __name__ == "__main__":
     ap.add_argument("--tokens", type=int, default=20_000_000)
     ap.add_argument("--alpha", type=float, default=0.5)
     ap.add_argument("--only", nargs="*", default=BASE + EXTRA)
+    # Experimento de 50M (ver EXPERIMENTOS.md): otra carpeta
+    ap.add_argument("--raw-dir", default=str(RAW))
+    ap.add_argument("--out-dir", default=str(OUT))
     args = ap.parse_args()
+    RAW, OUT = Path(args.raw_dir), Path(args.out_dir)
 
     tok = AutoTokenizer.from_pretrained("EleutherAI/pythia-160m", revision="step143000")
     print("13-gramas de las tareas...")

@@ -498,3 +498,153 @@ criterio principal cambia.
   p = 0,0002); coseno crudo, sin restar la dirección común, ρ = −0,12 (p = 0,91). Restar
   la dirección común es lo que hace funcionar a la predicción.
 - **Control positivo subdominio → subdominio:** ρ = 0,74.
+
+### Análisis exploratorios del 13/11 (decididos después de ver los resultados)
+
+No deciden nada; responden dos objeciones a la lectura del resultado.
+`scripts/exploratorio_h3_segundo.py`, salida `results/h3_segundo/exploratorio.json`.
+
+1. **¿El acierto es solo "prosa contra formal"?** Predictor de familia: +1 si el
+   subdominio y la tarea son de la misma familia, −1 si no, 0 en las tareas de control.
+   Solo con eso, ρ = 0,21 (p = 0,037). La geometría descontando la familia sigue en
+   ρ = 0,53 (Spearman parcial); la familia descontando la geometría queda en −0,05. La
+   geometría captura bastante más que la familia. Pero **dentro de cada familia no
+   distingue a los hermanos**: en 12 de 20 comparaciones (arXiv contra PubMed y
+   Matemática contra Python, en cada tarea) ordena igual que el efecto medido; por azar,
+   10 (p = 0,25). Coincide con H2.
+2. **¿La geometría es mejor que los n-gramas?** Diferencia de ρ = 0,043, IC 95 %
+   [−0,06; 0,11] por bootstrap sobre los ejemplos. No se distinguen: empatan. El
+   intervalo solo cubre el ruido de medición del efecto, no la incertidumbre de las
+   predicciones, así que es optimista.
+
+---
+
+## H3 — Tercer experimento (50M tokens): diseño declarado el 2026-11-13, antes de entrenar
+
+**Pregunta.** ¿El resultado del segundo experimento se sostiene con 2,5 veces más
+entrenamiento? Con 2M tokens la predicción no funcionó (ρ = 0,12) y con 20M sí
+(ρ = 0,56). Este experimento agrega un tercer punto a esa curva. Se decidió después de
+ver los dos anteriores; por eso se declara completo antes de entrenar y se reportan los
+tres experimentos, salga lo que salga.
+
+### Qué cambia respecto del segundo experimento
+
+| | Segundo | Tercero |
+|---|---|---|
+| Presupuesto por corrida | 20M tokens (4882 pasos) | 50M tokens (97.656 secuencias, redondeadas a múltiplo de 4; 12.207 pasos) |
+| Condiciones | base + 4 subdominios + `arxiv_visto` | base + 4 subdominios |
+| Corridas | 18 | 15 (5 condiciones × 3 semillas) |
+| Secuencias necesarias por subdominio | 29.295 | 73.242 (24.414 de la base + 48.828 de reemplazo), más 200 reservadas |
+
+`arxiv_visto` queda afuera: lo que tenía que mostrar ya lo mostró con 20M (el chequeo
+dio válido y la geometría no anticipa su perfil), y no entra en el criterio principal.
+
+### Lo que no cambia
+
+Todo lo demás del segundo experimento: modelo y checkpoint; α = 0,5; tasa 2e-5
+constante tras 50 pasos de calentamiento; AdamW (0,9/0,95), weight decay 0,01, recorte
+1,0; secuencias de 512 tokens, lote de 8; pesos en float32 y cálculo en float16;
+evaluación en float32; armado de las secuencias (`build_sequences`); descontaminación
+por 13-gramas; exclusión de los documentos de gradiente (`data/domains/`, que ahora sí
+está); 200 secuencias reservadas por subdominio; tareas, mitades y prompts; medición
+E[D, T]; **predictor principal P = ⟨g_T, g_D − c⟩, la misma predicción de
+`results/h3/prediccion.csv`**; **criterio principal** (Spearman sobre los 40 pares, test
+de permutación de las tareas, respaldada si ρ > 0, p < 0,05 y el chequeo de la
+intervención pasa).
+
+### Datos
+
+Documentos nuevos, en `data/h3_50m/` (los de 20M no se tocan):
+
+- arXiv: mismas 8 categorías y mismas fechas (2024-01-01 a 2026-09-30), del mismo
+  snapshot de Kaggle, hasta 22.000 por categoría al azar (semilla 0). Disponibles:
+  cs.LG 128.496, cs.CV 74.689, cs.CL 49.567, quant-ph 43.183, cond-mat.mtrl-sci 21.983,
+  hep-th 20.016, astro-ph.GA 18.618, cs.DS 6.184. Las cuatro últimas se toman enteras,
+  así que pesan algo menos que en el segundo experimento: es una diferencia de mezcla
+  entre los dos experimentos y se reporta como limitación. Si el snapshot de Kaggle se
+  actualizó desde el 2026-11-08, se usa la versión vigente (las fechas de los resúmenes
+  no cambian).
+- PubMed: 4000 resúmenes por mes, de 2024-01 a 2026-09.
+- OpenWebMath y Python: se saltan los primeros 15.000 documentos y se lee hasta juntar
+  40M tokens.
+
+Los datos se empezaron a bajar el 13/11, antes de escribir esta declaración y sin
+haber entrenado nada con ellos.
+
+### Cómo se lee el resultado
+
+| Resultado | Lectura |
+|---|---|
+| Intervención pasa, ρ > 0, p < 0,05 | La señal se sostiene con más entrenamiento: el resultado de 20M no fue suerte |
+| Intervención pasa, p ≥ 0,05 | La predicción funciona en una franja de entrenamiento: con más, el modelo se aleja del punto donde se calcularon los gradientes y la aproximación de primer orden deja de servir |
+| Intervención no pasa | No concluyente |
+
+### Análisis secundarios (no deciden el veredicto)
+
+1. Curva de ρ en 2M, 20M y 50M. Solo descriptiva: con 3 puntos no se testea una
+   tendencia.
+2. n-gramas recalculados con los documentos de entrenamiento de 50M; mismo test.
+3. Respuesta larga (mismo test que en el segundo experimento).
+4. Predictor de familia y comparación dentro de cada familia (los análisis
+   exploratorios del 13/11, ahora declarados de antemano).
+5. Comparación de la matriz E con la de los experimentos anteriores.
+6. Predictores por coseno y control positivo subdominio → subdominio.
+
+### Tiempo
+
+~1,5 h por corrida en una T4. Dos sesiones de Kaggle, 2 GPUs en paralelo: (a) semillas
+0 y 1 (10 corridas, más el modelo sin entrenar), (b) semilla 2 (5 corridas). Si una
+sesión se corta, se relanza: las corridas hechas se saltean. Si no se completan las 3
+semillas, el análisis se hace con las semillas completas y se anota.
+
+### Lo que no se va a hacer
+
+Cambiar el predictor, el criterio, α, la tasa o el presupuesto después de ver efectos;
+descartar tareas, subdominios o semillas completas; correr 100M u otra configuración si
+el resultado no es el esperado.
+
+---
+
+## H3 — Resultado del tercer experimento (50M tokens)
+
+- Fecha: 2026-11-16. 15 corridas completas (5 condiciones × 3 semillas) en dos sesiones de
+  Kaggle, ~66–77 min cada una. Análisis: `scripts/analyze_h3_50m.py`; salida en
+  `results/h3_50m/` (`resumen.json`, `verdict.csv`).
+- Chequeo de la intervención: pasa. Mejora en el texto reservado del propio subdominio,
+  en errores estándar: arXiv 45,6; PubMed 30,2; Matemática 12,9; Python 31,9.
+- **Criterio principal: ρ = 0,288, p = 0,154 (IC por bootstrap de ejemplos 0,19–0,36);
+  mejor subdominio acertado en 4 de 10 tareas. No respaldada.**
+- Lectura según la tabla declarada (intervención pasa, p ≥ 0,05): la predicción funciona
+  en una franja de entrenamiento y deja de servir con más.
+
+### Secundarios (declarados, no deciden)
+
+1. Curva de ρ: 2M 0,12 · 20M 0,56 · 50M 0,29. Descriptiva.
+2. n-gramas recalculados con los documentos de 50M: ρ = 0,10, p = 0,29. Geometría menos
+   n-gramas: 0,19, IC 95 % (0,07; 0,29). Con 50M la geometría le gana al predictor barato,
+   aunque ninguno de los dos pasa el criterio.
+3. Respuesta larga (GSM8K, AQuA, HumanEval, MBPP): ρ medio dentro de tarea 0,80,
+   p = 0,0016 (con 20M: 0,60, p = 0,021).
+4. Familia: G (prosa/formal) ρ = 0,33, p = 0,005. Parcial de la geometría descontando la
+   familia 0,17; de la familia descontando la geometría 0,23. Dentro de familia: 10 de 20
+   (azar). Con 50M lo que acierta la geometría en el cuadro completo es casi todo familia.
+5. Comparación de E: Spearman de E(50M) con E(2M) 0,58; con E(20M) 0,17. Escala (mediana
+   |E|): 0,71 veces la de 2M y 0,89 la de 20M.
+6. Coseno relativo corregido 0,45 (p = 0,019); relativo 0,44 (p = 0,023); crudo 0,22
+   (p = 0,15); predicción recalculada 0,25 (p = 0,23). Control subdominio → subdominio en
+   `resumen.json`.
+
+### Lectura
+
+El resultado de 20M no se sostiene con 2,5 veces más entrenamiento. Dos explicaciones
+compatibles con los datos, que este diseño no separa:
+
+- La de la tabla declarada: con más entrenamiento el modelo se aleja del punto donde se
+  calcularon los gradientes y la aproximación de primer orden deja de valer.
+- Que el patrón de 20M fuera en parte propio de esa muestra: el patrón de efectos de 50M
+  se parece al de 2M (0,58) y casi nada al de 20M (0,17). Los tres experimentos usan
+  documentos de entrenamiento distintos, así que parte de la variación entre ellos puede
+  venir de los datos y no del presupuesto.
+
+Lo que se mantiene en 20M y 50M: en las tareas formales de respuesta larga la geometría
+ordena bien los subdominios, y no distingue entre subdominios hermanos.

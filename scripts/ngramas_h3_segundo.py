@@ -12,6 +12,7 @@ sobre los 4 subdominios de la base. No usa el modelo.
 Salida: results/h3_segundo/prediccion_ngramas.csv (relativa a la base) y
 prediccion_ngramas_cruda.csv (sin restar el promedio).
 """
+import argparse
 import re
 import sys
 from pathlib import Path
@@ -43,6 +44,12 @@ def norm_id(i):
 
 
 if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--raw-dir", default=str(RAW))
+    ap.add_argument("--out-dir", default=str(OUT))
+    ap.add_argument("--domains", nargs="+", default=BASE + EXTRA, choices=BASE + EXTRA)
+    args = ap.parse_args()
+    RAW, OUT = Path(args.raw_dir), Path(args.out_dir)
     OUT.mkdir(parents=True, exist_ok=True)
     tok = AutoTokenizer.from_pretrained("EleutherAI/pythia-160m", revision="step143000")
     contam = task_ngrams(tok, [e for t in TASKS for e in load_task(t)])
@@ -52,7 +59,7 @@ if __name__ == "__main__":
     print({t: len(g) for t, g in G.items()})
 
     raw = {}
-    for d in BASE + EXTRA:
+    for d in args.domains:
         docs = load_domain(d, RAW)
         if (DATA_DIR / f"{d}.jsonl").exists():
             used = load_domain(d, DATA_DIR)

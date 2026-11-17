@@ -151,12 +151,22 @@ if __name__ == "__main__":
     ap.add_argument("--only", nargs="*", default=[], choices=names)
     ap.add_argument("--arxiv-snapshot", default=None,
                     help="carpeta con arxiv.jsonl y arxiv_visto.jsonl del kernel de Kaggle")
+    # Experimento de 50M (ver EXPERIMENTOS.md): otra carpeta y más documentos
+    ap.add_argument("--raw-dir", default=str(RAW))
+    ap.add_argument("--pubmed-per-month", type=int, default=2000)
+    ap.add_argument("--hf-tokens", type=int, default=17_000_000)
     args = ap.parse_args()
+    RAW = Path(args.raw_dir)
+    TOKENS = {"math": args.hf_tokens, "python": args.hf_tokens}
     RAW.mkdir(parents=True, exist_ok=True)
 
     if args.arxiv_snapshot:
         snap = Path(args.arxiv_snapshot)
         dm.save_jsonl(dm.load_domain("arxiv", snap), RAW / "arxiv.jsonl")
+        if not (snap / "arxiv_visto.jsonl").exists():
+            print("arxiv: listo; el snapshot no trae arxiv_visto")
+            args.arxiv_snapshot = None
+    if args.arxiv_snapshot:
         docs = dm.load_domain("arxiv_visto", snap)
         rng = random.Random(0)
         grad = []
@@ -191,7 +201,7 @@ if __name__ == "__main__":
             docs = [d for d in docs if d["id"] not in gids]
             print(f"  arxiv_visto: {len(grad)} para gradiente -> {dm.DATA_DIR / 'arxiv_visto.jsonl'}")
         elif name == "pubmed":
-            docs = fetch_pubmed_monthly(2000)
+            docs = fetch_pubmed_monthly(args.pubmed_per_month)
         elif name == "math":
             docs = fetch_hf_tokens(TOKENS["math"], "open-web-math/open-web-math", "text", "openwebmath")
         else:
