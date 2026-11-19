@@ -1,0 +1,112 @@
+nombre: h3t
+descripcion: >
+  H3 de transferencia entre tareas: ¿el producto interno de gradientes del modelo original
+  predice cuánto ayuda entrenar con la tarea A a la tarea B? Ver EXPERIMENTOS.md.
+modelo: EleutherAI/pythia-160m@step143000
+datos: splits de práctica de 6 tareas (ver scripts/prepare_h3t.py)
+semilla: [0, 1]
+hiperparametros:
+  tasa: 1.0e-5
+  lote_efectivo: 64
+  calentamiento_tokens: 200000
+  secuencias: 6582
+tolerancia: 0.05
+etapas:
+  - nombre: datos
+    comando: python scripts/prepare_h3t.py
+    salidas: [data/h3t/prep.json]
+    minutos: 20
+  - nombre: ngramas
+    comando: python scripts/h3t_ngramas.py
+    salidas: [results/h3t/prediccion_ngramas.csv]
+    comparar: [results/h3t/prediccion_ngramas.csv]
+    tolerancia: 1.0e-9
+    minutos: 3
+  - nombre: flechas
+    comando: python scripts/h3t_flechas.py
+    gpu: true
+    minutos: 15
+    salidas: [results/h3t/prediccion.csv, results/h3t/prediccion_coseno.csv]
+  - nombre: original
+    comando: python scripts/gate.py --original --data-dir data/h3t --out results/h3t
+    gpu: true
+    minutos: 4
+    salidas: [results/h3t/runs/original.npz]
+    comparar: [results/h3t/runs/original.npz]
+    claves: ["task:"]
+  - nombre: sciq_s0
+    comando: python scripts/gate.py --task sciq --n-seqs 6582 --seed 0 --data-dir data/h3t --out results/h3t
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t/runs/sciq_s0.npz]
+    claves: ["task:"]
+  - nombre: sciq_s1
+    comando: python scripts/gate.py --task sciq --n-seqs 6582 --seed 1 --data-dir data/h3t --out results/h3t
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t/runs/sciq_s1.npz]
+    claves: ["task:"]
+  - nombre: pubmedqa_s0
+    comando: python scripts/gate.py --task pubmedqa --n-seqs 6582 --seed 0 --data-dir data/h3t --out results/h3t
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t/runs/pubmedqa_s0.npz]
+    claves: ["task:"]
+  - nombre: pubmedqa_s1
+    comando: python scripts/gate.py --task pubmedqa --n-seqs 6582 --seed 1 --data-dir data/h3t --out results/h3t
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t/runs/pubmedqa_s1.npz]
+    claves: ["task:"]
+  - nombre: medmcqa_s0
+    comando: python scripts/gate.py --task medmcqa --n-seqs 6582 --seed 0 --data-dir data/h3t --out results/h3t
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t/runs/medmcqa_s0.npz]
+    claves: ["task:"]
+  - nombre: medmcqa_s1
+    comando: python scripts/gate.py --task medmcqa --n-seqs 6582 --seed 1 --data-dir data/h3t --out results/h3t
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t/runs/medmcqa_s1.npz]
+    claves: ["task:"]
+  - nombre: gsm8k_s0
+    comando: python scripts/gate.py --task gsm8k --n-seqs 6582 --seed 0 --data-dir data/h3t --out results/h3t
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t/runs/gsm8k_s0.npz]
+    claves: ["task:"]
+  - nombre: gsm8k_s1
+    comando: python scripts/gate.py --task gsm8k --n-seqs 6582 --seed 1 --data-dir data/h3t --out results/h3t
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t/runs/gsm8k_s1.npz]
+    claves: ["task:"]
+  - nombre: aqua_rat_s0
+    comando: python scripts/gate.py --task aqua_rat --n-seqs 6582 --seed 0 --data-dir data/h3t --out results/h3t
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t/runs/aqua_rat_s0.npz]
+    claves: ["task:"]
+  - nombre: aqua_rat_s1
+    comando: python scripts/gate.py --task aqua_rat --n-seqs 6582 --seed 1 --data-dir data/h3t --out results/h3t
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t/runs/aqua_rat_s1.npz]
+    claves: ["task:"]
+  - nombre: hellaswag_s0
+    comando: python scripts/gate.py --task hellaswag --n-seqs 6582 --seed 0 --data-dir data/h3t --out results/h3t
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t/runs/hellaswag_s0.npz]
+    claves: ["task:"]
+  - nombre: hellaswag_s1
+    comando: python scripts/gate.py --task hellaswag --n-seqs 6582 --seed 1 --data-dir data/h3t --out results/h3t
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t/runs/hellaswag_s1.npz]
+    claves: ["task:"]
+  - nombre: analisis
+    comando: python scripts/analyze_h3t.py
+    salidas: [results/h3t/resumen.json, results/h3t/efecto.csv]
+    minutos: 2

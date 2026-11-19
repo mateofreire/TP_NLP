@@ -1,0 +1,19 @@
+nombre: h3_vs_original
+descripcion: >
+  Los tres experimentos de H3 (2M, 20M, 50M) contra el modelo original. Exploratorio:
+  usa las pérdidas por ejemplo ya guardadas en results/h3*/runs (no se reentrena).
+modelo: EleutherAI/pythia-160m@step143000
+tolerancia: 1.0e-9
+etapas:
+  - nombre: tablas
+    comando: python scripts/compare_pretrained.py
+    salidas:
+      - results/vs_original/resumen.json
+      - results/vs_original/cambio_2M.csv
+      - results/vs_original/cambio_20M.csv
+      - results/vs_original/cambio_50M.csv
+    comparar:
+      - results/vs_original/cambio_2M.csv
+      - results/vs_original/cambio_20M.csv
+      - results/vs_original/cambio_50M.csv
+    minutos: 1

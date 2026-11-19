@@ -1,0 +1,13 @@
+nombre: comparar_opciones
+descripcion: >
+  ¿Mostrar las opciones en el prompt empeora al modelo? ARC-Easy y MedMCQA, mismas
+  preguntas, con y sin opciones visibles; original y modelo entrenado con SciQ.
+  Exploratorio. Necesita los pesos de la etapa sciq de configs/gate.yaml.
+modelo: EleutherAI/pythia-160m@step143000
+tolerancia: 0.0
+etapas:
+  - nombre: comparar
+    comando: python scripts/comparar_opciones.py --pesos data/gate/pesos/sciq_lr1e-05_b64_e3_s0
+    gpu: true
+    minutos: 4
+    salidas: [results/comparar_opciones/resumen.json]

@@ -1,0 +1,50 @@
+nombre: gate
+descripcion: >
+  Condición del issue #4: entrenar con el split de entrenamiento de SciQ (y de ARC-Easy,
+  secundario) y comparar aciertos contra el modelo original. Ver EXPERIMENTOS.md.
+modelo: EleutherAI/pythia-160m@step143000
+datos: splits de entrenamiento de allenai/sciq y allenai/ai2_arc (Hugging Face)
+semilla: 0
+hiperparametros:
+  tasa: 1.0e-5
+  lote_efectivo: 64
+  calentamiento_tokens: 200000
+  pasadas: 3
+# Tolerancia declarada para --no-cache: pérdida por ejemplo (nats). Ver barrido.yaml.
+tolerancia: 0.05
+etapas:
+  - nombre: tareas_v3
+    comando: python scripts/build_tareas_v3.py
+    salidas: [task_sets_v3/sciq.jsonl, task_sets_v3/arc_easy.jsonl, task_sets_v3/pubmedqa.jsonl, task_sets_v3/_info.json]
+    comparar: [task_sets_v3/sciq.jsonl, task_sets_v3/arc_easy.jsonl, task_sets_v3/pubmedqa.jsonl]
+    minutos: 2
+  - nombre: datos
+    comando: python scripts/prepare_gate.py
+    salidas: [data/gate/sciq_train.npy, data/gate/sciq_eval.npy, data/gate/arc_easy_train.npy]
+    comparar: [data/gate/sciq_train.npy, data/gate/sciq_eval.npy, data/gate/arc_easy_train.npy]
+    minutos: 2
+  - nombre: original
+    comando: python scripts/gate.py --original --gsm8k
+    gpu: true
+    minutos: 16
+    salidas: [results/gate/runs/original.npz]
+    comparar: [results/gate/runs/original.npz]
+    claves: ["task:"]
+  - nombre: sciq
+    comando: python scripts/gate.py --task sciq --lr 1e-5 --accum 8 --warmup-tokens 200000 --epochs 3 --seed 0 --gsm8k --save-weights data/gate/pesos
+    gpu: true
+    minutos: 11
+    salidas: [results/gate/runs/sciq_lr1e-05_b64_e3_s0.npz]
+    comparar: [results/gate/runs/sciq_lr1e-05_b64_e3_s0.npz]
+    claves: ["task:"]
+  - nombre: arc
+    comando: python scripts/gate.py --task arc_easy --lr 1e-5 --accum 8 --warmup-tokens 200000 --epochs 3 --seed 0
+    gpu: true
+    minutos: 6
+    salidas: [results/gate/runs/arc_easy_lr1e-05_b64_e3_s0.npz]
+  - nombre: tabla
+    comando: python scripts/gate.py --analizar
+    salidas: [results/gate/tabla.csv, results/gate/resumen.json]
+    comparar: [results/gate/tabla.csv]
+    tolerancia: 1.0e-9
+    minutos: 1

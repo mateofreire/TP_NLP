@@ -1,0 +1,18 @@
+{
+  "entrenar:sciq": 0.9705792399878209,
+  "entrenar:pubmedqa": 0.9330492701211496,
+  "entrenar:medmcqa": 0.9978708809793457,
+  "entrenar:gsm8k": 0.9826090325753937,
+  "entrenar:aqua_rat": 0.9766394133468248,
+  "entrenar:hellaswag": 0.9861076406517583,
+  "evaluar:sciq": 0.7734119768805786,
+  "evaluar:arc_easy": 0.7998613848583555,
+  "evaluar:pubmedqa": 0.8210837308273805,
+  "evaluar:medmcqa": 0.4953397485655533,
+  "evaluar:gsm8k": 0.9211505783073383,
+  "evaluar:aqua_rat": 0.45013363285164903,
+  "evaluar:humaneval": 0.22647957494645599,
+  "evaluar:mbpp": 0.8719808651459223,
+  "evaluar:hellaswag": 0.3832569448471381,
+  "evaluar:lambada": 0.12606377607683303
+}

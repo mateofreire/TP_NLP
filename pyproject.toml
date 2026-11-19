@@ -1,0 +1,21 @@
+[project]
+name = "tp-research"
+version = "0.1.0"
+description = "TP de NLP (UdeSA): geometría de gradientes y transferencia en Pythia-160M"
+requires-python = ">=3.11,<3.13"
+# torch y transformers fijados a las versiones del entorno de Kaggle donde corrieron los
+# experimentos (ver los logs de los kernels). El resto queda fijado en uv.lock.
+dependencies = [
+    "torch==2.11.0",
+    "transformers==5.20.2",
+    "datasets",
+    "numpy",
+    "pandas",
+    "scipy",
+    "pyyaml",
+    "matplotlib",
+    "jupyter",
+]
+
+[tool.uv]
+package = false

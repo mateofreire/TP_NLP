@@ -1,0 +1,33 @@
+{
+ "task": "arc_easy",
+ "lr": 1e-05,
+ "accum": 8,
+ "warmup_tokens": 200000,
+ "epochs": 3,
+ "seed": 0,
+ "gsm8k": false,
+ "save_weights": "",
+ "original": false,
+ "analizar": false,
+ "curva": [
+  {
+   "paso": 0,
+   "tokens": 0,
+   "arc_easy": 3.7003973410854067,
+   "mezcla": 2.9611288565618885
+  },
+  {
+   "paso": 4,
+   "tokens": 131072,
+   "arc_easy": 3.219665680912776,
+   "mezcla": 2.968909575281311
+  },
+  {
+   "paso": 6,
+   "tokens": 196608,
+   "arc_easy": 3.002066697826391,
+   "mezcla": 3.0191918324211104
+  }
+ ],
+ "tokens/s": 11884.665933583114
+}

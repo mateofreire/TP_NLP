@@ -1,0 +1,39 @@
+{
+  "nota": "exploratorio, decidido el 2026-11-19 después de ver la condición del issue #4",
+  "original": {
+    "arc_easy": {
+      "aciertos sin opciones": 0.448,
+      "aciertos con opciones": 0.284,
+      "n": 250,
+      "solo con opciones acierta": 31,
+      "solo sin opciones acierta": 72,
+      "p": 6.596332626923021e-05
+    },
+    "medmcqa": {
+      "aciertos sin opciones": 0.216,
+      "aciertos con opciones": 0.248,
+      "n": 250,
+      "solo con opciones acierta": 37,
+      "solo sin opciones acierta": 29,
+      "p": 0.3890524605477928
+    }
+  },
+  "sciq_lr1e-05_b64_e3_s0": {
+    "arc_easy": {
+      "aciertos sin opciones": 0.488,
+      "aciertos con opciones": 0.352,
+      "n": 250,
+      "solo con opciones acierta": 29,
+      "solo sin opciones acierta": 63,
+      "p": 0.000509090224349734
+    },
+    "medmcqa": {
+      "aciertos sin opciones": 0.22,
+      "aciertos con opciones": 0.248,
+      "n": 250,
+      "solo con opciones acierta": 39,
+      "solo sin opciones acierta": 32,
+      "p": 0.47668779343427553
+    }
+  }
+}

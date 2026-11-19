@@ -1,0 +1,40 @@
+nombre: barrido
+descripcion: >
+  Barrido de la configuración de entrenamiento (issue #4): 16 combinaciones de tasa,
+  lote y calentamiento, 5M tokens de la mezcla cada una. Ver EXPERIMENTOS.md.
+modelo: EleutherAI/pythia-160m@step143000
+datos: data/h3_50m (configs/datos_h3_50m.yaml)
+semilla: 0
+hiperparametros:
+  tokens: 5000000
+  tasas: [1.0e-6, 3.0e-6, 1.0e-5, 2.0e-5]
+  lote_efectivo: [8, 64]
+  calentamiento_tokens: [200000, 1000000]
+  micro_lote: 8
+  largo_secuencia: 512
+  optimizador: AdamW(betas 0.9/0.95, weight decay 0.01, recorte 1.0), fp16 en CUDA
+# Tolerancia declarada para --no-cache: diferencia máxima por ejemplo en la pérdida de
+# cada tarea (nats). fp16 en GPU no es determinista, así que no se pide igualdad.
+tolerancia: 0.05
+etapas:
+  - nombre: entrenar_mitad_0
+    comando: python scripts/barrido_entrenamiento.py --part 0 --parts 2
+    gpu: true
+    minutos: 45
+    salidas:
+      - results/barrido/runs/original.npz
+      - results/barrido/runs/lr1e-06_b8_w200k.npz
+    comparar: [results/barrido/runs/lr1e-06_b8_w200k.npz]
+    claves: ["task:"]
+  - nombre: entrenar_mitad_1
+    comando: python scripts/barrido_entrenamiento.py --part 1 --parts 2
+    gpu: true
+    minutos: 45
+    salidas:
+      - results/barrido/runs/lr2e-05_b64_w1000k.npz
+  - nombre: tabla
+    comando: python scripts/barrido_entrenamiento.py --analizar
+    salidas: [results/barrido/tabla.csv, results/barrido/resumen.json]
+    comparar: [results/barrido/tabla.csv]
+    tolerancia: 1.0e-9
+    minutos: 1

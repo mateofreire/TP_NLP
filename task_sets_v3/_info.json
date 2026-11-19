@@ -1,0 +1,62 @@
+{
+  "sciq": {
+    "desde": "task_sets (v2)",
+    "few-shot": 3,
+    "n": 500,
+    "prompts iguales a v2": 500
+  },
+  "arc_easy": {
+    "desde": "task_sets (v2)",
+    "few-shot": 3,
+    "n": 500,
+    "prompts iguales a v2": 500
+  },
+  "pubmedqa": {
+    "desde": "task_sets (v2)",
+    "few-shot": 3,
+    "n": 497,
+    "prompts iguales a v2": 0
+  },
+  "medmcqa": {
+    "desde": "task_sets (v2)",
+    "few-shot": 3,
+    "n": 500,
+    "prompts iguales a v2": 500
+  },
+  "gsm8k": {
+    "desde": "task_sets (v2)",
+    "few-shot": 3,
+    "n": 500,
+    "prompts iguales a v2": 500
+  },
+  "aqua_rat": {
+    "desde": "task_sets (v2)",
+    "few-shot": 3,
+    "n": 251,
+    "prompts iguales a v2": 251
+  },
+  "humaneval": {
+    "desde": "task_sets (v2)",
+    "few-shot": 0,
+    "n": 164,
+    "prompts iguales a v2": 164
+  },
+  "mbpp": {
+    "desde": "task_sets (v2)",
+    "few-shot": 0,
+    "n": 374,
+    "prompts iguales a v2": 374
+  },
+  "hellaswag": {
+    "desde": "task_sets (v2)",
+    "few-shot": 0,
+    "n": 500,
+    "prompts iguales a v2": 500
+  },
+  "lambada": {
+    "desde": "task_sets (v2)",
+    "few-shot": 0,
+    "n": 500,
+    "prompts iguales a v2": 500
+  }
+}

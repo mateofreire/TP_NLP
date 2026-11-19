@@ -1,0 +1,32 @@
+{
+  "criterio": "en la tarea con la que se entrenó, más aciertos que el original con p < 0,05 (McNemar exacto)",
+  "resultado": [
+    {
+      "corrida": "arc_easy_lr1e-05_b64_e3_s0",
+      "tarea": "arc_easy",
+      "entrenada en": "arc_easy",
+      "aciertos original": 0.448,
+      "aciertos entrenado": 0.452,
+      "diferencia": 0.0040000000000000036,
+      "gana en": 7,
+      "pierde en": 6,
+      "p": 1.0,
+      "pérdida original": 5.4828026223182675,
+      "pérdida entrenado": 4.498607578754425
+    },
+    {
+      "corrida": "sciq_lr1e-05_b64_e3_s0",
+      "tarea": "sciq",
+      "entrenada en": "sciq",
+      "aciertos original": 0.808,
+      "aciertos entrenado": 0.896,
+      "diferencia": 0.08799999999999997,
+      "gana en": 31,
+      "pierde en": 9,
+      "p": 0.0006795482549932785,
+      "pérdida original": 3.9520037529468537,
+      "pérdida entrenado": 1.5019596943859943
+    }
+  ],
+  "cumple": true
+}

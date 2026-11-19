@@ -1,0 +1,157 @@
+{
+  "nota": "exploratorio, decidido el 2026-11-18 después de ver H2; no declarado",
+  "few_shot": {
+    "confiabilidad_tareas": {
+      "sciq": 0.7734071060723645,
+      "arc_easy": 0.7998613788880933,
+      "pubmedqa": 0.9588237858505045,
+      "medmcqa": 0.49533973560704403,
+      "gsm8k": 0.9211562747497842,
+      "aqua_rat": 0.45014420952649425,
+      "humaneval": 0.22648097015919996,
+      "mbpp": 0.871980882456094,
+      "hellaswag": 0.3832568605158082,
+      "lambada": 0.1260636370862452
+    },
+    "corregida": {
+      "S": 0.47448812633522597,
+      "p permutación": 0.011904761904761904,
+      "aciertos": 3,
+      "p grupo": 0.014285714285714285,
+      "prosa: propia - otra familia": 0.01701603003185905
+    },
+    "sin_corregir": {
+      "S": 0.33071637641905266,
+      "p permutación": 0.013095238095238096,
+      "aciertos": 3,
+      "p grupo": 0.014285714285714285,
+      "prosa: propia - otra familia": 0.010493134347400549
+    }
+  },
+  "sin_ejemplos": {
+    "confiabilidad_tareas": {
+      "sciq": 0.5646143025756575,
+      "arc_easy": 0.8335152857409426,
+      "pubmedqa": 0.959868015619664,
+      "medmcqa": 0.6147268985251823,
+      "gsm8k": 0.8651102078051934,
+      "aqua_rat": 0.6110528874536221,
+      "humaneval": 0.22648097015919996,
+      "mbpp": 0.871980882456094,
+      "hellaswag": 0.3832568605158082,
+      "lambada": 0.1260636370862452
+    },
+    "corregida": {
+      "S": 0.4206263854988749,
+      "p permutación": 0.046825396825396826,
+      "aciertos": 2,
+      "p grupo": 0.02857142857142857,
+      "prosa: propia - otra familia": 0.01103498333675245
+    },
+    "sin_corregir": {
+      "S": 0.286323942392076,
+      "p permutación": 0.07261904761904762,
+      "aciertos": 2,
+      "p grupo": 0.02857142857142857,
+      "prosa: propia - otra familia": 0.004532469981551383
+    }
+  },
+  "opciones": {
+    "confiabilidad_tareas": {
+      "sciq": 0.15857870698196563,
+      "arc_easy": NaN,
+      "pubmedqa": 0.7043215310571421,
+      "medmcqa": 0.11974439736736656,
+      "gsm8k": 0.8651102078051934,
+      "aqua_rat": 0.7885981719140689,
+      "humaneval": 0.22648097015919996,
+      "mbpp": 0.871980882456094,
+      "hellaswag": 0.3832568605158082,
+      "lambada": 0.1260636370862452
+    },
+    "corregida": {
+      "aviso": "hay confiabilidades no estimables (NaN)"
+    },
+    "sin_corregir": {
+      "S": 0.13895105785401787,
+      "p permutación": 0.2833333333333333,
+      "aciertos": 2,
+      "p grupo": 0.14285714285714285,
+      "prosa: propia - otra familia": -0.01489051525312194
+    }
+  },
+  "opciones_grande": {
+    "confiabilidad_tareas": {
+      "sciq": 0.430475527549577,
+      "arc_easy": 0.20660637486462807,
+      "pubmedqa": 0.7933053148410528,
+      "medmcqa": 0.571577219344974,
+      "gsm8k": 0.8651102078051934,
+      "aqua_rat": 0.983083187693857,
+      "humaneval": 0.22648097015919996,
+      "mbpp": 0.871980882456094,
+      "hellaswag": 0.3832568605158082,
+      "lambada": 0.1260636370862452
+    },
+    "corregida": {
+      "S": 0.41613507017360024,
+      "p permutación": 0.06666666666666667,
+      "aciertos": 3,
+      "p grupo": 0.07142857142857142,
+      "prosa: propia - otra familia": 0.03058610013648567
+    },
+    "sin_corregir": {
+      "S": 0.27672534505327645,
+      "p permutación": 0.09404761904761905,
+      "aciertos": 3,
+      "p grupo": 0.07142857142857142,
+      "prosa: propia - otra familia": 0.023016088376876853
+    }
+  },
+  "tareas": {
+    "sciq": {
+      "acierto entre opciones": 0.764,
+      "p(correcta)": 0.7024935745065084,
+      "n grande": 2000,
+      "acierto grande": 0.7435,
+      "pérdida sin ejemplos": 6.190731215953827,
+      "pérdida few-shot": 4.116352950572968
+    },
+    "arc_easy": {
+      "acierto entre opciones": 0.416,
+      "p(correcta)": 0.40788592471178753,
+      "n grande": 2000,
+      "acierto grande": 0.4125,
+      "pérdida sin ejemplos": 5.738784016132355,
+      "pérdida few-shot": 5.1174883685112
+    },
+    "pubmedqa": {
+      "acierto entre opciones": 0.4435483870967742,
+      "p(correcta)": 0.43906067226828693,
+      "n grande": 751,
+      "acierto grande": 0.4993342210386152,
+      "pérdida sin ejemplos": 9.028128556666836,
+      "pérdida few-shot": 2.7013651692879295
+    },
+    "medmcqa": {
+      "acierto entre opciones": 0.2,
+      "p(correcta)": 0.21547376968343884,
+      "n grande": 2000,
+      "acierto grande": 0.2365,
+      "pérdida sin ejemplos": 5.023915736675263,
+      "pérdida few-shot": 4.664225511550903
+    },
+    "aqua_rat": {
+      "acierto entre opciones": 0.28,
+      "p(correcta)": 0.2667025505057536,
+      "n grande": 2000,
+      "acierto grande": 0.2055,
+      "pérdida sin ejemplos": 3.332276670455933,
+      "pérdida few-shot": 3.2722326879501344
+    },
+    "gsm8k": {
+      "pérdida sin ejemplos": 2.8387734951972963,
+      "pérdida few-shot": 2.4958920588493347
+    }
+  }
+}

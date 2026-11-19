@@ -663,3 +663,306 @@ compatibles con los datos, que este diseño no separa:
 
 Lo que se mantiene en 20M y 50M: en las tareas formales de respuesta larga la geometría
 ordena bien los subdominios, y no distingue entre subdominios hermanos.
+
+---
+
+## H3 — Comparación contra el modelo original (2026-11-19, por el issue #4)
+
+Análisis posterior, sin cómputo nuevo: los tres experimentos ya guardaban el modelo
+original (`pretrained_s0.npz`), pero todos los efectos se midieron contra la mezcla.
+Script: `scripts/compare_pretrained.py`. Salida: `results/vs_original/`.
+Cambio = pérdida del entrenado − pérdida del original (positivo = peor).
+
+**Tareas.** Entrenar empeora casi todo, en los tres experimentos. Celdas con cambio
+claro (más de 2 errores estándar):
+
+| Experimento | Pasos | Empeora | Mejora |
+|---|---|---|---|
+| 2M | 488 | 50 de 50 | ninguna |
+| 20M | 4.882 | 58 de 60 | Matemática → AQuA (−0,07) |
+| 50M | 12.207 | 43 de 50 | Matemática → AQuA (−0,13); Python → HumanEval (−0,04) y MBPP (−0,03) |
+
+Mezcla contra el original: LAMBADA +1,70 / +0,98 / +0,79; SciQ +0,61 / +0,90 / +0,58;
+MedMCQA +0,44 / +0,42 / +0,42 (2M / 20M / 50M).
+
+**Texto reservado del propio dominio.**
+- Con 2M, Matemática (+0,08) y Python (+0,07) quedan **peor** que el original incluso en
+  su propio texto.
+- Con 20M y 50M los cuatro dominios mejoran en su propio texto (−0,11 a −0,38 a 50M).
+
+**Curva de entrenamiento** (mezcla, 50M, media de 3 semillas):
+- Pasos 0–50: 2,77.
+- Pasos 50–200: 2,88.
+- Pasos 1000–3000: 2,83.
+- Pasos 3000–6000: 2,77.
+- Pasos 6000 en adelante: 2,73.
+
+La pérdida sube después del calentamiento y recién vuelve al valor inicial cerca del paso
+3.000–6.000. Con lote 8 × 512, el experimento de 2M terminó entero dentro de esa subida,
+y el de 20M termina cuando la pérdida vuelve.
+
+**Lectura.**
+- El "efecto" de H3 medido contra la mezcla compara qué texto empeora menos, no cuál
+  ayuda.
+- En 2M ni siquiera el propio dominio mejoró: ese experimento midió sobre todo el golpe
+  inicial del entrenamiento.
+- Esto no cambia los veredictos declarados, pero sí cómo leerlos: los tres experimentos
+  de H3 quedan como exploratorios, como pide el issue.
+
+---
+
+## Barrido de la configuración de entrenamiento: declarado el 2026-11-19, antes de correr
+
+**Por qué.**
+- Con la configuración de H3 (tasa 2e-5, lote de 8, 50 pasos de calentamiento), la
+  pérdida sube después del calentamiento y tarda ~3.000–6.000 pasos en volver (sección
+  anterior).
+- Hipótesis, no verificada: el lote es ~500 veces más chico que el del preentrenamiento
+  de Pythia (~2M tokens por paso). AdamW, recién creado, da pasos de tamaño parecido sin
+  importar cuánto ruido tiene el gradiente, así que con lotes chicos los pasos son casi
+  todo ruido.
+- El issue #4 pide encontrar una configuración donde la pérdida en texto reservado baje
+  desde el principio, antes de cualquier experimento nuevo.
+
+**Qué se corre.**
+- Entrenamiento sobre la mezcla (los 4 subdominios en partes iguales, datos de
+  `data/h3_50m`), 5M de tokens, semilla 0.
+- Grilla de 16 configuraciones:
+  - Tasa: 1e-6, 3e-6, 1e-5, 2e-5.
+  - Lote efectivo: 8 o 64 secuencias de 512 (64 = 8 × 8 por acumulación de gradiente).
+  - Calentamiento: 200k o 1M de tokens.
+- Después del calentamiento la tasa queda constante, como en H3. El resto, igual que H3.
+- Código: `src/entrenamiento.py` y `scripts/barrido_entrenamiento.py`.
+
+**Medición.**
+- Pérdida por token en 200 secuencias reservadas (50 por subdominio, las primeras de cada
+  `*_eval.npy`):
+  - antes de entrenar;
+  - cada ~131k tokens;
+  - al final.
+- Al final, además, las tareas (mitad B) y las 800 secuencias reservadas, igual que en
+  H3, contra el modelo original.
+
+**Criterio de elección (fijado antes de correr).**
+- Una configuración "no sube" si la pérdida reservada de la mezcla no supera la inicial en
+  más de 0,002 en ningún punto de la curva.
+- Entre las que no suben se elige la de menor pérdida reservada final. Esa es la que se usa
+  en lo que sigue.
+- Si ninguna cumple, no se elige ninguna. Se anota y se prueba otra cosa antes de seguir;
+  la primera opción es bajar más la tasa.
+
+**Lo que no se decide con esto.**
+- El barrido elige cómo entrenar. No dice nada sobre H3.
+- Las tareas se miran y se reportan, pero no entran en el criterio.
+
+## Barrido de la configuración de entrenamiento: resultado
+
+- Fecha: 2026-11-19. 16 corridas en Kaggle (2 × T4), ~1,5 h en total. Resultados en
+  `results/barrido/` (`tabla.csv`, `resumen.json`).
+- **Elegida (criterio declarado): tasa 1e-5, lote efectivo 64, calentamiento 200k
+  tokens.**
+  - Pérdida reservada de la mezcla: 2,77 → 2,76.
+  - Texto reservado contra el original: −0,098.
+- **Causa del bache: el lote chico.**
+  - Las 8 configuraciones con lote 64 no suben en ningún punto.
+  - Con lote 8 suben las de tasa 1e-5 (+0,004 a +0,005) y 2e-5 (+0,07 a +0,08; la
+    configuración de H3 es la de 2e-5, lote 8, calentamiento de 50 pasos).
+  - El calentamiento casi no cambia nada.
+- **Tareas contra el original** (no entran en el criterio):
+  - Con la elegida, mejoran 3 de 10 y el cambio medio es +0,07 (peor).
+  - Las que menos empeoran las tareas son las de tasa baja con lote 64: con 1e-6 y 3e-6
+    mejoran 7–9 de 10, con cambio medio −0,01 a −0,03.
+  - Entrenar con texto general sigue sin mejorar los exámenes. Por eso el paso que sigue
+    entrena con ejemplos de la tarea.
+
+---
+
+## Condición del issue #4: declarada el 2026-11-19, antes de correr
+
+**Qué se pide.** Un modelo entrenado que le gane al original en una tarea, contando
+aciertos.
+
+**Datos.**
+- Split de entrenamiento de SciQ (11.679 ejemplos), en el formato de evaluación de
+  `task_sets_v3` sin ejemplos resueltos: prompt + respuesta, separados por fin de texto y
+  empaquetados en secuencias de 512.
+- Se descartan los que comparten un 13-grama con cualquier ejemplo de evaluación (289).
+- Quedan 2.194 secuencias para entrenar (~1,1M tokens) y 200 reservadas para la curva.
+- `scripts/prepare_gate.py`.
+
+**Entrenamiento.**
+- Configuración elegida por el barrido: tasa 1e-5, lote 64, calentamiento 200k tokens.
+- 3 pasadas por los datos (~100 pasos), semilla 0.
+- Se guardan los pesos.
+
+**Medición.**
+- Mitad B de `task_sets_v3` (250 preguntas de SciQ), aciertos por opción múltiple como en
+  `src/aciertos.py`.
+- El original se evalúa igual, en la misma corrida.
+
+**Criterio.** Se cumple si en SciQ el entrenado tiene más aciertos que el original con
+p < 0,05 en un test de McNemar exacto (preguntas que uno acierta y el otro no).
+
+**Secundario (no decide).**
+- La misma receta con el split de entrenamiento de ARC-Easy (240 secuencias).
+- Aciertos y pérdida en las demás tareas.
+- Aciertos de GSM8K por generación, en el original y en el modelo de SciQ.
+
+## Condición del issue #4: resultado
+
+- Fecha: 2026-11-19. Una corrida en Kaggle (2 × T4). Resultados en `results/gate/`.
+  Pesos del modelo entrenado con SciQ: `data/gate/kaggle_output/pesos/` (no se commitean).
+- **Se cumple.** SciQ: aciertos 80,8% → 92,0%. Gana en 33 preguntas, pierde en 5;
+  p < 0,001 (McNemar exacto).
+- Curva:
+  - La pérdida en ejemplos reservados de SciQ baja desde el primer punto (3,09 → 2,46).
+  - La del texto general sube (2,96 → 3,36): el modelo olvida.
+
+**Secundarios (no deciden).**
+- Otras tareas, con el modelo de SciQ:
+  - ARC-Easy +6,8 puntos (p = 0,08).
+  - LAMBADA −13 puntos (p < 0,001).
+  - PubMedQA −15 puntos (p = 0,006; su pérdida pasa de 1,5 a 5,3).
+  - HellaSwag +2,8 (p = 0,12).
+  - MedMCQA, AQuA y GSM8K sin cambios claros. GSM8K: 0,8% → 2,4% (2 contra 6
+    preguntas), en el piso, como se esperaba.
+- ARC-Easy entrenado con su propio split (240 secuencias, ~11 pasos): sin efecto
+  (28,4% → 24,4%, p = 0,23). Son muy pocos pasos para concluir algo.
+
+**Observaciones.**
+- Con las opciones visibles en el prompt (task_sets_v3), el original acierta 28,4% en
+  ARC-Easy y 24,8% en MedMCQA, casi azar (25%).
+- En el análisis exploratorio de H2 con los prompts de la versión 2 (sin opciones
+  visibles), el mismo modelo acertaba 41% en ARC-Easy, aunque sobre otras preguntas.
+  Mostrar las opciones parece empeorar a un modelo de este tamaño. Habría que compararlo
+  sobre las mismas preguntas antes de decidir el formato.
+- Entrenar con una tarea transfiere a otras, en las dos direcciones: ayuda a ARC y
+  perjudica a PubMedQA y LAMBADA. Es justo lo que mediría una H3 de transferencia entre
+  tareas.
+
+### Opciones visibles o no (exploratorio, 2026-11-19, decidido después de ver la condición)
+
+- Mismas 250 preguntas (mitad B), mismas opciones, misma forma de puntuar. Solo cambia si
+  el prompt muestra las opciones. Script: `scripts/comparar_opciones.py`. Salida:
+  `results/comparar_opciones/`.
+
+| Modelo | Tarea | Sin opciones | Con opciones | Solo sin / solo con acierta | p |
+|---|---|---|---|---|---|
+| Original | ARC-Easy | 44,8% | 28,4% | 72 / 31 | < 0,001 |
+| Original | MedMCQA | 21,6% | 24,8% | 29 / 37 | 0,39 |
+| Entrenado con SciQ | ARC-Easy | 48,8% | 35,2% | 63 / 29 | < 0,001 |
+| Entrenado con SciQ | MedMCQA | 22,0% | 24,8% | 32 / 39 | 0,48 |
+
+- En ARC-Easy, mostrar las opciones baja los aciertos 14–16 puntos, en los dos modelos.
+- En MedMCQA el modelo está en el azar (25%) con los dos formatos.
+- Lectura posible, no verificada: con la lista a la vista, el modelo tiende a copiar
+  cualquiera de las opciones, y el puntaje deja de distinguir la correcta. Un modelo de
+  160M no sabe usar la lista.
+- lm-evaluation-harness evalúa ARC sin mostrar las opciones, quizás por lo mismo.
+
+**Decisión (2026-11-19).**
+- ARC-Easy y MedMCQA vuelven al prompt de la versión 2, sin opciones visibles. En
+  `task_sets_v3/`, todas las tareas tienen el mismo prompt que en la versión 2 salvo
+  PubMedQA (ejemplos resueltos yes, no, maybe).
+- Siguen agregados los campos para contar aciertos.
+- La condición del issue #4 sigue valiendo: SciQ no cambió de formato, y sus datos de
+  entrenamiento y sus preguntas son los mismos.
+- Los números de ARC-Easy y MedMCQA de esa corrida (la evaluación y el entrenamiento
+  secundario con ARC) usaron el formato con opciones y quedan reemplazados por los de la
+  tabla de arriba.
+
+## H3 de transferencia entre tareas (declarada el 2026-11-19, antes de entrenar)
+
+Pregunta: ¿la geometría de gradientes del modelo original predice cuánto ayuda (o
+perjudica) entrenar con una tarea A a otra tarea B? Reemplaza a la H3 de subdominios
+(arxiv, pubmed, math, python) como H3 principal; aquella queda como antecedente.
+
+**Diseño.**
+- Tareas de entrenamiento (6): SciQ, PubMedQA (`pqa_artificial`), MedMCQA, GSM8K,
+  AQuA-RAT y HellaSwag, con sus splits de práctica en Hugging Face. Datos:
+  `scripts/prepare_h3t.py` -> `data/h3t/` (formato de evaluación sin ejemplos resueltos;
+  se descartan ejemplos que comparten un 13-grama con cualquier pregunta evaluada).
+- Tareas evaluadas (10): las de siempre, mitad B de `task_sets_v3`.
+- Entrenamiento: mismo presupuesto para todas, 6582 secuencias de 512 tokens (≈ 3,37M
+  tokens), tasa 1e-5, lote 64, calentamiento 200k tokens (lo elegido en el barrido),
+  semillas 0 y 1. SciQ y GSM8K tienen menos datos (1694 y 1254 secuencias) y se recorren
+  ≈ 4 y ≈ 5 veces; el resto, menos de una vez.
+- Script de entrenamiento y evaluación: `scripts/gate.py --n-seqs 6582 --data-dir data/h3t
+  --out results/h3t`.
+
+**Predicción (con el modelo original, antes de entrenar).** `scripts/h3t_flechas.py`.
+- Flecha de entrenamiento de A: gradiente de la pérdida de lenguaje en 500 secuencias de
+  práctica de A reservadas (no se entrenan).
+- Flecha de evaluación de B: gradiente de la pérdida de la respuesta en la mitad A de
+  `task_sets_v3`.
+- P[A, B] = producto interno de las dos, con el mismo CountSketch de H1/H2 (k = 16384,
+  semilla 0, parámetros "body").
+
+**Efecto medido.** E[A, B] = pérdida de la respuesta de B en el original − en el modelo
+entrenado con A (mitad B, promedio de ejemplos y de las 2 semillas). Positivo = ayudó.
+
+**Criterio principal.** `scripts/analyze_h3t.py`.
+- Para cada tarea evaluada B, Spearman entre P[·, B] y E[·, B] sobre las tareas de
+  entrenamiento A ≠ B (5 o 6 valores). Se promedia sobre las 10 B.
+- Nula: permutar P entre las tareas de entrenamiento, por separado en cada columna
+  (20.000 veces).
+- Respaldada si el promedio es > 0 con p < 0,05 y pasa el chequeo de intervención:
+  entrenar con A baja la pérdida de A a más de 2 errores estándar, en las 6 tareas. Si
+  el chequeo falla, el resultado no se interpreta (el entrenamiento no movió nada).
+
+**Secundarios (no cambian el veredicto).**
+- Coseno en vez de producto interno.
+- Línea de base barata: proporción de 4-gramas de B que aparecen en los datos de A
+  (`scripts/h3t_ngramas.py`, calculada el 2026-11-19 antes de entrenar). Si predice igual
+  o mejor que los gradientes, la geometría no aporta más que el solapamiento de texto.
+- Sin la fila de SciQ: el modelo entrenado con SciQ ya se vio en la condición del issue
+  #4 (mismos datos y misma mitad B), así que esa fila no es del todo ciega.
+- Aciertos en vez de pérdida.
+- Spearman global sobre todos los pares A ≠ B.
+
+**Riesgos conocidos.** Con 5–6 filas por columna el Spearman es muy ruidoso; el promedio
+sobre 10 columnas y la nula por permutación lo compensan en parte. Las columnas no son
+independientes (las mismas 6 corridas aparecen en todas).
+
+### Verificación desde cero del gate (2026-11-19, Kaggle, `--no-cache`)
+
+- Se recalculó todo `configs/gate.yaml` desde cero.
+- **Modelo original: idéntico** en todas las tareas salvo ARC-Easy y MedMCQA. Ahí lo
+  guardado era de la corrida con opciones visibles, ya descartada; la diferencia es el
+  cambio de formato, no ruido.
+- **Modelo entrenado con SciQ: no se reproduce bit a bit.** Pérdida de SciQ 1,451 → 1,502;
+  aciertos 92,0% → 89,6%. Mismos datos, misma semilla: el entrenamiento en GPU no es
+  determinista y las diferencias se acumulan en 306 pasos. La tolerancia de 0,05 nats por
+  ejemplo vale para evaluar un modelo fijo, no para volver a entrenarlo.
+- **La condición del issue #4 se sigue cumpliendo:** 80,8% → 89,6%, gana en 31 y pierde
+  en 9, p = 0,0007 (McNemar exacto).
+- Los resultados de `results/gate/` se reemplazan por los de esta corrida (formato sin
+  opciones, el decidido). Los anteriores quedan en `results/gate_opciones_visibles/`.
+- La variación entre corridas de entrenamiento se va a medir con las 2 semillas de la H3
+  de transferencia entre tareas.
+
+### H3 de transferencia entre tareas — resultado (2026-11-19)
+
+- 12 corridas en Kaggle (6 tareas × 2 semillas), más flechas y original. Salida:
+  `results/h3t/`. Análisis: `scripts/analyze_h3t.py`.
+- **Chequeo de intervención: falla en PubMedQA.** Entrenar con PubMedQA *empeora*
+  PubMedQA (−0,48 nats, −4,6 errores estándar). Las otras 5 pasan (13 a 43 errores
+  estándar). Causa: `pqa_artificial` tiene 93% de respuestas "yes" y ningún "maybe"; la
+  evaluación (`pqa_labeled`) tiene 136 yes, 87 no y 26 maybe. El entrenamiento le enseña a
+  decir "yes": mejora los yes (+0,58), empeora los no (−0,86) y mucho los maybe (−4,75).
+  Error de diseño nuestro al elegir el split, no del método.
+- **Criterio principal: no respaldada.** ρ medio = −0,05, p = 0,64. Según lo declarado,
+  con el chequeo fallado el resultado ni siquiera se interpreta; igual, sin la fila de
+  PubMedQA tampoco hay señal (sin SciQ: ρ = 0,00).
+- **Secundarios.**
+  - n-gramas: ρ = 0,33, p = 0,014. La línea de base barata predice mejor que los
+    gradientes.
+  - Coseno: ρ = 0,20, p = 0,09.
+  - Aciertos: ρ = −0,01. Global: −0,16.
+- **Patrón general:** casi todo el efecto fuera de la diagonal es negativo. Entrenar con
+  una tarea ayuda a esa tarea y perjudica a las demás (la excepción es SciQ → ARC-Easy,
+  +1,0). El producto interno de gradientes predice casi todo positivo, así que no capta
+  ese daño.
+- Confiabilidad de las flechas: las de entrenamiento 0,93–0,998; las de evaluación más
+  bajas en LAMBADA (0,13), HumanEval (0,23), HellaSwag (0,38), AQuA-RAT (0,45) y MedMCQA
+  (0,50).

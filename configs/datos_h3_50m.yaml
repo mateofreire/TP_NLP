@@ -1,0 +1,18 @@
+nombre: datos_h3_50m
+descripcion: >
+  Texto de los 4 subdominios para entrenar (data/h3_50m), usado por el tercer experimento
+  de H3 y por el barrido. Bajarlo lleva horas y depende de servicios externos (PubMed,
+  Hugging Face y el snapshot de arXiv en Kaggle), así que estos datos no se pueden
+  recrear idénticos: PubMed y el snapshot cambian con el tiempo.
+etapas:
+  - nombre: arxiv
+    comando: echo "Correr el kernel scripts/kaggle_h3_50m/arxiv en Kaggle y bajar su salida a data/h3_50m/arxiv_snapshot" && false
+    salidas: [data/h3_50m/arxiv_snapshot/arxiv.jsonl]
+  - nombre: bajar
+    comando: python scripts/fetch_h3_segundo.py --raw-dir data/h3_50m/raw --pubmed-per-month 4000 --hf-tokens 40000000 --only pubmed math python && python scripts/fetch_h3_segundo.py --raw-dir data/h3_50m/raw --arxiv-snapshot data/h3_50m/arxiv_snapshot
+    salidas: [data/h3_50m/raw/arxiv.jsonl, data/h3_50m/raw/pubmed.jsonl, data/h3_50m/raw/math.jsonl, data/h3_50m/raw/python.jsonl]
+    minutos: 180
+  - nombre: preparar
+    comando: python scripts/prepare_h3_segundo.py --tokens 50000000 --raw-dir data/h3_50m/raw --out-dir data/h3_50m --only arxiv pubmed math python
+    salidas: [data/h3_50m/arxiv_train.npy, data/h3_50m/arxiv_eval.npy, data/h3_50m/pubmed_train.npy, data/h3_50m/math_train.npy, data/h3_50m/python_train.npy]
+    minutos: 40

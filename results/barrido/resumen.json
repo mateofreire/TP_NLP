@@ -1,0 +1,43 @@
+{
+  "criterio": "la pérdida en texto reservado (mezcla) no supera la inicial en más de 0.002 en ningún punto; entre las que cumplen, la de menor pérdida final",
+  "cumplen": [
+    "lr1e-06_b8_w200k",
+    "lr1e-06_b8_w1000k",
+    "lr1e-06_b64_w200k",
+    "lr1e-06_b64_w1000k",
+    "lr3e-06_b8_w200k",
+    "lr3e-06_b8_w1000k",
+    "lr3e-06_b64_w200k",
+    "lr3e-06_b64_w1000k",
+    "lr1e-05_b64_w200k",
+    "lr1e-05_b64_w1000k",
+    "lr2e-05_b64_w200k",
+    "lr2e-05_b64_w1000k"
+  ],
+  "elegida": "lr1e-05_b64_w200k",
+  "elegida cumple": true,
+  "fila elegida": {
+    "config": "lr1e-05_b64_w200k",
+    "lr": 1e-05,
+    "batch": 64,
+    "warmup (k tokens)": 200,
+    "inicial": 2.863329268304336,
+    "máximo": 2.863329268304336,
+    "suba máxima": 0.0,
+    "final": 2.7605051871521833,
+    "no sube": true,
+    "texto reservado vs original": -0.09815638817846775,
+    "tareas que mejoran": 3,
+    "tareas vs original (media)": 0.06839407970494554,
+    "tarea sciq": 0.05513118386268616,
+    "tarea arc_easy": 0.01921948766708374,
+    "tarea pubmedqa": 0.05716021774882772,
+    "tarea medmcqa": 0.029868475437164307,
+    "tarea gsm8k": -0.023241597652435303,
+    "tarea aqua_rat": -0.020384118670508974,
+    "tarea humaneval": -0.025736082617829486,
+    "tarea mbpp": 0.03996848103834346,
+    "tarea hellaswag": 0.05970586395263672,
+    "tarea lambada": 0.49224888628348706
+  }
+}

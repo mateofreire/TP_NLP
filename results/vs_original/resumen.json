@@ -1,0 +1,87 @@
+{
+  "nota": "positivo = el modelo entrenado está peor que el original; |cambio| > 2 errores = claro",
+  "2M": {
+    "pasos": 488,
+    "tokens por paso": 4096,
+    "propio dominio vs original": {
+      "arxiv": -0.24237917145093282,
+      "math": 0.07596916317939757,
+      "pubmed": -0.06494370838006337,
+      "python": 0.0646893361210823
+    },
+    "celdas": 50,
+    "empeora claro": 50,
+    "mejora claro": [],
+    "cambio medio por condición": {
+      "base": 0.461,
+      "arxiv": 0.58,
+      "math": 0.471,
+      "pubmed": 0.474,
+      "python": 0.519
+    }
+  },
+  "20M": {
+    "pasos": 4882,
+    "tokens por paso": 4096,
+    "propio dominio vs original": {
+      "arxiv": -0.32121969064076744,
+      "arxiv_visto": -0.17710039099057517,
+      "math": -0.03475979069868724,
+      "pubmed": -0.10945841908454895,
+      "python": -0.057870207950472825
+    },
+    "celdas": 60,
+    "empeora claro": 58,
+    "mejora claro": [
+      [
+        "math",
+        "aqua_rat",
+        -0.068
+      ]
+    ],
+    "cambio medio por condición": {
+      "base": 0.355,
+      "arxiv": 0.474,
+      "arxiv_visto": 0.454,
+      "math": 0.341,
+      "pubmed": 0.357,
+      "python": 0.389
+    }
+  },
+  "50M": {
+    "pasos": 12207,
+    "tokens por paso": 4096,
+    "propio dominio vs original": {
+      "arxiv": -0.3804269063472748,
+      "math": -0.13087606648604075,
+      "pubmed": -0.12705398817857105,
+      "python": -0.112265835168461
+    },
+    "celdas": 50,
+    "empeora claro": 43,
+    "mejora claro": [
+      [
+        "math",
+        "aqua_rat",
+        -0.131
+      ],
+      [
+        "python",
+        "humaneval",
+        -0.037
+      ],
+      [
+        "python",
+        "mbpp",
+        -0.028
+      ]
+    ],
+    "cambio medio por condición": {
+      "base": 0.256,
+      "arxiv": 0.31,
+      "math": 0.274,
+      "pubmed": 0.291,
+      "python": 0.218
+    }
+  }
+}
