@@ -1,4 +1,4 @@
-# Propuesta de cambios por el issue #4 (borrador, no commiteado)
+# Propuesta de cambios por el issue #4 (histórico: ya implementada, ver EXPERIMENTOS.md)
 
 ## 1. ¿Tiene razón el issue? Verificado contra el código y los datos
 

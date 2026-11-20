@@ -966,3 +966,72 @@ independientes (las mismas 6 corridas aparecen en todas).
 - Confiabilidad de las flechas: las de entrenamiento 0,93–0,998; las de evaluación más
   bajas en LAMBADA (0,13), HumanEval (0,23), HellaSwag (0,38), AQuA-RAT (0,45) y MedMCQA
   (0,50).
+
+## Chequeos de cordura del entrenamiento y escalera de tasas (declarado el 2026-11-20, antes de correr)
+
+Motivo: los tutores sospechan bugs en el entrenamiento. En la H3 entre tareas, entrenar
+con cualquier tarea empeora mucho el texto general (curva "mezcla": 2,96 -> 3,38 con SciQ,
+3,71 con GSM8K) y casi todas las demás tareas. Hay que separar "bug" de "olvido esperable".
+
+**Corridas** (`configs/cordura.yaml`; datos con `scripts/prepare_cordura.py`; todas con
+lote 64, calentamiento 200k tokens, semilla 0, 6582 secuencias salvo donde se indica):
+- `original`: el modelo sin entrenar.
+- `cero`: SciQ con tasa 0 y 640 secuencias. Recorre todo el código de entrenamiento sin
+  cambiar los pesos.
+- `texto_lr1e-05`, `texto_lr1e-06`: texto general de los 4 subdominios (parecido al
+  preentrenamiento de Pythia), evaluado en secuencias reservadas.
+- Escalera: SciQ y GSM8K con tasas 1e-7, 1e-6, 3e-6 y 1e-5 (8 corridas).
+
+**Medidas** (`scripts/analyze_cordura.py`): cuánto mejora la tarea propia, cuánto
+empeora el texto general (pérdida media en las secuencias reservadas de los 4
+subdominios) y cuánto cambian las otras 9 tareas.
+
+**Criterios.**
+1. Con tasa 0, ninguna pérdida cambia más de 1e-4 nats por ejemplo. Si falla: bug en el
+   código de entrenamiento o de evaluación.
+2. Entrenando con texto general a 1e-5, la pérdida en texto general no sube más de 0,01
+   nats. Si sube: bug (o el optimizador rompe el modelo aunque los datos sean los de
+   siempre).
+3. Tasa elegida: la más alta en la que, para SciQ y GSM8K, la tarea propia mejora a más de
+   2 errores estándar y el texto general empeora menos de 0,05 nats. Si ninguna cumple,
+   bajar la tasa no alcanza y hay que cambiar los datos (pérdida solo en la respuesta,
+   mezclar texto general, o pasar los ejemplos a prosa), uno por vez.
+
+## Chequeos de cordura — resultado (2026-11-20)
+
+Kaggle, 2 × T4, unos 70 min. Tabla en `results/cordura/tabla.csv`, criterios en
+`results/cordura/resumen.json`. "Texto" = cuánto sube la pérdida en texto general
+(positivo = empeora); "otras" = cambio medio en las otras tareas (positivo = ayudó);
+"propia" = mejora en la tarea entrenada (en nats, con su error estándar).
+
+| Corrida | Texto | Otras | Propia (EE) | Aciertos SciQ |
+|---|---|---|---|---|
+| cero (tasa 0) | 0,000 | 0,000 | 0,000 | 80,8% → 80,8% |
+| texto 1e-6 | −0,062 | +0,035 | — | — |
+| texto 1e-5 | −0,088 | −0,051 | — | — |
+| SciQ 1e-7 | +0,002 | +0,088 | 0,66 (0,04) | 80,8% → 80,4% |
+| SciQ 1e-6 | +0,063 | +0,007 | 1,68 (0,09) | 80,8% → 86,8% |
+| SciQ 3e-6 | +0,168 | −0,306 | 2,17 (0,12) | 80,8% → 90,0% |
+| SciQ 1e-5 | +0,432 | −0,802 | 2,41 (0,13) | 80,8% → 90,0% |
+| GSM8K 1e-7 | +0,000 | +0,014 | 0,20 (0,007) | — |
+| GSM8K 1e-6 | +0,081 | −0,205 | 0,53 (0,015) | — |
+| GSM8K 3e-6 | +0,249 | −0,708 | 0,72 (0,017) | — |
+| GSM8K 1e-5 | +0,707 | −1,936 | 0,87 (0,021) | — |
+
+**Criterios.**
+1. Se cumple: con tasa 0 ninguna pérdida cambia (diferencia máxima exactamente 0) y los
+   aciertos quedan iguales. El camino entrenamiento → evaluación no toca los pesos por
+   su cuenta.
+2. Se cumple: entrenar con texto general a 1e-5 *mejora* el texto general (−0,088 nats).
+   Con datos parecidos al preentrenamiento, el optimizador no rompe el modelo.
+3. Tasa elegida: **1e-7**. Es la única en la que el texto general empeora menos de
+   0,05 nats con las dos tareas. Con 1e-6 queda apenas afuera (0,063 y 0,081).
+
+**Lectura.** No aparece un bug. El daño crece de forma suave y ordenada con la tasa
+(texto general: 0,00 → 0,06 → 0,17 → 0,43 con SciQ), que es lo que se espera del
+olvido. La tasa 1e-5 elegida en el barrido era demasiado alta: los efectos de la H3
+entre tareas, medidos a 1e-5, están dominados por ese olvido. Con 1e-7 el olvido
+desaparece y hasta ayuda un poco a las otras tareas, pero los aciertos de SciQ no
+mejoran (80,4%): la condición del issue #4 no se cumpliría con esa tasa. Hay una
+tensión entre "aprender la tarea" y "no olvidar"; cambiar los datos (criterio 3) es lo
+que podría permitir una tasa más alta.

@@ -1,0 +1,43 @@
+{
+ "task": "sciq",
+ "lr": 0.0,
+ "accum": 8,
+ "warmup_tokens": 200000,
+ "epochs": 1,
+ "seed": 0,
+ "gsm8k": false,
+ "save_weights": "",
+ "n_seqs": 640,
+ "data_dir": "data/cordura",
+ "out": "results/cordura",
+ "name": "cero",
+ "original": false,
+ "analizar": false,
+ "curva": [
+  {
+   "paso": 0,
+   "tokens": 0,
+   "sciq": 3.1008377128944473,
+   "mezcla": 2.9611288565618885
+  },
+  {
+   "paso": 4,
+   "tokens": 131072,
+   "sciq": 3.1008377128944473,
+   "mezcla": 2.9611288565618885
+  },
+  {
+   "paso": 8,
+   "tokens": 262144,
+   "sciq": 3.1008377128944473,
+   "mezcla": 2.9611288565618885
+  },
+  {
+   "paso": 10,
+   "tokens": 327680,
+   "sciq": 3.1008377128944473,
+   "mezcla": 2.9611288565618885
+  }
+ ],
+ "tokens/s": 9208.790956206954
+}

@@ -1,0 +1,11 @@
+{
+  "1 tasa cero": {
+    "diferencia máxima": 0.0,
+    "ok": true
+  },
+  "2 texto con 1e-5": {
+    "texto": -0.08762078419327735,
+    "ok": true
+  },
+  "3 tasa elegida": 1e-07
+}

@@ -67,7 +67,7 @@ def run(a):
             seqs += [(a.task, int(j)) for j in rng.permutation(len(pool))]
         seqs = seqs[:a.n_seqs]
     tps = MICRO * a.accum * SEQ_LEN
-    name = (f"{a.task}_s{a.seed}" if a.n_seqs else f"{a.task}_lr{a.lr:.0e}_b{MICRO * a.accum}_e{a.epochs}_s{a.seed}")
+    name = a.name or (f"{a.task}_s{a.seed}" if a.n_seqs else f"{a.task}_lr{a.lr:.0e}_b{MICRO * a.accum}_e{a.epochs}_s{a.seed}")
     if (OUT / "runs" / f"{name}.npz").exists():
         print(f"{name}: ya hecha", flush=True)
         return
@@ -124,6 +124,7 @@ if __name__ == "__main__":
     ap.add_argument("--n-seqs", type=int, default=0, help="presupuesto fijo de secuencias (en vez de pasadas)")
     ap.add_argument("--data-dir", default=str(DATA))
     ap.add_argument("--out", default=str(OUT))
+    ap.add_argument("--name", default="", help="nombre de la corrida (por defecto, se arma con los parámetros)")
     ap.add_argument("--original", action="store_true")
     ap.add_argument("--analizar", action="store_true")
     a = ap.parse_args()
