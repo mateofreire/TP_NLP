@@ -1,0 +1,64 @@
+nombre: cordura_respuesta
+descripcion: >
+  Escalera de tasas con pérdida solo en la respuesta (SciQ y GSM8K). Ver EXPERIMENTOS.md
+  ("Segunda ronda tras la cordura", B).
+modelo: EleutherAI/pythia-160m@step143000
+datos: data/cordura (scripts/prepare_cordura.py) y data/h3_50m
+semilla: 0
+hiperparametros:
+  lote_efectivo: 64
+  calentamiento_tokens: 200000
+  secuencias: 6582
+  perdida: solo respuesta
+tolerancia: 0.05
+etapas:
+  - nombre: datos
+    comando: python scripts/prepare_cordura.py
+    salidas: [data/cordura/texto_train.npy]
+    minutos: 1
+  - nombre: original
+    comando: python scripts/gate.py --original --seed 0 --data-dir data/cordura --out results/cordura_respuesta
+    gpu: true
+    minutos: 5
+    salidas: [results/cordura_respuesta/runs/original.npz]
+    claves: ["task:"]
+  - nombre: sciq_lr1e-06
+    comando: python scripts/gate.py --task sciq --lr 1e-06 --n-seqs 6582 --answer-only --name sciq_lr1e-06 --seed 0 --data-dir data/cordura --out results/cordura_respuesta
+    gpu: true
+    minutos: 10
+    salidas: [results/cordura_respuesta/runs/sciq_lr1e-06.npz]
+    claves: ["task:"]
+  - nombre: sciq_lr3e-06
+    comando: python scripts/gate.py --task sciq --lr 3e-06 --n-seqs 6582 --answer-only --name sciq_lr3e-06 --seed 0 --data-dir data/cordura --out results/cordura_respuesta
+    gpu: true
+    minutos: 10
+    salidas: [results/cordura_respuesta/runs/sciq_lr3e-06.npz]
+    claves: ["task:"]
+  - nombre: sciq_lr1e-05
+    comando: python scripts/gate.py --task sciq --lr 1e-05 --n-seqs 6582 --answer-only --name sciq_lr1e-05 --seed 0 --data-dir data/cordura --out results/cordura_respuesta
+    gpu: true
+    minutos: 10
+    salidas: [results/cordura_respuesta/runs/sciq_lr1e-05.npz]
+    claves: ["task:"]
+  - nombre: gsm8k_lr1e-06
+    comando: python scripts/gate.py --task gsm8k --lr 1e-06 --n-seqs 6582 --answer-only --name gsm8k_lr1e-06 --seed 0 --data-dir data/cordura --out results/cordura_respuesta
+    gpu: true
+    minutos: 10
+    salidas: [results/cordura_respuesta/runs/gsm8k_lr1e-06.npz]
+    claves: ["task:"]
+  - nombre: gsm8k_lr3e-06
+    comando: python scripts/gate.py --task gsm8k --lr 3e-06 --n-seqs 6582 --answer-only --name gsm8k_lr3e-06 --seed 0 --data-dir data/cordura --out results/cordura_respuesta
+    gpu: true
+    minutos: 10
+    salidas: [results/cordura_respuesta/runs/gsm8k_lr3e-06.npz]
+    claves: ["task:"]
+  - nombre: gsm8k_lr1e-05
+    comando: python scripts/gate.py --task gsm8k --lr 1e-05 --n-seqs 6582 --answer-only --name gsm8k_lr1e-05 --seed 0 --data-dir data/cordura --out results/cordura_respuesta
+    gpu: true
+    minutos: 10
+    salidas: [results/cordura_respuesta/runs/gsm8k_lr1e-05.npz]
+    claves: ["task:"]
+  - nombre: analisis
+    comando: python scripts/analyze_cordura.py --out results/cordura_respuesta
+    salidas: [results/cordura_respuesta/resumen.json, results/cordura_respuesta/tabla.csv]
+    minutos: 1

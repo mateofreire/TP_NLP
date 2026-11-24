@@ -1035,3 +1035,95 @@ desaparece y hasta ayuda un poco a las otras tareas, pero los aciertos de SciQ n
 mejoran (80,4%): la condición del issue #4 no se cumpliría con esa tasa. Hay una
 tensión entre "aprender la tarea" y "no olvidar"; cambiar los datos (criterio 3) es lo
 que podría permitir una tasa más alta.
+
+## Segunda ronda tras la cordura (declarada el 2026-11-20, antes de correr)
+
+Dos experimentos en paralelo, en kernels de Kaggle separados.
+
+### A. H3 entre tareas con tasa 1e-7
+
+Motivo: la cordura mostró que a 1e-5 los efectos de la H3 entre tareas son sobre todo
+olvido. 1e-7 es la tasa que eligió el criterio 3.
+
+**Diseño.** Igual que "H3 de transferencia entre tareas" (mismos datos `data/h3t`, mismas
+6 tareas de entrenamiento, 6582 secuencias, lote 64, calentamiento 200k tokens, semillas 0
+y 1), salvo la tasa: **1e-7**. Corridas en `results/h3t_lr1e-07` (`configs/h3t_lr1e-07.yaml`).
+La predicción (flechas, coseno, n-gramas) no depende de la tasa: se reusa la de
+`results/h3t`. Análisis: `python scripts/analyze_h3t.py --out results/h3t_lr1e-07`.
+
+**Criterio principal:** el mismo que la H3 entre tareas (Spearman medio por columna > 0
+con p < 0,05 y chequeo de intervención en las 6 tareas).
+
+**Secundarios (no cambian el veredicto).**
+- Los mismos que antes (coseno, n-gramas, sin SciQ, aciertos, global).
+- Sin PubMedQA: ya sabemos que su chequeo de intervención falló a 1e-5 por un error
+  nuestro de diseño (`pqa_artificial`, 93% "yes"). Se informa el criterio principal
+  recalculado con las otras 5 filas, como secundario.
+- Riesgo esperado: con 1e-7 los efectos sobre otras tareas son chicos (en la cordura,
+  +0,09 y +0,01 nats en promedio). Si el chequeo de intervención pasa pero la correlación
+  entre semillas de E es baja, el resultado se informa como "sin señal", no como evidencia
+  en contra.
+
+### B. Pérdida solo en la respuesta
+
+Motivo: el criterio 3 de la cordura dejó solo 1e-7, donde SciQ no gana aciertos. Primer
+cambio de datos de la lista: que la pérdida cuente solo los tokens de la respuesta (lo
+que viene después de "Answer:" hasta el fin de texto), así el modelo no reaprende el
+formato ni el texto de las preguntas. Implementado en `src/entrenamiento.py`
+(`answer_labels`) y `scripts/gate.py --answer-only`.
+
+**Diseño.** Igual que la escalera de la cordura (datos `data/cordura`, 6582 secuencias,
+lote 64, calentamiento 200k tokens, semilla 0), con `--answer-only`, tasas 1e-6, 3e-6 y
+1e-5, para SciQ y GSM8K (6 corridas + el original). Salida en `results/cordura_respuesta`
+(`configs/cordura_respuesta.yaml`). Análisis: `python scripts/analyze_cordura.py --out
+results/cordura_respuesta`.
+
+Nota: en SciQ la respuesta es ~3% de los tokens (el párrafo de apoyo y la pregunta
+quedan afuera), en GSM8K ~48%. Con el mismo número de secuencias, SciQ entrena con muchos
+menos tokens con pérdida.
+
+**Criterio.** Se aplica el criterio 3 de la cordura (la tarea propia mejora a más de 2
+errores estándar y el texto general empeora menos de 0,05 nats, en SciQ y GSM8K). El
+cambio **sirve** si la tasa más alta que cumple es 1e-6 o más (sin el cambio era 1e-7).
+Secundario: a esa tasa, aciertos de SciQ contra el original (McNemar exacto, p < 0,05).
+Si no sirve, el siguiente cambio es mezclar texto general en el entrenamiento.
+
+## Segunda ronda — resultados (2026-11-24)
+
+### A. H3 entre tareas con tasa 1e-7: **respaldada**
+
+`results/h3t_lr1e-07/resumen.json`.
+- Chequeo de intervención: pasa en las 6 tareas (entrenar con A mejora A a 2,4–28,8
+  errores estándar; PubMedQA es la más justa, 2,4).
+- **Criterio principal: Spearman medio 0,39, p = 0,005.** Respaldada.
+- Secundarios: coseno 0,45 (p = 0,0008); n-gramas 0,31 (p = 0,018); sin PubMedQA 0,52
+  (p = 0,0006); sin SciQ 0,41 (p = 0,006); en aciertos 0,18 (p = 0,17, no significativo);
+  global sobre todos los pares A ≠ B 0,47.
+- Los efectos se repiten entre semillas: Spearman 0,999 entre las dos semillas, sobre los
+  pares A ≠ B (calculado después de ver los resultados).
+
+**Lectura.** Con 1e-5 (olvido) la H3 no aparecía (ρ = −0,05); con 1e-7 aparece. El
+producto interno predice el cambio de pérdida para pasos chicos (aproximación de primer
+orden), así que es esperable que funcione justo donde el modelo se mueve poco: es un
+resultado sobre el régimen de tasas bajas, no sobre cualquier entrenamiento. Los
+gradientes predicen algo mejor que los n-gramas (0,39–0,45 contra 0,31), pero la
+diferencia entre las dos no se testeó. En aciertos no hay señal: a 1e-7 los aciertos casi
+no se mueven.
+
+### B. Pérdida solo en la respuesta: **no sirve**
+
+`results/cordura_respuesta/tabla.csv`. Ninguna tasa cumple el criterio 3.
+
+| Corrida | Texto (sin cambio → con cambio) | Propia | Aciertos SciQ |
+|---|---|---|---|
+| SciQ 1e-6 | 0,063 → 0,078 | 1,68 → 2,12 | 86,8% → 90,0% |
+| SciQ 3e-6 | 0,168 → 0,269 | 2,17 → 2,41 | 90,0% → 90,8% |
+| SciQ 1e-5 | 0,432 → 0,936 | 2,41 → 2,33 | 90,0% → 90,8% |
+| GSM8K 1e-6 | 0,081 → 0,065 | 0,53 → 0,56 | — |
+| GSM8K 3e-6 | 0,249 → 0,196 | 0,72 → 0,74 | — |
+| GSM8K 1e-5 | 0,707 → 0,662 | 0,87 → 0,89 | — |
+
+**Lectura.** En SciQ aprende más rápido la tarea, pero olvida *más* el texto general: todo
+el gradiente se concentra en pocos tokens (3% de cada secuencia). En GSM8K mejora un poco
+pero no alcanza (1e-6 sigue en 0,065 > 0,05). Siguiente cambio declarado: mezclar texto
+general en el entrenamiento.

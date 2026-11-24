@@ -76,7 +76,8 @@ def run(a):
     t0 = time.time()
     losses, curve, speed = train(model, seqs, {a.task: pool}, device, a.lr,
                                  warmup_steps=max(1, round(a.warmup_tokens / tps)), micro_batch=MICRO,
-                                 accum=a.accum, heldout=held, eval_every=max(1, round(131_072 / tps)))
+                                 accum=a.accum, heldout=held, eval_every=max(1, round(131_072 / tps)),
+                                 answer_only=a.answer_only)
     res = evaluate_all(model, tok, device, a.gsm8k)
     np.savez(OUT / "runs" / f"{name}.npz", **res, train_loss=losses)
     (OUT / "runs" / f"{name}.json").write_text(json.dumps({**vars(a), "curva": curve, "tokens/s": speed}, indent=1))
@@ -125,6 +126,7 @@ if __name__ == "__main__":
     ap.add_argument("--data-dir", default=str(DATA))
     ap.add_argument("--out", default=str(OUT))
     ap.add_argument("--name", default="", help="nombre de la corrida (por defecto, se arma con los parámetros)")
+    ap.add_argument("--answer-only", action="store_true", help="pérdida solo en los tokens de la respuesta")
     ap.add_argument("--original", action="store_true")
     ap.add_argument("--analizar", action="store_true")
     a = ap.parse_args()

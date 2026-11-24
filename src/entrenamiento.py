@@ -14,6 +14,28 @@ import numpy as np
 import torch
 
 SEQ_LEN = 512
+ANSWER, COLON, EOS = 32869, 27, 0      # tokens de "Answer", ":" y fin de texto (tokenizador de Pythia)
+
+
+def answer_labels(ids):
+    """Etiquetas para entrenar solo con la respuesta (array [n, SEQ_LEN]).
+
+    Cuenta los tokens que vienen después de "Answer:" hasta el fin de texto inclusive; el
+    resto queda en -100 (no entra en la pérdida). Lo que hay al principio de una secuencia
+    antes del primer "Answer:" también se ignora, porque no se sabe si es pregunta o
+    respuesta (el empaquetado corta documentos).
+    """
+    labels = np.full(ids.shape, -100, dtype=np.int64)
+    for r in range(ids.shape[0]):
+        on = False
+        for t in range(1, ids.shape[1]):
+            if on:
+                labels[r, t] = ids[r, t]
+                if ids[r, t] == EOS:
+                    on = False
+            elif ids[r, t - 1] == ANSWER and ids[r, t] == COLON:
+                on = True
+    return labels
 
 
 @torch.no_grad()
@@ -37,9 +59,11 @@ def heldout_loss(model, chunks, device, batch_size=16):
 
 
 def train(model, seqs, pools, device, lr, warmup_steps, micro_batch=8, accum=1,
-          weight_decay=0.01, clip=1.0, heldout=None, eval_every=25, log_every=50):
+          weight_decay=0.01, clip=1.0, heldout=None, eval_every=25, log_every=50,
+          answer_only=False):
     """Entrena sobre `seqs` (lista de (dominio, índice) en `pools`).
 
+    answer_only: la pérdida cuenta solo los tokens de la respuesta (ver answer_labels).
     heldout: {nombre: array de secuencias} para la curva. Devuelve
     (pérdida de entrenamiento por paso del optimizador, curva, tokens/s), donde curva es
     una lista de {"paso", "tokens", nombre: pérdida}.
@@ -68,9 +92,11 @@ def train(model, seqs, pools, device, lr, warmup_steps, micro_batch=8, accum=1,
         for a in range(accum):
             lo = (step * accum + a) * micro_batch
             batch = seqs[lo:lo + micro_batch]
-            ids = torch.tensor(np.stack([pools[d][j] for d, j in batch]).astype(np.int64), device=device)
+            arr = np.stack([pools[d][j] for d, j in batch]).astype(np.int64)
+            ids = torch.tensor(arr, device=device)
+            labels = torch.tensor(answer_labels(arr), device=device) if answer_only else ids
             with torch.autocast("cuda", dtype=torch.float16, enabled=use_amp):
-                loss = model(input_ids=ids, labels=ids).loss / accum
+                loss = model(input_ids=ids, labels=labels).loss / accum
             scaler.scale(loss).backward()
             acc += loss.item()
         scaler.unscale_(opt)

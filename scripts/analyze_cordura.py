@@ -1,7 +1,7 @@
 """Chequeos de cordura del entrenamiento y escalera de tasas (ver EXPERIMENTOS.md, 2026-11-20).
 
 Uso:
-    python scripts/analyze_cordura.py
+    python scripts/analyze_cordura.py [--out results/cordura_respuesta]
 
 Para cada corrida, contra el original (mitad B de task_sets_v3 y texto reservado de los 4
 subdominios):
@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-OUT = Path("results/cordura")
+OUT = Path(sys.argv[sys.argv.index("--out") + 1]) if "--out" in sys.argv else Path("results/cordura")
 LRS = [1e-7, 1e-6, 3e-6, 1e-5]
 
 
@@ -37,8 +37,11 @@ def row(name, orig, r, own):
         d = orig[f"task:{own}"] - r[f"task:{own}"]
         out.update({"propia": float(d.mean()), "propia_error": float(d.std(ddof=1) / np.sqrt(len(d)))})
         if f"acc:{own}" in orig:
-            out.update({"aciertos original": float(orig[f"acc:{own}"].mean()),
-                        "aciertos entrenado": float(r[f"acc:{own}"].mean())})
+            from scipy.stats import binomtest
+            a, b = r[f"acc:{own}"], orig[f"acc:{own}"]
+            n01, n10 = int(((a == 1) & (b == 0)).sum()), int(((a == 0) & (b == 1)).sum())
+            out.update({"aciertos original": float(b.mean()), "aciertos entrenado": float(a.mean()),
+                        "p aciertos": float(binomtest(n01, n01 + n10, 0.5).pvalue) if n01 + n10 else 1.0})
     else:      # texto: la propia es el texto general
         out.update({"propia": -out["texto"], "propia_error": float("nan")})
     info = OUT / "runs" / f"{name}.json"

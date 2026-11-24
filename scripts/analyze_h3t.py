@@ -1,7 +1,7 @@
 """Análisis de la H3 de transferencia entre tareas, tal como está declarado en EXPERIMENTOS.md.
 
 Uso:
-    python scripts/analyze_h3t.py
+    python scripts/analyze_h3t.py [--out results/h3t_lr1e-07]
 
 E[A, B] = pérdida de B en el original − pérdida de B en el modelo entrenado con A
 (mitad B de task_sets_v3, solo la respuesta; promedio sobre ejemplos y semillas).
@@ -23,7 +23,8 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from scipy.stats import spearmanr  # noqa: E402
 
-OUT = Path("results/h3t")
+OUT = Path(sys.argv[sys.argv.index("--out") + 1]) if "--out" in sys.argv else Path("results/h3t")
+PRED = Path("results/h3t")      # la predicción no depende de la tasa: siempre se lee de acá
 TRAIN = ["sciq", "pubmedqa", "medmcqa", "gsm8k", "aqua_rat", "hellaswag"]
 SEEDS = [0, 1]
 N_PERM = 20_000
@@ -77,15 +78,18 @@ if __name__ == "__main__":
     print("intervención (entrenar con A mejora A):", {a: round(v["mejora"] / v["error"], 1) for a, v in chk.items()},
           "->", res["intervencion_ok"])
 
-    P = pd.read_csv(OUT / "prediccion.csv", index_col=0).loc[TRAIN, TASKS]
+    P = pd.read_csv(PRED / "prediccion.csv", index_col=0).loc[TRAIN, TASKS]
     t = within_column_test(P, E)
     res["principal"] = {**t, "respaldada": bool(t["rho medio"] > 0 and t["p"] < 0.05 and res["intervencion_ok"])}
     print("CRITERIO PRINCIPAL:", {k: v for k, v in res["principal"].items() if k != "por tarea"})
 
     sec = {}
     for name, f in (("coseno", "prediccion_coseno.csv"), ("n-gramas", "prediccion_ngramas.csv")):
-        if (OUT / f).exists():
-            sec[name] = within_column_test(pd.read_csv(OUT / f, index_col=0).loc[TRAIN, TASKS], E, n_perm=5000)
+        if (PRED / f).exists():
+            sec[name] = within_column_test(pd.read_csv(PRED / f, index_col=0).loc[TRAIN, TASKS], E, n_perm=5000)
+    sin_pqa = [a for a in TRAIN if a != "pubmedqa"]
+    t5 = within_column_test(P, E, rows=sin_pqa, n_perm=5000)
+    sec["sin PubMedQA"] = {**t5, "intervencion_ok": all(chk[a]["mejora"] > 2 * chk[a]["error"] for a in sin_pqa if a in chk)}
     sec["sin SciQ (fila ya vista)"] = within_column_test(P, E, rows=[a for a in TRAIN if a != "sciq"], n_perm=5000)
     acc_cols = [b for b in TASKS if EA[b].notna().any()]
     sec["aciertos"] = within_column_test(P[acc_cols], EA[acc_cols], n_perm=5000)

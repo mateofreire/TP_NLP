@@ -21,16 +21,14 @@ al entrenar? Todo está en español.
 | H2 — el gradiente de cada subdominio se alinea con las tareas de su dominio | Parcial: solo el bloque formal (GSM8K, AQuA-RAT, HumanEval con Matemática/Python) | "H2 — Resultado del segundo experimento" |
 | H3 subdominios — el producto interno predice la transferencia subdominio → tarea | Mixto: 2M no, 20M sí, 50M no. Exploratorio | "H3 — Resultado…" (tres experimentos) |
 | Condición del issue #4 — un modelo entrenado le gana al original en aciertos | Se cumple: SciQ 80,8% → 89,6–92,0%, p < 0,001 | "Condición del issue #4" y "Verificación desde cero del gate" |
-| H3 entre tareas — el producto interno predice la transferencia tarea → tarea | No respaldada (ρ = −0,05); n-gramas predicen mejor (ρ = 0,33) | "H3 de transferencia entre tareas — resultado" |
+| H3 entre tareas — el producto interno predice la transferencia tarea → tarea | Con tasa 1e-5: no (ρ = −0,05, dominado por olvido). **Con tasa 1e-7: respaldada** (ρ = 0,39, p = 0,005; coseno 0,45; n-gramas 0,31) | "H3 de transferencia entre tareas — resultado" y "Segunda ronda — resultados" |
 | Cordura del entrenamiento — ¿hay bugs o es olvido? | Sin bug: es olvido, crece con la tasa. Tasa elegida 1e-7 (1e-5 era demasiado alta) | "Chequeos de cordura — resultado" |
+| Pérdida solo en la respuesta (para subir la tasa sin olvido) | No sirve: en SciQ olvida más | "Segunda ronda — resultados", B |
 
-Problema abierto: con la tasa 1e-5 (la del barrido) entrenar con cualquier tarea hace
-olvidar: el texto general empeora 0,4–0,7 nats y las otras tareas también. Los chequeos
-de cordura descartaron un bug: con tasa 0 nada cambia, y entrenar con texto general lo
-mejora. Con 1e-7 no hay olvido pero los aciertos tampoco suben. Todas las tareas
-comparten el formato "Question: … Answer:", así que entrenar con una cambia lo que el
-modelo espera después de "Answer:". Siguiente paso: rehacer la H3 entre tareas con 1e-7
-y/o cambiar los datos (pérdida solo en la respuesta, mezclar texto general, prosa).
+Problema abierto: la H3 entre tareas funciona con tasa 1e-7, pero ahí los aciertos casi no
+se mueven; con tasas más altas el modelo aprende la tarea pero olvida el texto general
+(no es un bug: lo descartaron los chequeos de cordura). Pérdida solo en la respuesta no lo
+arregló. Siguiente cambio declarado: mezclar texto general en el entrenamiento.
 
 ## Código vigente
 
@@ -46,7 +44,8 @@ y/o cambiar los datos (pérdida solo en la respuesta, mezclar texto general, pro
 - `scripts/gate.py`: entrena con una tarea y evalúa todo. Lo usan la condición del issue,
   la H3 entre tareas y los chequeos de cordura (`--n-seqs`, `--data-dir`, `--out`, `--name`).
 - `scripts/h3t_*.py`, `analyze_h3t.py`, `prepare_h3t.py`: H3 entre tareas.
-- `scripts/*cordura*.py`: chequeos de cordura.
+- `scripts/*cordura*.py`: chequeos de cordura (`--out` elige la carpeta de resultados).
+- `gate.py --answer-only`: pérdida solo en la respuesta (`answer_labels` en `src/entrenamiento.py`).
 - `tp_research/`: el comando único. `configs/`: un archivo por experimento.
 - `scripts/kaggle_*/`: el kernel de Kaggle de cada experimento (todo lo de GPU corre ahí).
 
