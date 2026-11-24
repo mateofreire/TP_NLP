@@ -24,13 +24,14 @@ al entrenar? Todo está en español.
 | H3 entre tareas — el producto interno predice la transferencia tarea → tarea | Con tasa 1e-5: no (ρ = −0,05, dominado por olvido). **Con tasa 1e-7: respaldada** (ρ = 0,39, p = 0,005; coseno 0,45; n-gramas 0,31) | "H3 de transferencia entre tareas — resultado" y "Segunda ronda — resultados" |
 | Cordura del entrenamiento — ¿hay bugs o es olvido? | Sin bug: es olvido, crece con la tasa. Tasa elegida 1e-7 (1e-5 era demasiado alta) | "Chequeos de cordura — resultado" |
 | Pérdida solo en la respuesta (para subir la tasa sin olvido) | No sirve: en SciQ olvida más | "Segunda ronda — resultados", B |
+| H3 entre tareas a 1e-5 con 50% de texto general | No respaldada (ρ = 0,17, p = 0,14; falla la intervención de PubMedQA). Sin PubMedQA 0,35 (p = 0,02), igual que n-gramas | "H3 entre tareas con mezcla — resultado" |
 | Mezclar 50% de texto general | Cumple el criterio (tasa 1e-5 sin olvido de texto general); las otras tareas empeoran 1/3–1/2 de lo que empeoraban, no cero | "Mezcla de texto general — resultado" |
 
-Problema abierto: la H3 entre tareas funciona con tasa 1e-7, donde los aciertos casi no se
-mueven. Mezclar 50% de texto general (`gate.py --mix-text 0.5`) permite 1e-5 sin olvidar el
-texto general, pero las otras tareas todavía empeoran (probablemente por el formato
-"Answer:" compartido). Pendiente: H3 entre tareas a 1e-5 con mezcla, y repetir la H3 con
-Pythia-410M (`gate.py --model`, `h3t_flechas.py --model --out`, `analyze_h3t.py --pred`).
+Conclusión actual: la geometría de gradientes predice la transferencia entre tareas solo con
+pasos chicos (tasa 1e-7). Con tasa 1e-5 + mezcla de texto el modelo aprende pero la
+interferencia del formato "Answer:" domina y la predicción no supera a los n-gramas.
+Pendiente: repetir la H3 a 1e-7 con Pythia-410M (`gate.py --model`, `h3t_flechas.py
+--model --out`, `analyze_h3t.py --pred`), con la escalera de tasas primero.
 
 ## Código vigente
 

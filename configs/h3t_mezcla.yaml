@@ -1,0 +1,97 @@
+nombre: h3t_mezcla
+descripcion: >
+  H3 entre tareas con tasa 1e-5 y 50% de texto general agregado. Igual que h3t salvo la
+  mezcla; la predicción se reusa de results/h3t. Ver EXPERIMENTOS.md ("H3 entre tareas con mezcla").
+modelo: EleutherAI/pythia-160m@step143000
+datos: data/h3t (scripts/prepare_h3t.py), data/cordura/texto_train.npy (scripts/prepare_cordura.py) y data/h3_50m
+semilla: [0, 1]
+hiperparametros:
+  tasa: 1.0e-5
+  mezcla_texto: 0.5
+  lote_efectivo: 64
+  calentamiento_tokens: 200000
+  secuencias: 6582
+tolerancia: 0.05
+etapas:
+  - nombre: original
+    comando: python scripts/gate.py --original --data-dir data/h3t --out results/h3t_mezcla
+    gpu: true
+    minutos: 4
+    salidas: [results/h3t_mezcla/runs/original.npz]
+    claves: ["task:"]
+  - nombre: sciq_s0
+    comando: python scripts/gate.py --task sciq --lr 1e-05 --n-seqs 6582 --mix-text 0.5 --text-file data/cordura/texto_train.npy --seed 0 --data-dir data/h3t --out results/h3t_mezcla
+    gpu: true
+    minutos: 20
+    salidas: [results/h3t_mezcla/runs/sciq_s0.npz]
+    claves: ["task:"]
+  - nombre: sciq_s1
+    comando: python scripts/gate.py --task sciq --lr 1e-05 --n-seqs 6582 --mix-text 0.5 --text-file data/cordura/texto_train.npy --seed 1 --data-dir data/h3t --out results/h3t_mezcla
+    gpu: true
+    minutos: 20
+    salidas: [results/h3t_mezcla/runs/sciq_s1.npz]
+    claves: ["task:"]
+  - nombre: pubmedqa_s0
+    comando: python scripts/gate.py --task pubmedqa --lr 1e-05 --n-seqs 6582 --mix-text 0.5 --text-file data/cordura/texto_train.npy --seed 0 --data-dir data/h3t --out results/h3t_mezcla
+    gpu: true
+    minutos: 20
+    salidas: [results/h3t_mezcla/runs/pubmedqa_s0.npz]
+    claves: ["task:"]
+  - nombre: pubmedqa_s1
+    comando: python scripts/gate.py --task pubmedqa --lr 1e-05 --n-seqs 6582 --mix-text 0.5 --text-file data/cordura/texto_train.npy --seed 1 --data-dir data/h3t --out results/h3t_mezcla
+    gpu: true
+    minutos: 20
+    salidas: [results/h3t_mezcla/runs/pubmedqa_s1.npz]
+    claves: ["task:"]
+  - nombre: medmcqa_s0
+    comando: python scripts/gate.py --task medmcqa --lr 1e-05 --n-seqs 6582 --mix-text 0.5 --text-file data/cordura/texto_train.npy --seed 0 --data-dir data/h3t --out results/h3t_mezcla
+    gpu: true
+    minutos: 20
+    salidas: [results/h3t_mezcla/runs/medmcqa_s0.npz]
+    claves: ["task:"]
+  - nombre: medmcqa_s1
+    comando: python scripts/gate.py --task medmcqa --lr 1e-05 --n-seqs 6582 --mix-text 0.5 --text-file data/cordura/texto_train.npy --seed 1 --data-dir data/h3t --out results/h3t_mezcla
+    gpu: true
+    minutos: 20
+    salidas: [results/h3t_mezcla/runs/medmcqa_s1.npz]
+    claves: ["task:"]
+  - nombre: gsm8k_s0
+    comando: python scripts/gate.py --task gsm8k --lr 1e-05 --n-seqs 6582 --mix-text 0.5 --text-file data/cordura/texto_train.npy --seed 0 --data-dir data/h3t --out results/h3t_mezcla
+    gpu: true
+    minutos: 20
+    salidas: [results/h3t_mezcla/runs/gsm8k_s0.npz]
+    claves: ["task:"]
+  - nombre: gsm8k_s1
+    comando: python scripts/gate.py --task gsm8k --lr 1e-05 --n-seqs 6582 --mix-text 0.5 --text-file data/cordura/texto_train.npy --seed 1 --data-dir data/h3t --out results/h3t_mezcla
+    gpu: true
+    minutos: 20
+    salidas: [results/h3t_mezcla/runs/gsm8k_s1.npz]
+    claves: ["task:"]
+  - nombre: aqua_rat_s0
+    comando: python scripts/gate.py --task aqua_rat --lr 1e-05 --n-seqs 6582 --mix-text 0.5 --text-file data/cordura/texto_train.npy --seed 0 --data-dir data/h3t --out results/h3t_mezcla
+    gpu: true
+    minutos: 20
+    salidas: [results/h3t_mezcla/runs/aqua_rat_s0.npz]
+    claves: ["task:"]
+  - nombre: aqua_rat_s1
+    comando: python scripts/gate.py --task aqua_rat --lr 1e-05 --n-seqs 6582 --mix-text 0.5 --text-file data/cordura/texto_train.npy --seed 1 --data-dir data/h3t --out results/h3t_mezcla
+    gpu: true
+    minutos: 20
+    salidas: [results/h3t_mezcla/runs/aqua_rat_s1.npz]
+    claves: ["task:"]
+  - nombre: hellaswag_s0
+    comando: python scripts/gate.py --task hellaswag --lr 1e-05 --n-seqs 6582 --mix-text 0.5 --text-file data/cordura/texto_train.npy --seed 0 --data-dir data/h3t --out results/h3t_mezcla
+    gpu: true
+    minutos: 20
+    salidas: [results/h3t_mezcla/runs/hellaswag_s0.npz]
+    claves: ["task:"]
+  - nombre: hellaswag_s1
+    comando: python scripts/gate.py --task hellaswag --lr 1e-05 --n-seqs 6582 --mix-text 0.5 --text-file data/cordura/texto_train.npy --seed 1 --data-dir data/h3t --out results/h3t_mezcla
+    gpu: true
+    minutos: 20
+    salidas: [results/h3t_mezcla/runs/hellaswag_s1.npz]
+    claves: ["task:"]
+  - nombre: analisis
+    comando: python scripts/analyze_h3t.py --out results/h3t_mezcla
+    salidas: [results/h3t_mezcla/resumen.json, results/h3t_mezcla/efecto.csv]
+    minutos: 3

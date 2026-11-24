@@ -1174,3 +1174,51 @@ reduce el daño a un tercio o la mitad (SciQ 1e-5: −0,80 → −0,28; GSM8K: �
 pero no lo elimina. Lo que queda es probablemente la interferencia del formato
 "Answer:", que la mezcla no toca. Siguiente paso declarado: rehacer la H3 entre tareas a
 1e-5 con esta mezcla.
+
+## H3 entre tareas con mezcla (declarada el 2026-11-24, antes de correr)
+
+Motivo: con 1e-7 la H3 entre tareas quedó respaldada, pero ahí el modelo casi no aprende
+(los aciertos no se mueven). La mezcla de texto general permite 1e-5 sin olvidar el texto
+general. Pregunta: ¿la predicción sigue funcionando cuando el modelo aprende de verdad?
+
+**Diseño.** Igual que la H3 entre tareas (`data/h3t`, 6 tareas de entrenamiento, 6582
+secuencias de la tarea, lote 64, calentamiento 200k tokens, semillas 0 y 1, tasa 1e-5),
+agregando 6582 secuencias de texto general (`data/cordura/texto_train.npy`, mismo que en la
+mezcla de la cordura) barajadas juntas: `gate.py --mix-text 0.5 --text-file
+data/cordura/texto_train.npy`. Corridas en `results/h3t_mezcla`
+(`configs/h3t_mezcla.yaml`). La predicción se reusa de `results/h3t`. Análisis:
+`python scripts/analyze_h3t.py --out results/h3t_mezcla`.
+
+**Criterio principal:** el mismo de la H3 entre tareas (Spearman medio por columna > 0 con
+p < 0,05 y chequeo de intervención en las 6 tareas).
+
+**Secundarios (no cambian el veredicto):** los mismos que a 1e-7 (coseno, n-gramas, sin
+PubMedQA, sin SciQ, aciertos, global).
+
+**Qué esperamos y por qué.** La predicción es de primer orden (pasos chicos). A 1e-5 el
+modelo se mueve mucho más, así que puede fallar aunque a 1e-7 funcione; además, las otras
+tareas todavía empeoran por el formato "Answer:" compartido. Si ese daño fuera igual para
+todas las tareas de entrenamiento no afectaría al criterio (el Spearman es por columna), pero
+si depende de A (p. ej. GSM8K daña más que SciQ) puede tapar la señal. Si falla, la conclusión
+es que la geometría del modelo original predice la transferencia solo en el régimen de
+pasos chicos.
+
+## H3 entre tareas con mezcla — resultado (2026-11-24)
+
+`results/h3t_mezcla/resumen.json`. **No respaldada** según el criterio declarado.
+- Chequeo de intervención: falla por PubMedQA (entrenar con PubMedQA mejora PubMedQA a
+  solo 0,4 errores estándar; el resto, 14–44). Es el mismo problema de diseño de
+  `pqa_artificial` (93% "yes") que ya había fallado a 1e-5 sin mezcla.
+- Criterio principal: Spearman medio 0,17, p = 0,14.
+- Secundarios: sin PubMedQA 0,35 (p = 0,02, intervención ok en las otras 5); coseno 0,27
+  (p = 0,03); n-gramas 0,30 (p = 0,02); sin SciQ 0,22 (p = 0,11); aciertos −0,05; global
+  −0,21.
+
+**Lectura.** Más débil que a 1e-7 (0,39, p = 0,005) y sin ventaja sobre los n-gramas.
+El daño de formato sigue fuerte y depende de la tarea entrenada: la columna de PubMedQA
+cae de −1,8 a −4,0 nats cuando se entrena con SciQ, MedMCQA, GSM8K o AQuA-RAT, algo que el
+producto interno no predice (para GSM8K → PubMedQA predice el mayor beneficio). Conclusión
+con los tres experimentos: la geometría de gradientes del modelo original predice la
+transferencia entre tareas en el régimen de pasos chicos (1e-7); cuando el modelo se mueve
+lo suficiente para ganar aciertos, la interferencia de formato domina y la predicción deja
+de superar a una línea de base de solapamiento de texto.

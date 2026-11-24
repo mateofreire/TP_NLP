@@ -68,7 +68,7 @@ def run(a):
         seqs = seqs[:a.n_seqs]
     pools = {a.task: pool}
     if a.mix_text:   # se agregan secuencias de texto general (no reemplazan a las de la tarea)
-        text = np.load(DATA / "texto_train.npy")
+        text = np.load(a.text_file or DATA / "texto_train.npy")
         k = round(len(seqs) * a.mix_text / (1 - a.mix_text))
         extra = []
         while len(extra) < k:
@@ -138,6 +138,7 @@ if __name__ == "__main__":
     ap.add_argument("--name", default="", help="nombre de la corrida (por defecto, se arma con los parámetros)")
     ap.add_argument("--mix-text", type=float, default=0.0,
                     help="fracción final de texto general (texto_train.npy de --data-dir) que se agrega a la tarea")
+    ap.add_argument("--text-file", default="", help="texto general para --mix-text (por defecto, texto_train.npy de --data-dir)")
     ap.add_argument("--answer-only", action="store_true", help="pérdida solo en los tokens de la respuesta")
     ap.add_argument("--model", default=MODEL, help="p. ej. EleutherAI/pythia-410m (misma revisión step143000)")
     ap.add_argument("--micro", type=int, default=MICRO, help="micro-lote; lote efectivo = micro × accum")
