@@ -66,6 +66,16 @@ def run(a):
         while len(seqs) < a.n_seqs:
             seqs += [(a.task, int(j)) for j in rng.permutation(len(pool))]
         seqs = seqs[:a.n_seqs]
+    pools = {a.task: pool}
+    if a.mix_text:   # se agregan secuencias de texto general (no reemplazan a las de la tarea)
+        text = np.load(DATA / "texto_train.npy")
+        k = round(len(seqs) * a.mix_text / (1 - a.mix_text))
+        extra = []
+        while len(extra) < k:
+            extra += [("texto", int(j)) for j in rng.permutation(len(text))]
+        seqs = seqs + extra[:k]
+        seqs = [seqs[i] for i in rng.permutation(len(seqs))]
+        pools["texto"] = text
     tps = MICRO * a.accum * SEQ_LEN
     name = a.name or (f"{a.task}_s{a.seed}" if a.n_seqs else f"{a.task}_lr{a.lr:.0e}_b{MICRO * a.accum}_e{a.epochs}_s{a.seed}")
     if (OUT / "runs" / f"{name}.npz").exists():
@@ -74,7 +84,7 @@ def run(a):
     torch.manual_seed(a.seed)
     model = load()
     t0 = time.time()
-    losses, curve, speed = train(model, seqs, {a.task: pool}, device, a.lr,
+    losses, curve, speed = train(model, seqs, pools, device, a.lr,
                                  warmup_steps=max(1, round(a.warmup_tokens / tps)), micro_batch=MICRO,
                                  accum=a.accum, heldout=held, eval_every=max(1, round(131_072 / tps)),
                                  answer_only=a.answer_only)
@@ -126,9 +136,13 @@ if __name__ == "__main__":
     ap.add_argument("--data-dir", default=str(DATA))
     ap.add_argument("--out", default=str(OUT))
     ap.add_argument("--name", default="", help="nombre de la corrida (por defecto, se arma con los parámetros)")
+    ap.add_argument("--mix-text", type=float, default=0.0,
+                    help="fracción final de texto general (texto_train.npy de --data-dir) que se agrega a la tarea")
     ap.add_argument("--answer-only", action="store_true", help="pérdida solo en los tokens de la respuesta")
+    ap.add_argument("--model", default=MODEL, help="p. ej. EleutherAI/pythia-410m (misma revisión step143000)")
+    ap.add_argument("--micro", type=int, default=MICRO, help="micro-lote; lote efectivo = micro × accum")
     ap.add_argument("--original", action="store_true")
     ap.add_argument("--analizar", action="store_true")
     a = ap.parse_args()
-    DATA, OUT = Path(a.data_dir), Path(a.out)
+    DATA, OUT, MODEL, MICRO = Path(a.data_dir), Path(a.out), a.model, a.micro
     analyze() if a.analizar else run(a)

@@ -1,0 +1,64 @@
+nombre: cordura_mezcla
+descripcion: >
+  Escalera de tasas agregando 50% de texto general (SciQ y GSM8K). Ver EXPERIMENTOS.md
+  ("Mezcla de texto general").
+modelo: EleutherAI/pythia-160m@step143000
+datos: data/cordura (scripts/prepare_cordura.py) y data/h3_50m
+semilla: 0
+hiperparametros:
+  lote_efectivo: 64
+  calentamiento_tokens: 200000
+  secuencias: 6582
+  mezcla_texto: 0.5
+tolerancia: 0.05
+etapas:
+  - nombre: datos
+    comando: python scripts/prepare_cordura.py
+    salidas: [data/cordura/texto_train.npy]
+    minutos: 1
+  - nombre: original
+    comando: python scripts/gate.py --original --seed 0 --data-dir data/cordura --out results/cordura_mezcla
+    gpu: true
+    minutos: 5
+    salidas: [results/cordura_mezcla/runs/original.npz]
+    claves: ["task:"]
+  - nombre: sciq_lr1e-06
+    comando: python scripts/gate.py --task sciq --lr 1e-06 --n-seqs 6582 --mix-text 0.5 --name sciq_lr1e-06 --seed 0 --data-dir data/cordura --out results/cordura_mezcla
+    gpu: true
+    minutos: 20
+    salidas: [results/cordura_mezcla/runs/sciq_lr1e-06.npz]
+    claves: ["task:"]
+  - nombre: sciq_lr3e-06
+    comando: python scripts/gate.py --task sciq --lr 3e-06 --n-seqs 6582 --mix-text 0.5 --name sciq_lr3e-06 --seed 0 --data-dir data/cordura --out results/cordura_mezcla
+    gpu: true
+    minutos: 20
+    salidas: [results/cordura_mezcla/runs/sciq_lr3e-06.npz]
+    claves: ["task:"]
+  - nombre: sciq_lr1e-05
+    comando: python scripts/gate.py --task sciq --lr 1e-05 --n-seqs 6582 --mix-text 0.5 --name sciq_lr1e-05 --seed 0 --data-dir data/cordura --out results/cordura_mezcla
+    gpu: true
+    minutos: 20
+    salidas: [results/cordura_mezcla/runs/sciq_lr1e-05.npz]
+    claves: ["task:"]
+  - nombre: gsm8k_lr1e-06
+    comando: python scripts/gate.py --task gsm8k --lr 1e-06 --n-seqs 6582 --mix-text 0.5 --name gsm8k_lr1e-06 --seed 0 --data-dir data/cordura --out results/cordura_mezcla
+    gpu: true
+    minutos: 20
+    salidas: [results/cordura_mezcla/runs/gsm8k_lr1e-06.npz]
+    claves: ["task:"]
+  - nombre: gsm8k_lr3e-06
+    comando: python scripts/gate.py --task gsm8k --lr 3e-06 --n-seqs 6582 --mix-text 0.5 --name gsm8k_lr3e-06 --seed 0 --data-dir data/cordura --out results/cordura_mezcla
+    gpu: true
+    minutos: 20
+    salidas: [results/cordura_mezcla/runs/gsm8k_lr3e-06.npz]
+    claves: ["task:"]
+  - nombre: gsm8k_lr1e-05
+    comando: python scripts/gate.py --task gsm8k --lr 1e-05 --n-seqs 6582 --mix-text 0.5 --name gsm8k_lr1e-05 --seed 0 --data-dir data/cordura --out results/cordura_mezcla
+    gpu: true
+    minutos: 20
+    salidas: [results/cordura_mezcla/runs/gsm8k_lr1e-05.npz]
+    claves: ["task:"]
+  - nombre: analisis
+    comando: python scripts/analyze_cordura.py --out results/cordura_mezcla
+    salidas: [results/cordura_mezcla/resumen.json, results/cordura_mezcla/tabla.csv]
+    minutos: 1

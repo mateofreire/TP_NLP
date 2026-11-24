@@ -1,7 +1,7 @@
 """Análisis de la H3 de transferencia entre tareas, tal como está declarado en EXPERIMENTOS.md.
 
 Uso:
-    python scripts/analyze_h3t.py [--out results/h3t_lr1e-07]
+    python scripts/analyze_h3t.py [--out results/h3t_lr1e-07] [--pred results/h3t]
 
 E[A, B] = pérdida de B en el original − pérdida de B en el modelo entrenado con A
 (mitad B de task_sets_v3, solo la respuesta; promedio sobre ejemplos y semillas).
@@ -24,7 +24,7 @@ import pandas as pd  # noqa: E402
 from scipy.stats import spearmanr  # noqa: E402
 
 OUT = Path(sys.argv[sys.argv.index("--out") + 1]) if "--out" in sys.argv else Path("results/h3t")
-PRED = Path("results/h3t")      # la predicción no depende de la tasa: siempre se lee de acá
+PRED = Path(sys.argv[sys.argv.index("--pred") + 1]) if "--pred" in sys.argv else Path("results/h3t")  # la predicción no depende de la tasa
 TRAIN = ["sciq", "pubmedqa", "medmcqa", "gsm8k", "aqua_rat", "hellaswag"]
 SEEDS = [0, 1]
 N_PERM = 20_000

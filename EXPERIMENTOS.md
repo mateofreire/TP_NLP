@@ -1127,3 +1127,50 @@ no se mueven.
 el gradiente se concentra en pocos tokens (3% de cada secuencia). En GSM8K mejora un poco
 pero no alcanza (1e-6 sigue en 0,065 > 0,05). Siguiente cambio declarado: mezclar texto
 general en el entrenamiento.
+
+## Mezcla de texto general (declarada el 2026-11-24, antes de correr)
+
+Motivo: segundo cambio de datos de la lista del criterio 3 de la cordura (la pérdida solo
+en la respuesta no sirvió). Idea: si el modelo sigue viendo texto parecido al
+preentrenamiento mientras aprende la tarea, debería olvidar menos.
+
+**Diseño.** Igual que la escalera de la cordura (pérdida completa, como en la cordura
+original, para cambiar una sola cosa), pero a las 6582 secuencias de la tarea se le
+**agregan** 6582 secuencias de texto general (`data/cordura/texto_train.npy`, de los
+`_train` de los 4 subdominios; no se solapa con el texto con el que se evalúa), barajadas
+juntas: 50% de texto, `scripts/gate.py --mix-text 0.5`. La tarea se ve lo mismo que antes;
+el entrenamiento dura el doble de pasos. SciQ y GSM8K, tasas 1e-6, 3e-6 y 1e-5, semilla 0.
+Salida en `results/cordura_mezcla` (`configs/cordura_mezcla.yaml`). Análisis:
+`python scripts/analyze_cordura.py --out results/cordura_mezcla`.
+
+**Criterio.** El de la cordura: el cambio **sirve** si la tasa más alta en la que la tarea
+propia mejora a más de 2 errores estándar y el texto general empeora menos de 0,05 nats
+(en SciQ y en GSM8K) es 1e-6 o más. Secundario: a esa tasa, aciertos de SciQ contra el
+original (McNemar exacto). Si sirve, el paso siguiente es rehacer la H3 entre tareas a
+esa tasa y con esta mezcla. Si no, queda el tercer cambio (pasar los ejemplos a prosa).
+
+## Mezcla de texto general — resultado (2026-11-24)
+
+`results/cordura_mezcla/tabla.csv`. "Otras" = cambio medio en las otras 9 tareas
+(negativo = empeoran).
+
+| Corrida | Texto (sin mezcla → con mezcla) | Otras (sin → con) | Propia (sin → con) | Aciertos SciQ (sin → con) |
+|---|---|---|---|---|
+| SciQ 1e-6 | +0,063 → −0,049 | +0,007 → +0,003 | 1,68 → 1,76 | 86,8% → 88,0% |
+| SciQ 3e-6 | +0,168 → −0,062 | −0,306 → −0,112 | 2,17 → 2,13 | 90,0% → 89,2% |
+| SciQ 1e-5 | +0,432 → −0,058 | −0,802 → −0,278 | 2,41 → 2,42 | 90,0% → 90,0% |
+| GSM8K 1e-6 | +0,081 → −0,044 | −0,205 → −0,157 | 0,53 → 0,58 | — |
+| GSM8K 3e-6 | +0,249 → −0,058 | −0,708 → −0,329 | 0,72 → 0,74 | — |
+| GSM8K 1e-5 | +0,707 → −0,058 | −1,936 → −0,771 | 0,87 → 0,92 | — |
+
+**Criterio: se cumple.** Tasa elegida **1e-5**: con la mezcla el texto general no empeora en
+ninguna tasa (mejora ~0,05) y la tarea propia aprende igual que sin mezcla. Aciertos de
+SciQ a 1e-5: 80,8% → 90,0% (McNemar p = 0,0002).
+
+**Lectura (con cautela).** El criterio medía el olvido solo con texto general, y la mezcla
+entrena con texto de las mismas fuentes (sin repetir secuencias): que ese texto no empeore
+es en parte esperable. La medida más honesta del olvido son las otras tareas: la mezcla
+reduce el daño a un tercio o la mitad (SciQ 1e-5: −0,80 → −0,28; GSM8K: −1,94 → −0,77),
+pero no lo elimina. Lo que queda es probablemente la interferencia del formato
+"Answer:", que la mezcla no toca. Siguiente paso declarado: rehacer la H3 entre tareas a
+1e-5 con esta mezcla.

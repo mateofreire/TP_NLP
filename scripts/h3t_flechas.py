@@ -1,7 +1,7 @@
 """H3 de transferencia entre tareas: flechas y predicción, ANTES de entrenar (ver EXPERIMENTOS.md).
 
 Uso (GPU):
-    python scripts/h3t_flechas.py
+    python scripts/h3t_flechas.py [--model EleutherAI/pythia-410m --out results/h3t_410m]
 
 Con el modelo original (Pythia-160M step143000) y el mismo CountSketch de H1/H2
 (k = 16384, semilla 0, parámetros "body"):
@@ -44,9 +44,15 @@ if __name__ == "__main__":
     from src.tareas_v3 import TASK_DIR_V3
     from src.tasks import TASKS, load_task
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    model = GPTNeoXForCausalLM.from_pretrained("EleutherAI/pythia-160m", revision="step143000",
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", default="EleutherAI/pythia-160m")
+    ap.add_argument("--out", default=str(OUT))
+    args = ap.parse_args()
+    OUT = Path(args.out)
+    model = GPTNeoXForCausalLM.from_pretrained(args.model, revision="step143000",
                                                dtype=torch.float32).to(device).eval()
-    tok = AutoTokenizer.from_pretrained("EleutherAI/pythia-160m", revision="step143000")
+    tok = AutoTokenizer.from_pretrained(args.model, revision="step143000")
     sketch = CountSketch(model, k=K, seed=SEED, device=device)
     OUT.mkdir(parents=True, exist_ok=True)
 
