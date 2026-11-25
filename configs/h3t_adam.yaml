@@ -1,0 +1,22 @@
+nombre: h3t_adam
+descripcion: >
+  Predicción de la H3 entre tareas con la dirección de Adam (m / sqrt(v)) en vez del
+  gradiente crudo, para 160M y 410M, reusando los efectos ya medidos a tasa 1e-7. Ver
+  EXPERIMENTOS.md ("Predicción adaptada a Adam").
+modelo: EleutherAI/pythia-160m@step143000 y EleutherAI/pythia-410m@step143000
+datos: data/h3t
+semilla: 0
+etapas:
+  - nombre: adam_160m
+    comando: python scripts/h3t_flechas_adam.py --model EleutherAI/pythia-160m --eval results/h3t --out results/h3t_adam/160m --micro 8
+    gpu: true
+    minutos: 20
+    salidas: [results/h3t_adam/160m/prediccion_adam.csv]
+  - nombre: adam_410m
+    comando: python scripts/h3t_flechas_adam.py --model EleutherAI/pythia-410m --eval results/h3t_410m --out results/h3t_adam/410m --micro 4
+    gpu: true
+    minutos: 45
+    salidas: [results/h3t_adam/410m/prediccion_adam.csv]
+  - nombre: analisis
+    comando: python scripts/analyze_adam.py
+    salidas: [results/h3t_adam/resumen.json]

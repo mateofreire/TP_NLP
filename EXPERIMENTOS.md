@@ -1333,3 +1333,89 @@ Lectura:
   filas por columna cada Spearman parcial es muy ruidoso.
 
 Salida: `results/geometria_vs_ngramas.json`.
+
+## Predicción adaptada a Adam (declarado el 2026-11-25, antes de correr)
+
+Motivo (LITERATURA.md, punto 2 y camino A): entrenamos con AdamW pero la predicción usa el
+gradiente crudo, como si fuera descenso simple. Adam divide cada coordenada del paso por la
+raíz de su segundo momento, así que el modelo se mueve en otra dirección. LESS (Xia et al.,
+2024) corrige esto para elegir datos. Hipótesis: con la dirección de Adam la predicción de
+la H3 entre tareas a 1e-7 mejora.
+
+**Diseño.** Sin entrenar de nuevo: se reusan los efectos E ya medidos (160M:
+`results/h3t_lr1e-07/efecto.csv`; 410M: `results/h3t_410m/efecto.csv`) y las flechas de
+evaluación ya calculadas (`flechas.npz` de `results/h3t` y `results/h3t_410m`). Para cada
+tarea de entrenamiento A, con el modelo original de cada tamaño, en precisión fp32:
+- 20 lotes de 64 secuencias de `data/h3t/<A>_train.npy` (orden al azar con semilla 0; son
+  datos del tipo que ve el entrenamiento; si una tarea tiene menos de 1280, como GSM8K con
+  1254, se vuelve a recorrer como al entrenar: corrección del 2026-11-25 tras un error del
+  primer kernel, antes de ver resultados), gradiente de la pérdida de lenguaje promedio de
+  cada lote, en todos los parámetros;
+- m = promedio de los 20 gradientes de lote; v = promedio de sus cuadrados, coordenada por
+  coordenada (lo que estima el segundo momento de Adam con β2 = 0,95, que promedia unos 20
+  pasos);
+- dirección de Adam d = m / (√v + 1e-8), comprimida con el mismo CountSketch (k = 16384,
+  semilla 0, "body").
+P_adam[A, B] = ⟨d_A, flecha de evaluación de B⟩. Control: P_m[A, B] = ⟨m_A, flecha de
+evaluación de B⟩ (mismos datos sin la división de Adam), para separar el efecto de Adam del
+cambio de datos. Se ignora el término de weight decay: es igual para todas las A, así que
+no cambia el orden dentro de una columna.
+
+**Criterio principal.** Spearman medio por columna entre P_adam y E (mismo test que la H3
+entre tareas, 20.000 permutaciones). **Adam mejora la predicción** si, en los dos modelos,
+ρ(P_adam) > ρ(producto interno original) (0,39 en 160M; 0,43 en 410M) y p < 0,05. Si
+ρ(P_adam) ≤ ρ original en los dos, **no mejora**. Otro caso: **no concluyente**.
+
+**Secundarios.** (1) Control P_m. (2) Coseno de d con la flecha de evaluación, comparado
+con el coseno actual (0,45 y 0,51). (3) IC 95% de ρ(P_adam) − ρ(original) por bootstrap de
+ejemplos. (4) Parcial descontando n-gramas. (5) Signo de P_adam[MedMCQA, MedMCQA] en 410M
+(hoy negativo, y entrenar con MedMCQA no la mejoró).
+
+Script: `scripts/h3t_flechas_adam.py` (GPU, Kaggle) y `scripts/analyze_adam.py`. Config:
+`configs/h3t_adam.yaml`. Salida: `results/h3t_adam/`.
+
+## Predicción adaptada a Adam — resultado
+
+Kernel `chinotastic/tp-nlp-h3t-adam-run` (versión 3), 17 min en 160M y 46 min en 410M.
+Salida en `results/h3t_adam/` (`resumen.json`). Falta en el repo
+`410m/flechas_adam.npz` (la descarga de Kaggle se cortó); las tablas P están completas.
+
+**Criterio principal: se cumple, Adam mejora la predicción.**
+
+| Predicción | 160M ρ (p) | 410M ρ (p) |
+|---|---|---|
+| Producto interno original | 0,39 (0,005) | 0,43 (0,001) |
+| Coseno original | 0,45 (0,001) | 0,51 (< 0,001) |
+| **Dirección de Adam** | **0,63 (< 0,001)** | **0,65 (< 0,001)** |
+| Adam, coseno | 0,65 | 0,66 |
+| Control m (mismos datos, sin dividir por √v) | 0,39 | 0,49 |
+| n-gramas (referencia) | 0,31 | 0,39 |
+
+Secundarios:
+1. **Control m.** En 160M da lo mismo que el original (0,39): los datos nuevos no
+   explican la mejora, la explica la división de Adam. En 410M m sube a 0,49, así que
+   ahí una parte (0,06 de 0,22) viene de los datos y el resto de Adam.
+2. **Coseno.** Con Adam el coseno casi no agrega (0,65 contra 0,63; 0,66 contra 0,65). La
+   ventaja que tenía el coseno sobre el producto interno crudo era, al menos en parte, la
+   escala que Adam ya corrige.
+3. **IC 95% de ρ(Adam) − ρ(original)** (bootstrap de ejemplos): 160M +0,24 [0,14; 0,37];
+   410M +0,22 [0,18; 0,26]. Ninguno toca el cero.
+4. **Parcial descontando n-gramas:** 0,72 (160M) y 0,69 (410M), contra 0,47 y 0,30 con
+   la predicción original. Ahora la geometría le gana claramente al conteo de palabras.
+5. **MedMCQA sobre sí misma en 410M:** pasa de negativa (−15,8) a positiva. Pero el efecto
+   medido de entrenar con MedMCQA sobre MedMCQA fue chico y no significativo (−0,6 EE), así
+   que la versión Adam ya no "anticipa" esa falla: predice que ayuda y no ayudó. La columna
+   de MedMCQA en 410M baja de 0,6 a 0,5.
+
+Por columna (Spearman, 6 tareas de entrenamiento): con Adam mejoran sobre todo las columnas
+que antes salían negativas (SciQ −0,3 → 0,9 y PubMedQA −0,1 → 0,4 en 160M; SciQ −0,1 → 0,8
+en 410M). Empeoran HumanEval y MBPP (0,43 → 0,20 en 160M; MBPP 0,49 → 0,20 en 410M), dos
+tareas donde casi nada cambia al entrenar y el orden es mayormente ruido.
+
+**Lectura.** La predicción de primer orden funcionaba a medias porque suponía descenso
+simple: el modelo se entrena con Adam, que reescala cada coordenada. Con la dirección que
+Adam realmente sigue, la misma idea (producto interno con la flecha de evaluación) pasa de
+0,39–0,43 a 0,63–0,65 y le gana a n-gramas con margen. Límites: (a) sigue siendo un análisis
+sobre los efectos ya medidos con 6 tareas de entrenamiento (6 puntos por columna); (b) v se
+estimó con 20 lotes del modelo original, no con el promedio móvil real de la corrida;
+(c) todo vale para tasa 1e-7: no dice nada todavía sobre pasos grandes (1e-5).

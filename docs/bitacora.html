@@ -1,0 +1,374 @@
+<title>Bitácora del TP</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: una columna de lectura con línea de tiempo vertical; los gráficos ocupan el ancho de la columna. */
+:root {
+  --bg: #f3f5f9;
+  --panel: #ffffff;
+  --ink: #16203a;
+  --muted: #5a6683;
+  --line: #d9dfeb;
+  --accent: #2b54d6;
+  --accent-soft: #e3e9fb;
+  --good: #17845a;
+  --good-soft: #dcf1e7;
+  --bad: #c43d50;
+  --bad-soft: #f8e0e4;
+  --mid: #a86f05;
+  --mid-soft: #f6ecd5;
+  --run: #6b47c9;
+  --run-soft: #ebe4fa;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1424; --panel: #171e33; --ink: #e6eaf5; --muted: #9aa5c2; --line: #2a3452;
+  --accent: #7d9bff; --accent-soft: #1f2b52; --good: #4fcf95; --good-soft: #143528;
+  --bad: #ff7a8c; --bad-soft: #3d1c24; --mid: #e6b450; --mid-soft: #3a2e14;
+  --run: #b49bff; --run-soft: #2b2250; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1424; --panel: #171e33; --ink: #e6eaf5; --muted: #9aa5c2; --line: #2a3452;
+  --accent: #7d9bff; --accent-soft: #1f2b52; --good: #4fcf95; --good-soft: #143528;
+  --bad: #ff7a8c; --bad-soft: #3d1c24; --mid: #e6b450; --mid-soft: #3a2e14;
+  --run: #b49bff; --run-soft: #2b2250; color-scheme: dark }
+
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+main { max-width: 760px; margin: 0 auto; padding-block: 40px 80px; display: grid; gap: 56px; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.2; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2rem, 6vw, 2.9rem); letter-spacing: -0.02em; }
+h2 { font-size: 1.55rem; letter-spacing: -0.01em; }
+h3 { font-size: 1.08rem; }
+p { margin: 0; }
+.eyebrow { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { font-size: 1.15rem; color: var(--muted); max-width: 62ch; }
+section { display: grid; gap: 18px; }
+.stack { display: grid; gap: 12px; }
+.muted { color: var(--muted); }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 14px; min-width: 0; }
+.chart { overflow-x: auto; }
+.chart svg { display: block; width: 100%; height: auto; min-width: 520px; }
+.chart svg text { fill: var(--muted); font-family: var(--mono); font-size: 11px; }
+.chart svg .lbl { fill: var(--ink); font-family: var(--body); font-size: 12.5px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.85rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 14px; height: 4px; border-radius: 2px; display: inline-block; }
+.callout { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; color: var(--ink); }
+
+/* idea */
+.idea { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; align-items: center; }
+.idea svg { width: 100%; height: auto; max-width: 320px; }
+.idea svg text { fill: var(--ink); font-family: var(--body); font-size: 13px; }
+@media (max-width: 620px) { .idea { grid-template-columns: 1fr; } }
+
+/* antes del issue */
+.pre { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.pre .panel { padding: 16px; gap: 6px; }
+@media (max-width: 620px) { .pre { grid-template-columns: 1fr; } }
+
+/* chips */
+.chip { display: inline-block; font-family: var(--mono); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em;
+  padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.chip.good { background: var(--good-soft); color: var(--good); }
+.chip.bad { background: var(--bad-soft); color: var(--bad); }
+.chip.mid { background: var(--mid-soft); color: var(--mid); }
+.chip.run { background: var(--run-soft); color: var(--run); }
+.chip.info { background: var(--accent-soft); color: var(--accent); }
+
+/* línea de tiempo */
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.timeline li { display: grid; grid-template-columns: 64px 18px minmax(0, 1fr); gap: 0 14px; }
+.timeline .date { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); padding-top: 3px; text-align: right; }
+.timeline .rail { position: relative; }
+.timeline .rail::before { content: ""; position: absolute; left: 8px; top: 0; bottom: 0; width: 2px; background: var(--line); }
+.timeline li:first-child .rail::before { top: 10px; }
+.timeline li:last-child .rail::before { bottom: calc(100% - 10px); }
+.timeline .dot { position: absolute; left: 3px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--panel); border: 2px solid var(--muted); }
+.timeline .dot.good { border-color: var(--good); background: var(--good); }
+.timeline .dot.bad { border-color: var(--bad); background: var(--bad); }
+.timeline .dot.mid { border-color: var(--mid); background: var(--mid); }
+.timeline .dot.run { border-color: var(--run); background: var(--panel); }
+.timeline .dot.info { border-color: var(--accent); background: var(--accent); }
+.timeline .body { padding-bottom: 22px; display: grid; gap: 4px; min-width: 0; }
+.timeline .head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.timeline .head h3 { font-size: 1rem; }
+.timeline .body p { color: var(--muted); font-size: 0.95rem; }
+@media (max-width: 480px) { .timeline li { grid-template-columns: 44px 18px minmax(0, 1fr); gap: 0 8px; } }
+
+/* mantenemos / dejamos */
+.split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 620px) { .split { grid-template-columns: 1fr; } }
+.split ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; }
+.split li { font-size: 0.95rem; }
+
+dl.gloss { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 18px; margin: 0; }
+dl.gloss dt { font-weight: 600; }
+dl.gloss dd { margin: 0; color: var(--muted); }
+@media (max-width: 520px) { dl.gloss { grid-template-columns: 1fr; gap: 2px; } dl.gloss dd { margin-bottom: 10px; } }
+footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+
+<main>
+
+<header class="stack">
+  <div class="eyebrow">TP de NLP · Axel Fritz y Mateo Freire · al 25/11</div>
+  <h1>Bitácora del TP</h1>
+  <p class="lead">Todo lo que probamos desde que los tutores abrieron el issue #4, qué salió, qué nos quedamos y qué tiramos. Explicado sin jerga.</p>
+</header>
+
+<section>
+  <div class="eyebrow">La pregunta</div>
+  <h2>¿Se puede saber de antemano si entrenar con una tarea va a ayudar a otra?</h2>
+  <div class="idea">
+    <svg viewBox="0 0 300 200" role="img" aria-label="Dos flechas que salen del mismo punto con un ángulo chico entre ellas">
+      <circle cx="40" cy="160" r="5" fill="var(--ink)"/>
+      <line x1="40" y1="160" x2="250" y2="70" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+      <polygon points="250,70 234,70 241,83" fill="var(--accent)"/>
+      <line x1="40" y1="160" x2="230" y2="125" stroke="var(--good)" stroke-width="4" stroke-linecap="round"/>
+      <polygon points="230,125 216,118 218,133" fill="var(--good)"/>
+      <path d="M 120 126 A 80 80 0 0 0 116 145" fill="none" stroke="var(--muted)" stroke-width="1.5"/>
+      <text x="160" y="58">hacia dónde empuja</text>
+      <text x="160" y="74">entrenar con A</text>
+      <text x="150" y="150">hacia dónde le</text>
+      <text x="150" y="166">conviene ir a B</text>
+      <text x="14" y="185">el modelo hoy</text>
+    </svg>
+    <div class="stack">
+      <p>Cada tarea “empuja” al modelo en una dirección: es lo que se llama gradiente. Si la dirección en la que empuja entrenar con la tarea A se parece a la que le sirve a la tarea B, entrenar con A debería ayudar a B. Si apuntan para lados opuestos, debería perjudicarla.</p>
+      <p>Nuestra apuesta: medir esas flechas <em>antes</em> de entrenar alcanza para predecir qué tarea ayuda a cuál. Lo probamos con Pythia, un modelo chico (160 millones de parámetros), y con su hermano de 410 millones.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Antes del issue (6 al 17 de noviembre)</div>
+  <h2>Dónde estábamos</h2>
+  <div class="pre">
+    <div class="panel"><span class="chip good">SE CUMPLE</span><h3>Las flechas son estables</h3><p class="muted">Con unos cientos de textos, la dirección de cada tema ya no cambia. Se pueden medir.</p></div>
+    <div class="panel"><span class="chip mid">PARCIAL</span><h3>Temas y exámenes se alinean</h3><p class="muted">Solo pasó con matemática y programación. Con biología y física no.</p></div>
+    <div class="panel"><span class="chip mid">MIXTO</span><h3>Predecir con temas</h3><p class="muted">Tres intentos, uno a favor y dos en contra. Sin conclusión firme.</p></div>
+  </div>
+  <p class="callout">El issue #4 de los tutores (19/11) dijo, en resumen: sus entrenamientos parecen romper el modelo, compárenlo contra el modelo original, usen una tasa de aprendizaje baja y averigüen qué es lo que lo rompe.</p>
+</section>
+
+<section>
+  <div class="eyebrow">Del 19 al 25 de noviembre</div>
+  <h2>Lo que fuimos probando</h2>
+  <div class="legend">
+    <span><span class="chip good">FUNCIONÓ</span></span>
+    <span><span class="chip mid">A MEDIAS</span></span>
+    <span><span class="chip bad">NO FUNCIONÓ</span></span>
+    <span><span class="chip info">DIAGNÓSTICO</span></span>
+    <span><span class="chip run">CORRIENDO</span></span>
+  </div>
+  <ol class="timeline">
+    <li><div class="date">19/11</div><div class="rail"><span class="dot info"></span></div><div class="body">
+      <div class="head"><h3>Mirar todo contra el modelo original</h3><span class="chip info">DIAGNÓSTICO</span></div>
+      <p>Los tutores tenían razón: nuestros entrenamientos viejos empeoraban casi todos los exámenes. Medíamos “qué empeora menos”, no “qué ayuda”. Esos experimentos pasaron a ser exploratorios.</p></div></li>
+    <li><div class="date">19/11</div><div class="rail"><span class="dot mid"></span></div><div class="body">
+      <div class="head"><h3>Buscar una configuración de entrenamiento</h3><span class="chip mid">REEMPLAZADO</span></div>
+      <p>Probamos 16 combinaciones. Lotes más grandes sacaron un bache del principio. Elegimos tasa 1e-5, que después resultó demasiado alta.</p></div></li>
+    <li><div class="date">19/11</div><div class="rail"><span class="dot good"></span></div><div class="body">
+      <div class="head"><h3>Un modelo entrenado que le gane al original</h3><span class="chip good">FUNCIONÓ</span></div>
+      <p>Entrenando con preguntas de ciencia (SciQ), los aciertos pasaron de 80,8% a 92%. Pero el modelo olvidaba otras cosas: empeoró mucho en LAMBADA y PubMedQA.</p></div></li>
+    <li><div class="date">19/11</div><div class="rail"><span class="dot bad"></span></div><div class="body">
+      <div class="head"><h3>Predecir transferencia entre 6 tareas, tasa 1e-5</h3><span class="chip bad">NO FUNCIONÓ</span></div>
+      <p>La predicción no acertó nada. Casi todo empeoraba casi todo, y además elegimos mal los datos de PubMedQA (93% de respuestas “sí”).</p></div></li>
+    <li><div class="date">20/11</div><div class="rail"><span class="dot info"></span></div><div class="body">
+      <div class="head"><h3>¿Hay un bug o es olvido?</h3><span class="chip info">DIAGNÓSTICO</span></div>
+      <p>Con tasa cero no cambia nada, y entrenar con texto común mejora al modelo. No hay bug: el daño crece parejo con la tasa. Es olvido. La tasa que no olvida es 1e-7, cien veces más chica.</p></div></li>
+    <li><div class="date">24/11</div><div class="rail"><span class="dot good"></span></div><div class="body">
+      <div class="head"><h3>La misma predicción con tasa 1e-7</h3><span class="chip good">FUNCIONÓ</span></div>
+      <p>El resultado central del TP: con pasos chicos las flechas sí predicen qué tarea ayuda a cuál (correlación 0,39, poco probable por azar). Repetir con otra semilla da casi exactamente lo mismo.</p></div></li>
+    <li><div class="date">24/11</div><div class="rail"><span class="dot bad"></span></div><div class="body">
+      <div class="head"><h3>Entrenar solo con la parte de la respuesta</h3><span class="chip bad">NO FUNCIONÓ</span></div>
+      <p>La idea era olvidar menos para poder subir la tasa. En SciQ olvidó más.</p></div></li>
+    <li><div class="date">24/11</div><div class="rail"><span class="dot mid"></span></div><div class="body">
+      <div class="head"><h3>Mezclar mitad texto común en el entrenamiento</h3><span class="chip mid">A MEDIAS</span></div>
+      <p>Permite una tasa alta: el modelo aprende la tarea (SciQ a 90%) y el texto común no empeora. Las otras tareas igual empeoran, aunque entre un tercio y la mitad de antes.</p></div></li>
+    <li><div class="date">24/11</div><div class="rail"><span class="dot bad"></span></div><div class="body">
+      <div class="head"><h3>Predecir con tasa alta y mezcla</h3><span class="chip bad">NO FUNCIONÓ</span></div>
+      <p>Con pasos grandes la predicción vuelve a fallar, aun sin olvido de texto. Conclusión: las flechas solo sirven para pasos chicos.</p></div></li>
+    <li><div class="date">25/11</div><div class="rail"><span class="dot mid"></span></div><div class="body">
+      <div class="head"><h3>Repetir con un modelo 2,5 veces más grande</h3><span class="chip mid">A MEDIAS</span></div>
+      <p>La correlación se repite y hasta sube (0,43). Pero no pasa el chequeo que fijamos: entrenar con MedMCQA no mejora MedMCQA. Curiosamente, las flechas lo anticipaban.</p></div></li>
+    <li><div class="date">25/11</div><div class="rail"><span class="dot mid"></span></div><div class="body">
+      <div class="head"><h3>¿Las flechas solo repiten “estas tareas usan palabras parecidas”?</h3><span class="chip mid">A MEDIAS</span></div>
+      <p>No del todo: descontando el parecido de palabras, las flechas siguen prediciendo. Pero no predicen claramente <em>mejor</em> que contar palabras compartidas.</p></div></li>
+    <li><div class="date">25/11</div><div class="rail"><span class="dot info"></span></div><div class="body">
+      <div class="head"><h3>Leer lo que hizo otra gente</h3><span class="chip info">DIAGNÓSTICO</span></div>
+      <p>24 papers. Lo más útil: el optimizador que usamos (Adam) no se mueve en la dirección de la flecha cruda, la reescala. Nuestra predicción no lo tenía en cuenta.</p></div></li>
+    <li><div class="date">25/11</div><div class="rail"><span class="dot good"></span></div><div class="body">
+      <div class="head"><h3>Predicción corregida por Adam</h3><span class="chip good">FUNCIONÓ</span></div>
+      <p>Recalculamos las flechas como las ve Adam, sin volver a entrenar. La predicción sube de 0,39 a 0,63 (160M) y de 0,43 a 0,65 (410M), y ahora le gana con margen al conteo de palabras. El problema era cómo calculábamos las flechas, no la idea.</p></div></li>
+  </ol>
+</section>
+
+<section>
+  <div class="eyebrow">El dilema de fondo</div>
+  <h2>Aprender la tarea contra olvidar el resto</h2>
+  <p class="muted">La tasa de aprendizaje es cuánto se mueve el modelo en cada paso. Subirla hace que aprenda más su tarea, pero también que se olvide más de las otras. Ejemplo con SciQ:</p>
+  <div class="panel">
+    <div class="chart">
+      <svg viewBox="0 0 720 300" role="img" aria-label="Al subir la tasa, SciQ aprende más pero las otras tareas empeoran; con mezcla de texto el daño es menor">
+        <g stroke="var(--line)" stroke-width="1">
+          <line x1="70" y1="40" x2="610" y2="40"/><line x1="70" y1="95" x2="610" y2="95"/>
+          <line x1="70" y1="150" x2="610" y2="150"/><line x1="70" y1="205" x2="610" y2="205"/>
+          <line x1="70" y1="250" x2="610" y2="250" stroke="var(--muted)"/>
+        </g>
+        <text x="60" y="44" text-anchor="end">2,5</text><text x="60" y="99" text-anchor="end">1,8</text>
+        <text x="60" y="154" text-anchor="end">1,2</text><text x="60" y="209" text-anchor="end">0,5</text>
+        <text x="60" y="254" text-anchor="end">0</text>
+        <text x="100" y="272" text-anchor="middle">0</text><text x="220" y="272" text-anchor="middle">1e-7</text>
+        <text x="340" y="272" text-anchor="middle">1e-6</text><text x="460" y="272" text-anchor="middle">3e-6</text>
+        <text x="580" y="272" text-anchor="middle">1e-5</text>
+        <text x="340" y="292" text-anchor="middle">tasa de aprendizaje (más grande = pasos más largos)</text>
+        <text x="16" y="150" transform="rotate(-90 16 150)" text-anchor="middle">cambio (pérdida)</text>
+        <rect x="160" y="30" width="120" height="220" fill="var(--good-soft)" opacity="0.5"/>
+        <text x="220" y="26" text-anchor="middle" class="lbl">la predicción funciona</text>
+        <!-- aprende: 0, .66, 1.68, 2.17, 2.41 ; escala y = 250 - v*84 -->
+        <polyline fill="none" stroke="var(--accent)" stroke-width="3" points="100,250 220,194.6 340,108.9 460,67.7 580,47.6"/>
+        <g fill="var(--accent)"><circle cx="100" cy="250" r="4"/><circle cx="220" cy="194.6" r="4"/><circle cx="340" cy="108.9" r="4"/><circle cx="460" cy="67.7" r="4"/><circle cx="580" cy="47.6" r="4"/></g>
+        <!-- olvido otras: 0, -.088, -.007, .306, .802 -->
+        <polyline fill="none" stroke="var(--bad)" stroke-width="3" points="100,250 220,257.4 340,250.6 460,224.3 580,182.6"/>
+        <g fill="var(--bad)"><circle cx="100" cy="250" r="4"/><circle cx="220" cy="257.4" r="4"/><circle cx="340" cy="250.6" r="4"/><circle cx="460" cy="224.3" r="4"/><circle cx="580" cy="182.6" r="4"/></g>
+        <!-- con mezcla: 1e-6 -.002, 3e-6 .112, 1e-5 .278 -->
+        <polyline fill="none" stroke="var(--bad)" stroke-width="2" stroke-dasharray="6 5" points="340,250.2 460,240.6 580,226.6"/>
+        <text x="590" y="44" class="lbl">aprende SciQ</text>
+        <text x="590" y="180" class="lbl">olvida las otras</text>
+        <text x="590" y="226" class="lbl">con mezcla</text>
+      </svg>
+    </div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--accent)"></span>cuánto mejora en su propia tarea</span>
+      <span><span class="sw" style="background:var(--bad)"></span>cuánto empeoran, en promedio, las otras 9 tareas</span>
+      <span><span class="sw" style="background:repeating-linear-gradient(90deg,var(--bad) 0 5px,transparent 5px 9px)"></span>lo mismo, mezclando mitad texto común</span>
+    </div>
+    <p class="callout">Las flechas solo predicen bien en la zona verde, donde el modelo casi no se mueve. Ahí también aprende poco: con 1e-7 los aciertos en SciQ no suben.</p>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">El resultado principal</div>
+  <h2>¿Cuándo aciertan las flechas?</h2>
+  <p class="muted">Cada barra es qué tan bien ordena cada predicción a las tareas según cuánto ayudaron de verdad. 0 es azar, 1 es perfecto. La barra gris es el control barato: contar cuántas palabras comparten las tareas.</p>
+  <div class="panel">
+    <div class="chart">
+      <svg viewBox="0 0 640 420" role="img" aria-label="Barras: las flechas superan al control con tasa 1e-7, y con la corrección de Adam llegan a 0,63 y 0,65">
+        <!-- x: 0 en 300, escala 300px por unidad; -0.1 en 270, 0.5 en 450 -->
+        <g stroke="var(--line)"><line x1="270" y1="20" x2="270" y2="382"/><line x1="360" y1="20" x2="360" y2="382"/><line x1="450" y1="20" x2="450" y2="382"/><line x1="540" y1="20" x2="540" y2="382"/></g>
+        <line x1="300" y1="20" x2="300" y2="382" stroke="var(--muted)"/>
+        <text x="270" y="400" text-anchor="middle">−0,1</text><text x="300" y="400" text-anchor="middle">0</text>
+        <text x="360" y="400" text-anchor="middle">0,2</text><text x="450" y="400" text-anchor="middle">0,5</text><text x="540" y="400" text-anchor="middle">0,8</text>
+        <!-- fila 1 -->
+        <text x="10" y="44" class="lbl">Tasa 1e-5</text><text x="10" y="60">160M · 19/11</text>
+        <rect x="285" y="34" width="15" height="14" fill="var(--bad)"/><text x="278" y="45" text-anchor="end">−0,05</text>
+        <rect x="300" y="50" width="99" height="12" fill="var(--muted)" opacity="0.45"/><text x="405" y="60">0,33</text>
+        <!-- fila 2 -->
+        <text x="10" y="104" class="lbl">Tasa 1e-7</text><text x="10" y="120">160M · 24/11</text>
+        <rect x="300" y="94" width="117" height="14" fill="var(--good)"/><text x="423" y="105">0,39 ✓</text>
+        <rect x="300" y="110" width="93" height="12" fill="var(--muted)" opacity="0.45"/><text x="399" y="120">0,31</text>
+        <!-- fila 3 -->
+        <text x="10" y="164" class="lbl">Tasa 1e-5 con mezcla</text><text x="10" y="180">160M · 24/11</text>
+        <rect x="300" y="154" width="51" height="14" fill="var(--bad)"/><text x="357" y="165">0,17</text>
+        <rect x="300" y="170" width="90" height="12" fill="var(--muted)" opacity="0.45"/><text x="396" y="180">0,30</text>
+        <!-- fila 4 -->
+        <text x="10" y="224" class="lbl">Tasa 1e-7</text><text x="10" y="240">410M · 25/11</text>
+        <rect x="300" y="214" width="129" height="14" fill="var(--mid)"/><text x="435" y="225">0,43 (chequeo falla)</text>
+        <rect x="300" y="230" width="117" height="12" fill="var(--muted)" opacity="0.45"/><text x="423" y="240">0,39</text>
+        <!-- fila 5 -->
+        <text x="10" y="284" class="lbl">1e-7, flechas de Adam</text><text x="10" y="300">160M · 25/11</text>
+        <rect x="300" y="274" width="190" height="14" fill="var(--good)"/><text x="496" y="285">0,63 ✓</text>
+        <rect x="300" y="290" width="93" height="12" fill="var(--muted)" opacity="0.45"/><text x="399" y="300">0,31</text>
+        <!-- fila 6 -->
+        <text x="10" y="344" class="lbl">1e-7, flechas de Adam</text><text x="10" y="360">410M · 25/11</text>
+        <rect x="300" y="334" width="196" height="14" fill="var(--good)"/><text x="502" y="345">0,65 ✓</text>
+        <rect x="300" y="350" width="117" height="12" fill="var(--muted)" opacity="0.45"/><text x="423" y="360">0,39</text>
+      </svg>
+    </div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--good)"></span>flechas, resultado válido</span>
+      <span><span class="sw" style="background:var(--mid)"></span>flechas, correlación sí pero un chequeo falla</span>
+      <span><span class="sw" style="background:var(--bad)"></span>flechas, no predice</span>
+      <span><span class="sw" style="background:var(--muted);opacity:.45"></span>control: palabras compartidas</span>
+    </div>
+    <p class="callout">Con pasos chicos las flechas crudas le ganaban al control por poco (0,39 contra 0,31; 0,43 contra 0,39). Corregidas por Adam le ganan con margen (0,63 y 0,65). Con pasos grandes, el control sigue ganando.</p>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">La duda que queda</div>
+  <h2>¿Las flechas saben algo que el conteo de palabras no?</h2>
+  <div class="panel">
+    <div class="chart">
+      <svg viewBox="0 0 640 150" role="img" aria-label="Lo que predicen las flechas después de descontar las palabras compartidas: 0,47 en 160M y 0,30 en 410M">
+        <g stroke="var(--line)"><line x1="160" y1="15" x2="160" y2="110"/><line x1="320" y1="15" x2="320" y2="110"/><line x1="480" y1="15" x2="480" y2="110"/></g>
+        <line x1="160" y1="15" x2="160" y2="110" stroke="var(--muted)"/>
+        <text x="160" y="128" text-anchor="middle">0</text><text x="320" y="128" text-anchor="middle">0,25</text><text x="480" y="128" text-anchor="middle">0,5</text>
+        <text x="10" y="44" class="lbl">160M</text>
+        <rect x="160" y="30" width="301" height="20" fill="var(--good)"/><text x="468" y="45">0,47</text>
+        <text x="10" y="90" class="lbl">410M</text>
+        <rect x="160" y="76" width="192" height="20" fill="var(--good)" opacity="0.7"/><text x="358" y="91">0,30 (justo)</text>
+      </svg>
+    </div>
+    <p class="muted">Esto es lo que las flechas siguen prediciendo después de quitarles todo lo que ya explica el parecido de palabras. Queda algo propio en los dos modelos. Con las flechas crudas la ventaja total sobre el control (0,05 a 0,08) podía ser ruido. <strong>Con las flechas de Adam la duda se cierra:</strong> descontando palabras predicen 0,72 y 0,69, y la ventaja sobre la versión cruda (+0,22 a +0,24) está lejos de cero.</p>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Balance</div>
+  <h2>Lo que mantuvimos y lo que dejamos</h2>
+  <div class="split">
+    <div class="panel"><span class="chip good">MANTENEMOS</span>
+      <ul>
+        <li>Escribir qué cuenta como éxito <em>antes</em> de correr cada cosa. Nunca cambiamos un criterio después de ver un resultado.</li>
+        <li>Medir todo contra el modelo original, como pidió el issue.</li>
+        <li>Tasa 1e-7 para la predicción: es donde no hay olvido.</li>
+        <li>Calcular las flechas como las usa Adam: es la versión que mejor predice.</li>
+        <li>El conteo de palabras compartidas como control obligatorio.</li>
+        <li>Dos semillas por corrida: los resultados se repiten casi idénticos.</li>
+        <li>Los 6 exámenes de entrenamiento y los 10 de evaluación.</li>
+      </ul>
+    </div>
+    <div class="panel"><span class="chip bad">DEJAMOS</span>
+      <ul>
+        <li>Los experimentos con temas (arXiv, PubMed, matemática, Python) como resultado principal: quedan como exploratorios.</li>
+        <li>La tasa 1e-5 del barrido: hacía olvidar demasiado.</li>
+        <li>Entrenar solo con la respuesta: empeoró el olvido.</li>
+        <li>Predecir con pasos grandes, con o sin mezcla.</li>
+        <li>Pensar que “no anda” era un bug: era olvido.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Hoy</div>
+  <h2>Dónde estamos y qué sigue</h2>
+  <div class="panel">
+    <p><strong>Lo que podemos afirmar:</strong> con pasos chicos, la dirección en que cada tarea empuja al modelo predice qué tarea ayuda a cuál, en dos tamaños de modelo, y capta algo más que el parecido de palabras.</p>
+    <p><strong>Y ahora también:</strong> si las flechas se calculan como las usa Adam, predicen bastante mejor (0,63 y 0,65) y le ganan con margen a contar palabras.</p>
+    <p><strong>Lo que no:</strong> que sirva cuando el modelo aprende de verdad (pasos grandes). Además son 6 tareas de entrenamiento: pocos puntos por examen.</p>
+    <p><strong>Siguiente paso natural:</strong> probar las flechas de Adam con pasos grandes (1e-5), donde las crudas fallaban. Si ahí también predicen, la idea sirve cuando el modelo aprende de verdad.</p>
+    <p><strong>Ideas en fila</strong> (de la lectura de papers): medir dónde se rompe la predicción al agrandar el paso; recalcular las flechas en varios momentos del entrenamiento; entrenar con LoRA, que olvida menos; comparar contra un control más fuerte que el conteo de palabras.</p>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Glosario mínimo</div>
+  <dl class="gloss">
+    <dt>Flecha (gradiente)</dt><dd>La dirección en la que habría que mover el modelo para mejorar en una tarea.</dd>
+    <dt>Tasa de aprendizaje</dt><dd>El largo de cada paso al entrenar. 1e-7 es 0,0000001; 1e-5 es cien veces más.</dd>
+    <dt>Olvido</dt><dd>Cuando entrenar con algo nuevo hace que el modelo empeore en lo que ya sabía.</dd>
+    <dt>Correlación</dt><dd>Qué tan parecido es el orden que predice la flecha al orden real. 0 es azar, 1 es perfecto.</dd>
+    <dt>Control de palabras</dt><dd>Predecir contando cuántas secuencias de 4 palabras comparten dos tareas. No usa el modelo.</dd>
+    <dt>Adam</dt><dd>El método que usamos para entrenar. Ajusta el largo del paso parámetro por parámetro.</dd>
+  </dl>
+</section>
+
+<footer>Fuente: EXPERIMENTOS.md y results/ del repo mateofreire/TP_research, al 25/11/2026. Hecha con ayuda de Claude.</footer>
+</main>
