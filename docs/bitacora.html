@@ -205,6 +205,9 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <li><div class="date">25/11</div><div class="rail"><span class="dot good"></span></div><div class="body">
       <div class="head"><h3>Predicción corregida por Adam</h3><span class="chip good">FUNCIONÓ</span></div>
       <p>Recalculamos las flechas como las ve Adam, sin volver a entrenar. La predicción sube de 0,39 a 0,63 (160M) y de 0,43 a 0,65 (410M), y ahora le gana con margen al conteo de palabras. El problema era cómo calculábamos las flechas, no la idea.</p></div></li>
+    <li><div class="date">25/11</div><div class="rail"><span class="dot bad"></span></div><div class="body">
+      <div class="head"><h3>Flechas de Adam con pasos grandes</h3><span class="chip bad">NO FUNCIONÓ</span></div>
+      <p>Probamos las flechas corregidas contra los entrenamientos con pasos grandes. Mejoran un poco (de −0,05 a 0,13; de 0,17 a 0,22) pero siguen perdiendo contra contar palabras. Con pasos grandes el problema es otro: el modelo se aleja de donde medimos las flechas.</p></div></li>
   </ol>
 </section>
 
@@ -353,8 +356,8 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <p><strong>Lo que podemos afirmar:</strong> con pasos chicos, la dirección en que cada tarea empuja al modelo predice qué tarea ayuda a cuál, en dos tamaños de modelo, y capta algo más que el parecido de palabras.</p>
     <p><strong>Y ahora también:</strong> si las flechas se calculan como las usa Adam, predicen bastante mejor (0,63 y 0,65) y le ganan con margen a contar palabras.</p>
     <p><strong>Lo que no:</strong> que sirva cuando el modelo aprende de verdad (pasos grandes). Además son 6 tareas de entrenamiento: pocos puntos por examen.</p>
-    <p><strong>Siguiente paso natural:</strong> probar las flechas de Adam con pasos grandes (1e-5), donde las crudas fallaban. Si ahí también predicen, la idea sirve cuando el modelo aprende de verdad.</p>
-    <p><strong>Ideas en fila</strong> (de la lectura de papers): medir dónde se rompe la predicción al agrandar el paso; recalcular las flechas en varios momentos del entrenamiento; entrenar con LoRA, que olvida menos; comparar contra un control más fuerte que el conteo de palabras.</p>
+    <p><strong>Probado:</strong> las flechas de Adam con pasos grandes tampoco le ganan a contar palabras. Corregir por Adam arregla el régimen de pasos chicos, no el de pasos grandes.</p>
+    <p><strong>Ideas en fila</strong> (de la lectura de papers): recalcular las flechas en varios momentos del entrenamiento, para seguir al modelo cuando se aleja; medir en qué tamaño de paso se rompe la predicción; entrenar con LoRA, que olvida menos; comparar contra un control más fuerte que el conteo de palabras.</p>
   </div>
 </section>
 

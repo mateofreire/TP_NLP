@@ -1419,3 +1419,57 @@ Adam realmente sigue, la misma idea (producto interno con la flecha de evaluaci�
 sobre los efectos ya medidos con 6 tareas de entrenamiento (6 puntos por columna); (b) v se
 estimó con 20 lotes del modelo original, no con el promedio móvil real de la corrida;
 (c) todo vale para tasa 1e-7: no dice nada todavía sobre pasos grandes (1e-5).
+
+## Flechas de Adam con pasos grandes (declarado el 2026-11-25, antes de calcular)
+
+Pregunta: la predicción cruda fallaba con tasa 1e-5 (ρ = −0,05 sin mezcla; 0,17 con 50%
+de texto general). ¿Era también por ignorar a Adam, o porque con pasos grandes la cuenta
+de primer orden deja de valer? Sin GPU: se cruzan las flechas de Adam de 160M ya
+calculadas (`results/h3t_adam/160m/prediccion_adam.csv`, del modelo original) con los
+efectos ya medidos a 1e-5: `results/h3t/efecto.csv` (sin mezcla) y
+`results/h3t_mezcla/efecto.csv` (con mezcla). Expectativa previa: mejora modesta, porque
+la corrección de Adam no arregla que el modelo se aleje del punto donde se calcularon las
+flechas.
+
+Limitación conocida: en la corrida con mezcla la mitad de cada lote era texto general, y
+las flechas de Adam se calcularon solo con la tarea. Es la misma simplificación que ya
+tenía la predicción cruda en ese experimento.
+
+**Criterio principal** (mismo test de siempre: Spearman medio por columna, 20.000
+permutaciones). En cada uno de los dos conjuntos de efectos, "predice" si ρ(P_adam) tiene
+p < 0,05 **y** supera a n-gramas en ese conjunto (0,33 sin mezcla; 0,30 con mezcla).
+- **Adam predice con pasos grandes**: predice en los dos.
+- **Parcial**: predice en uno solo (se dice cuál).
+- **No predice**: en ninguno.
+
+**Secundarios.** (1) IC 95% de ρ(Adam) − ρ(original) por bootstrap de ejemplos. (2)
+Parcial descontando n-gramas. (3) Control m. (4) Con mezcla, sin la columna y fila de
+PubMedQA (falló la intervención ahí).
+
+Script: `scripts/analyze_adam_1e5.py`. Salida: `results/h3t_adam/resumen_1e-5.json`.
+
+## Flechas de Adam con pasos grandes — resultado
+
+`results/h3t_adam/resumen_1e-5.json`. **No predice** según el criterio declarado: en ninguno
+de los dos conjuntos llega a p < 0,05 ni supera a n-gramas.
+
+| Predicción | 1e-5 sin mezcla ρ (p) | 1e-5 con mezcla ρ (p) |
+|---|---|---|
+| Producto interno original | −0,05 (0,64) | 0,17 (0,14) |
+| Dirección de Adam | 0,13 (0,20) | 0,22 (0,08) |
+| Adam, coseno | 0,19 (0,11) | 0,26 (0,04) |
+| Control m (sin Adam) | −0,05 | 0,16 |
+| n-gramas | 0,33 (0,01) | 0,30 (0,02) |
+
+Secundarios: (1) ρ(Adam) − ρ(original): sin mezcla +0,19, IC 95% [0,06; 0,22]; con mezcla
++0,05 [−0,06; 0,13]. (2) Parcial descontando n-gramas: 0,21 y 0,29. (3) El control m no
+cambia nada respecto del original. (4) Con mezcla y sin PubMedQA: 0,34 (p = 0,03), lo
+mismo que la predicción original sin PubMedQA (0,35) y que n-gramas.
+
+**Lectura.** La corrección de Adam ayuda algo también con pasos grandes (sin mezcla la
+mejora no incluye el cero), pero no alcanza: con tasa 1e-5 las flechas, aun corregidas,
+no le ganan al conteo de palabras. Eso separa las dos causas: con pasos chicos la falla
+principal era ignorar a Adam (0,39 → 0,63); con pasos grandes lo que domina es que el
+modelo se aleja del punto donde se calcularon las flechas y aparece la interferencia de
+formato. Para predecir en ese régimen habría que recalcular las flechas durante el
+entrenamiento (camino B de LITERATURA.md) o linealizar desde un punto ya ajustado (camino F).
