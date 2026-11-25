@@ -12,6 +12,8 @@ al entrenar? Todo está en español.
    resultados se agregan después en una sección aparte, sin cambiar el criterio.
 3. [README.md](README.md): instalar y correr (`python -m tp_research run configs/<x>.yaml`).
 4. [SPEC.md](SPEC.md): diseño original (H1–H3 con subdominios).
+5. [LITERATURA.md](LITERATURA.md): papers relacionados, qué explican de nuestros
+   resultados y caminos sin probar (A–F).
 
 ## Estado de las hipótesis
 
