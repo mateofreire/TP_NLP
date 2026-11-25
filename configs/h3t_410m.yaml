@@ -1,0 +1,136 @@
+nombre: h3t_410m
+descripcion: >
+  Réplica de la H3 entre tareas a tasa 1e-7 con Pythia-410M, más una escalera corta de
+  olvido. Ver EXPERIMENTOS.md ("Réplica de la H3 entre tareas con Pythia-410M").
+modelo: EleutherAI/pythia-410m@step143000
+datos: data/h3t, data/cordura y data/h3_50m
+semilla: [0, 1]
+hiperparametros:
+  tasa: 1.0e-7
+  lote_efectivo: 64
+  micro_lote: 4
+  calentamiento_tokens: 200000
+  secuencias: 6582
+tolerancia: 0.05
+etapas:
+  - nombre: flechas
+    comando: python scripts/h3t_flechas.py --model EleutherAI/pythia-410m --out results/h3t_410m
+    gpu: true
+    minutos: 40
+    salidas: [results/h3t_410m/prediccion.csv, results/h3t_410m/prediccion_coseno.csv]
+  - nombre: original
+    comando: python scripts/gate.py --original --model EleutherAI/pythia-410m --micro 4 --accum 16 --data-dir data/h3t --out results/h3t_410m
+    gpu: true
+    minutos: 8
+    salidas: [results/h3t_410m/runs/original.npz]
+    claves: ["task:"]
+  - nombre: sciq_s0
+    comando: python scripts/gate.py --task sciq --lr 1e-07 --n-seqs 6582 --model EleutherAI/pythia-410m --micro 4 --accum 16 --seed 0 --data-dir data/h3t --out results/h3t_410m
+    gpu: true
+    minutos: 25
+    salidas: [results/h3t_410m/runs/sciq_s0.npz]
+    claves: ["task:"]
+  - nombre: sciq_s1
+    comando: python scripts/gate.py --task sciq --lr 1e-07 --n-seqs 6582 --model EleutherAI/pythia-410m --micro 4 --accum 16 --seed 1 --data-dir data/h3t --out results/h3t_410m
+    gpu: true
+    minutos: 25
+    salidas: [results/h3t_410m/runs/sciq_s1.npz]
+    claves: ["task:"]
+  - nombre: pubmedqa_s0
+    comando: python scripts/gate.py --task pubmedqa --lr 1e-07 --n-seqs 6582 --model EleutherAI/pythia-410m --micro 4 --accum 16 --seed 0 --data-dir data/h3t --out results/h3t_410m
+    gpu: true
+    minutos: 25
+    salidas: [results/h3t_410m/runs/pubmedqa_s0.npz]
+    claves: ["task:"]
+  - nombre: pubmedqa_s1
+    comando: python scripts/gate.py --task pubmedqa --lr 1e-07 --n-seqs 6582 --model EleutherAI/pythia-410m --micro 4 --accum 16 --seed 1 --data-dir data/h3t --out results/h3t_410m
+    gpu: true
+    minutos: 25
+    salidas: [results/h3t_410m/runs/pubmedqa_s1.npz]
+    claves: ["task:"]
+  - nombre: medmcqa_s0
+    comando: python scripts/gate.py --task medmcqa --lr 1e-07 --n-seqs 6582 --model EleutherAI/pythia-410m --micro 4 --accum 16 --seed 0 --data-dir data/h3t --out results/h3t_410m
+    gpu: true
+    minutos: 25
+    salidas: [results/h3t_410m/runs/medmcqa_s0.npz]
+    claves: ["task:"]
+  - nombre: medmcqa_s1
+    comando: python scripts/gate.py --task medmcqa --lr 1e-07 --n-seqs 6582 --model EleutherAI/pythia-410m --micro 4 --accum 16 --seed 1 --data-dir data/h3t --out results/h3t_410m
+    gpu: true
+    minutos: 25
+    salidas: [results/h3t_410m/runs/medmcqa_s1.npz]
+    claves: ["task:"]
+  - nombre: gsm8k_s0
+    comando: python scripts/gate.py --task gsm8k --lr 1e-07 --n-seqs 6582 --model EleutherAI/pythia-410m --micro 4 --accum 16 --seed 0 --data-dir data/h3t --out results/h3t_410m
+    gpu: true
+    minutos: 25
+    salidas: [results/h3t_410m/runs/gsm8k_s0.npz]
+    claves: ["task:"]
+  - nombre: gsm8k_s1
+    comando: python scripts/gate.py --task gsm8k --lr 1e-07 --n-seqs 6582 --model EleutherAI/pythia-410m --micro 4 --accum 16 --seed 1 --data-dir data/h3t --out results/h3t_410m
+    gpu: true
+    minutos: 25
+    salidas: [results/h3t_410m/runs/gsm8k_s1.npz]
+    claves: ["task:"]
+  - nombre: aqua_rat_s0
+    comando: python scripts/gate.py --task aqua_rat --lr 1e-07 --n-seqs 6582 --model EleutherAI/pythia-410m --micro 4 --accum 16 --seed 0 --data-dir data/h3t --out results/h3t_410m
+    gpu: true
+    minutos: 25
+    salidas: [results/h3t_410m/runs/aqua_rat_s0.npz]
+    claves: ["task:"]
+  - nombre: aqua_rat_s1
+    comando: python scripts/gate.py --task aqua_rat --lr 1e-07 --n-seqs 6582 --model EleutherAI/pythia-410m --micro 4 --accum 16 --seed 1 --data-dir data/h3t --out results/h3t_410m
+    gpu: true
+    minutos: 25
+    salidas: [results/h3t_410m/runs/aqua_rat_s1.npz]
+    claves: ["task:"]
+  - nombre: hellaswag_s0
+    comando: python scripts/gate.py --task hellaswag --lr 1e-07 --n-seqs 6582 --model EleutherAI/pythia-410m --micro 4 --accum 16 --seed 0 --data-dir data/h3t --out results/h3t_410m
+    gpu: true
+    minutos: 25
+    salidas: [results/h3t_410m/runs/hellaswag_s0.npz]
+    claves: ["task:"]
+  - nombre: hellaswag_s1
+    comando: python scripts/gate.py --task hellaswag --lr 1e-07 --n-seqs 6582 --model EleutherAI/pythia-410m --micro 4 --accum 16 --seed 1 --data-dir data/h3t --out results/h3t_410m
+    gpu: true
+    minutos: 25
+    salidas: [results/h3t_410m/runs/hellaswag_s1.npz]
+    claves: ["task:"]
+  - nombre: c_original
+    comando: python scripts/gate.py --original --model EleutherAI/pythia-410m --micro 4 --accum 16 --seed 0 --data-dir data/cordura --out results/cordura_410m
+    gpu: true
+    minutos: 8
+    salidas: [results/cordura_410m/runs/original.npz]
+    claves: ["task:"]
+  - nombre: c_sciq_lr1e-07
+    comando: python scripts/gate.py --task sciq --lr 1e-07 --n-seqs 6582 --model EleutherAI/pythia-410m --micro 4 --accum 16 --name sciq_lr1e-07 --seed 0 --data-dir data/cordura --out results/cordura_410m
+    gpu: true
+    minutos: 25
+    salidas: [results/cordura_410m/runs/sciq_lr1e-07.npz]
+    claves: ["task:"]
+  - nombre: c_sciq_lr1e-06
+    comando: python scripts/gate.py --task sciq --lr 1e-06 --n-seqs 6582 --model EleutherAI/pythia-410m --micro 4 --accum 16 --name sciq_lr1e-06 --seed 0 --data-dir data/cordura --out results/cordura_410m
+    gpu: true
+    minutos: 25
+    salidas: [results/cordura_410m/runs/sciq_lr1e-06.npz]
+    claves: ["task:"]
+  - nombre: c_gsm8k_lr1e-07
+    comando: python scripts/gate.py --task gsm8k --lr 1e-07 --n-seqs 6582 --model EleutherAI/pythia-410m --micro 4 --accum 16 --name gsm8k_lr1e-07 --seed 0 --data-dir data/cordura --out results/cordura_410m
+    gpu: true
+    minutos: 25
+    salidas: [results/cordura_410m/runs/gsm8k_lr1e-07.npz]
+    claves: ["task:"]
+  - nombre: c_gsm8k_lr1e-06
+    comando: python scripts/gate.py --task gsm8k --lr 1e-06 --n-seqs 6582 --model EleutherAI/pythia-410m --micro 4 --accum 16 --name gsm8k_lr1e-06 --seed 0 --data-dir data/cordura --out results/cordura_410m
+    gpu: true
+    minutos: 25
+    salidas: [results/cordura_410m/runs/gsm8k_lr1e-06.npz]
+    claves: ["task:"]
+  - nombre: analisis
+    comando: python scripts/analyze_h3t.py --out results/h3t_410m --pred results/h3t_410m
+    salidas: [results/h3t_410m/resumen.json]
+    minutos: 3
+  - nombre: analisis_cordura
+    comando: python scripts/analyze_cordura.py --out results/cordura_410m
+    salidas: [results/cordura_410m/resumen.json]
+    minutos: 1

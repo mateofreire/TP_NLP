@@ -1222,3 +1222,62 @@ con los tres experimentos: la geometría de gradientes del modelo original predi
 transferencia entre tareas en el régimen de pasos chicos (1e-7); cuando el modelo se mueve
 lo suficiente para ganar aciertos, la interferencia de formato domina y la predicción deja
 de superar a una línea de base de solapamiento de texto.
+
+## Réplica de la H3 entre tareas con Pythia-410M (declarada el 2026-11-24, antes de correr)
+
+Motivo: el único resultado positivo de la H3 entre tareas (tasa 1e-7) es con un solo
+modelo. Si se repite en un modelo 2,5 veces más grande, no es una casualidad de 160M.
+
+**Diseño.** Todo igual que "A. H3 entre tareas con tasa 1e-7" (datos `data/h3t`, 6 tareas,
+6582 secuencias, lote efectivo 64, calentamiento 200k tokens, semillas 0 y 1, tasa 1e-7),
+con `EleutherAI/pythia-410m` revisión `step143000`. La tasa queda fija en 1e-7 para que sea
+una réplica (no se elige con la escalera). Lote 64 = micro-lote 4 × acumulación 16 (para
+que entre en una T4; el resultado matemático es el mismo lote). La predicción se recalcula
+con 410M: `h3t_flechas.py --model EleutherAI/pythia-410m --out results/h3t_410m` (mismo
+CountSketch k = 16384, semilla 0, parámetros "body"; ahora son 24 bloques). Config:
+`configs/h3t_410m.yaml`. Análisis: `analyze_h3t.py --out results/h3t_410m --pred
+results/h3t_410m`.
+
+**Criterio principal:** el mismo (Spearman medio por columna > 0 con p < 0,05 y chequeo de
+intervención en las 6 tareas). Secundarios: los mismos (incluido sin PubMedQA). La réplica
+**se cumple** si el criterio principal se cumple; si solo se cumple sin PubMedQA, se informa
+como réplica parcial.
+
+**Chequeo de olvido (secundario, no cambia el veredicto).** Escalera corta con 410M en
+`results/cordura_410m`: original, SciQ y GSM8K a 1e-7 y 1e-6 (pérdida completa, sin
+mezcla), con `analyze_cordura.py --out results/cordura_410m`. Sirve para saber si con 410M
+1e-7 también está en el régimen sin olvido.
+
+### Réplica con Pythia-410M — resultado (2026-11-25)
+
+Corrió completa en Kaggle (2×T4; ~27 min por entrenamiento, flechas 32 min). Confiabilidad
+entre semillas: Spearman ≥ 0,97 en las 6 filas.
+
+**Veredicto según lo declarado: no se cumple.** Falla el chequeo de intervención en
+MedMCQA: entrenar con MedMCQA no mejora MedMCQA (−0,007 ± 0,013, −0,6 EE). Las otras 5
+tareas mejoran la propia entre 12 y 23 EE. Como el chequeo falla en MedMCQA (no en
+PubMedQA), tampoco hay réplica parcial.
+
+| Medida | 160M (1e-7) | 410M (1e-7) |
+|---|---|---|
+| Spearman medio por columna (producto interno) | 0,39 (p = 0,005) | **0,43 (p = 0,002)** |
+| Coseno | 0,45 | 0,51 (p < 0,001) |
+| Sin PubMedQA | 0,52 | 0,56 (p < 0,001) |
+| n-gramas (no depende del modelo) | 0,31 | 0,39 (p = 0,003) |
+| Aciertos | sin señal | 0,22 (p = 0,12) |
+| Intervención | ok | falla en MedMCQA |
+
+Lectura (no declarada antes, es exploratoria):
+- La correlación se repite y es algo más fuerte. Pero n-gramas también sube y la ventaja
+  de la geometría sobre n-gramas es chica (0,43 contra 0,39), menor que en 160M (0,39
+  contra 0,31).
+- La falla de MedMCQA la anticipa la propia geometría: con 410M el producto interno de
+  MedMCQA consigo misma es negativo (−15,8; con 160M era +11,2 y MedMCQA mejoraba). O sea,
+  la flecha de entrenamiento (pérdida de lenguaje sobre el texto) apunta en contra de la
+  flecha de evaluación (pérdida de la respuesta). El chequeo de intervención supone que
+  entrenar con A siempre ayuda a A, y eso no vale para MedMCQA en 410M.
+- No se cambia el veredicto por esto: el criterio se fijó antes.
+
+**Olvido con 410M** (`results/cordura_410m`, positivo en "texto" = empeora el texto
+general): a 1e-7, SciQ +0,013 y GSM8K +0,005 (casi nada); a 1e-6, +0,070 y +0,079. La
+escalera vuelve a elegir 1e-7: 410M también está en el régimen sin olvido a esa tasa.

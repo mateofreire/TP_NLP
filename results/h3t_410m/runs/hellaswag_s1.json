@@ -1,0 +1,186 @@
+{
+ "task": "hellaswag",
+ "lr": 1e-07,
+ "accum": 16,
+ "warmup_tokens": 200000,
+ "epochs": 1,
+ "seed": 1,
+ "gsm8k": false,
+ "save_weights": "",
+ "n_seqs": 6582,
+ "data_dir": "data/h3t",
+ "out": "results/h3t_410m",
+ "name": "",
+ "mix_text": 0.0,
+ "text_file": "",
+ "answer_only": false,
+ "model": "EleutherAI/pythia-410m",
+ "micro": 4,
+ "original": false,
+ "analizar": false,
+ "curva": [
+  {
+   "paso": 0,
+   "tokens": 0,
+   "hellaswag": 3.161060258301737,
+   "mezcla": 2.606522859397933
+  },
+  {
+   "paso": 4,
+   "tokens": 131072,
+   "hellaswag": 3.160931728534736,
+   "mezcla": 2.6065934690710617
+  },
+  {
+   "paso": 8,
+   "tokens": 262144,
+   "hellaswag": 3.1583807026663404,
+   "mezcla": 2.6066962804626344
+  },
+  {
+   "paso": 12,
+   "tokens": 393216,
+   "hellaswag": 3.15730092267001,
+   "mezcla": 2.6068235059167075
+  },
+  {
+   "paso": 16,
+   "tokens": 524288,
+   "hellaswag": 3.1495396205357142,
+   "mezcla": 2.6067158212680406
+  },
+  {
+   "paso": 20,
+   "tokens": 655360,
+   "hellaswag": 3.146753273682118,
+   "mezcla": 2.6066883638087086
+  },
+  {
+   "paso": 24,
+   "tokens": 786432,
+   "hellaswag": 3.1252383309381115,
+   "mezcla": 2.606829908038772
+  },
+  {
+   "paso": 28,
+   "tokens": 917504,
+   "hellaswag": 3.12055292357204,
+   "mezcla": 2.60678084102862
+  },
+  {
+   "paso": 32,
+   "tokens": 1048576,
+   "hellaswag": 3.1151031506084883,
+   "mezcla": 2.60696618246239
+  },
+  {
+   "paso": 36,
+   "tokens": 1179648,
+   "hellaswag": 3.1117750122309196,
+   "mezcla": 2.606726059885641
+  },
+  {
+   "paso": 40,
+   "tokens": 1310720,
+   "hellaswag": 3.1086973688233854,
+   "mezcla": 2.606891234634907
+  },
+  {
+   "paso": 44,
+   "tokens": 1441792,
+   "hellaswag": 3.0558030936582683,
+   "mezcla": 2.607674233274217
+  },
+  {
+   "paso": 48,
+   "tokens": 1572864,
+   "hellaswag": 3.046901315588307,
+   "mezcla": 2.608283677073141
+  },
+  {
+   "paso": 52,
+   "tokens": 1703936,
+   "hellaswag": 3.040489963001468,
+   "mezcla": 2.608636405332681
+  },
+  {
+   "paso": 56,
+   "tokens": 1835008,
+   "hellaswag": 3.0364956312683464,
+   "mezcla": 2.6086096071963674
+  },
+  {
+   "paso": 60,
+   "tokens": 1966080,
+   "hellaswag": 3.0305670273513945,
+   "mezcla": 2.608764973321306
+  },
+  {
+   "paso": 64,
+   "tokens": 2097152,
+   "hellaswag": 3.020141639784124,
+   "mezcla": 2.609167012253853
+  },
+  {
+   "paso": 68,
+   "tokens": 2228224,
+   "hellaswag": 3.0161033531830967,
+   "mezcla": 2.609132397795377
+  },
+  {
+   "paso": 72,
+   "tokens": 2359296,
+   "hellaswag": 3.011492028880259,
+   "mezcla": 2.6092649121667075
+  },
+  {
+   "paso": 76,
+   "tokens": 2490368,
+   "hellaswag": 3.0079010690588306,
+   "mezcla": 2.6091562003118884
+  },
+  {
+   "paso": 80,
+   "tokens": 2621440,
+   "hellaswag": 2.970018355935054,
+   "mezcla": 2.6105465118945697
+  },
+  {
+   "paso": 84,
+   "tokens": 2752512,
+   "hellaswag": 2.9391900551155823,
+   "mezcla": 2.6127739152703033
+  },
+  {
+   "paso": 88,
+   "tokens": 2883584,
+   "hellaswag": 2.9278807638209394,
+   "mezcla": 2.613825110269386
+  },
+  {
+   "paso": 92,
+   "tokens": 3014656,
+   "hellaswag": 2.920742283054061,
+   "mezcla": 2.614503548877813
+  },
+  {
+   "paso": 96,
+   "tokens": 3145728,
+   "hellaswag": 2.915315213735323,
+   "mezcla": 2.614710490306996
+  },
+  {
+   "paso": 100,
+   "tokens": 3276800,
+   "hellaswag": 2.908643915881849,
+   "mezcla": 2.6150927256604697
+  },
+  {
+   "paso": 102,
+   "tokens": 3342336,
+   "hellaswag": 2.9059058047180772,
+   "mezcla": 2.6154443789368274
+  }
+ ],
+ "tokens/s": 3860.8879053729347
+}
