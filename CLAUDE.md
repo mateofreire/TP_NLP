@@ -26,6 +26,7 @@ al entrenar? Todo está en español.
 | Pérdida solo en la respuesta (para subir la tasa sin olvido) | No sirve: en SciQ olvida más | "Segunda ronda — resultados", B |
 | H3 entre tareas a 1e-5 con 50% de texto general | No respaldada (ρ = 0,17, p = 0,14; falla la intervención de PubMedQA). Sin PubMedQA 0,35 (p = 0,02), igual que n-gramas | "H3 entre tareas con mezcla — resultado" |
 | Réplica de la H3 entre tareas (1e-7) con Pythia-410M | No se cumple lo declarado: falla la intervención en MedMCQA (entrenar con MedMCQA no la mejora; la geometría lo anticipa con producto interno propio negativo). La correlación se repite: ρ = 0,43 (p = 0,002), pero n-gramas da 0,39 | "Réplica con Pythia-410M — resultado" |
+| Geometría contra n-gramas (H3 entre tareas, 1e-7) | La geometría aporta información propia: parcial descontando n-gramas 0,47 (p = 0,003) en 160M y 0,30 (p = 0,04) en 410M. Pero no predice claramente mejor: la diferencia de correlaciones (0,05–0,08) no se distingue de cero | "Geometría contra n-gramas — resultado" |
 | Mezclar 50% de texto general | Cumple el criterio (tasa 1e-5 sin olvido de texto general); las otras tareas empeoran 1/3–1/2 de lo que empeoraban, no cero | "Mezcla de texto general — resultado" |
 
 Conclusión actual: la geometría de gradientes predice la transferencia entre tareas solo con
@@ -33,6 +34,8 @@ pasos chicos (tasa 1e-7). Con tasa 1e-5 + mezcla de texto el modelo aprende pero
 interferencia del formato "Answer:" domina y la predicción no supera a los n-gramas.
 Con 410M (misma tasa) la correlación se repite (0,43) pero no la réplica formal: falla la
 intervención de MedMCQA y la ventaja sobre n-gramas se achica (0,43 contra 0,39).
+Descontando los n-gramas la geometría sigue prediciendo (en los dos modelos): mide algo
+distinto del parecido de vocabulario, aunque no algo más fuerte.
 
 ## Código vigente
 
@@ -48,6 +51,7 @@ intervención de MedMCQA y la ventaja sobre n-gramas se achica (0,43 contra 0,39
 - `scripts/gate.py`: entrena con una tarea y evalúa todo. Lo usan la condición del issue,
   la H3 entre tareas y los chequeos de cordura (`--n-seqs`, `--data-dir`, `--out`, `--name`).
 - `scripts/h3t_*.py`, `analyze_h3t.py`, `prepare_h3t.py`: H3 entre tareas.
+- `scripts/geometria_vs_ngramas.py`: geometría descontando n-gramas (160M y 410M, sin GPU).
 - `scripts/*cordura*.py`: chequeos de cordura (`--out` elige la carpeta de resultados).
 - `gate.py --answer-only`: pérdida solo en la respuesta (`answer_labels` en `src/entrenamiento.py`).
 - `tp_research/`: el comando único. `configs/`: un archivo por experimento.

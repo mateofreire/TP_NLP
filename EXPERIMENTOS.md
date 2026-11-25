@@ -1281,3 +1281,55 @@ Lectura (no declarada antes, es exploratoria):
 **Olvido con 410M** (`results/cordura_410m`, positivo en "texto" = empeora el texto
 general): a 1e-7, SciQ +0,013 y GSM8K +0,005 (casi nada); a 1e-6, +0,070 y +0,079. La
 escalera vuelve a elegir 1e-7: 410M también está en el régimen sin olvido a esa tasa.
+
+## Geometría contra n-gramas (declarado el 2026-11-25, antes de calcular)
+
+Motivo: con 410M la geometría (0,43) apenas supera a los n-gramas (0,39). Si la geometría
+solo repite lo que ya dice el parecido de vocabulario entre tareas, el resultado positivo
+de la H3 entre tareas no muestra nada propio de los gradientes. No hay cómputo nuevo: se
+usan las tablas ya medidas de 160M (`results/h3t_lr1e-07`, predicción `results/h3t`) y
+410M (`results/h3t_410m`). Los n-gramas son los mismos para los dos modelos
+(`results/h3t/prediccion_ngramas.csv`).
+
+**Criterio principal.** Para cada tarea evaluada B, Spearman parcial entre P[·, B] y
+E[·, B] descontando N[·, B] (n-gramas), sobre las tareas de entrenamiento A ≠ B; se
+promedia sobre las 10 columnas. Nula: permutar P dentro de cada columna dejando N y E fijos
+(20.000 veces). Por modelo:
+- **la geometría aporta** si el promedio es > 0 con p < 0,05 en los dos modelos;
+- **no aporta** si el promedio es ≤ 0 en los dos;
+- cualquier otro caso es **no concluyente**.
+
+**Secundario.** Diferencia ρ(geometría) − ρ(n-gramas) (promedio por columna) con
+intervalo del 95% por bootstrap sobre los ejemplos de evaluación (2000 remuestreos; P y N
+fijos). Solo mide el ruido de la evaluación, no el de la elección de tareas.
+
+**Qué sigue según el resultado.** Si es no concluyente o "no aporta" en un solo modelo, la
+causa más probable es la poca cantidad de filas (5 por columna). Entonces se amplía la
+tabla de 160M a 1e-7 entrenando también con las tareas que hoy solo se evalúan (si tienen
+datos de entrenamiento), con el mismo diseño, y se repite este análisis (declarado aparte
+antes de correr).
+
+Script: `scripts/geometria_vs_ngramas.py`. Salida: `results/geometria_vs_ngramas.json`.
+
+### Geometría contra n-gramas — resultado (2026-11-25)
+
+**Veredicto según lo declarado: la geometría aporta** más allá de los n-gramas, en los dos
+modelos. No hace falta ampliar la tabla.
+
+| | 160M | 410M |
+|---|---|---|
+| Spearman parcial medio (geometría descontando n-gramas) | **0,47 (p = 0,003)** | **0,30 (p = 0,04)** |
+| ρ geometría − ρ n-gramas | 0,08 | 0,05 |
+| IC 95% de esa diferencia (bootstrap de ejemplos) | [−0,07; 0,21] | [−0,07; 0,16] |
+
+Lectura:
+- Lo que la geometría ordena bien no es lo mismo que lo que ordenan los n-gramas: una vez
+  descontado el parecido de vocabulario, sigue quedando correlación con la transferencia.
+- Pero la geometría **no es claramente mejor predictor** que los n-gramas: la diferencia
+  entre las dos correlaciones simples no es distinguible de cero (el intervalo incluye 0).
+  Son señales en parte distintas, de fuerza parecida.
+- 410M queda justo en el límite (p = 0,04) y depende de pocas columnas (HellaSwag,
+  LAMBADA, MBPP, MedMCQA, HumanEval); en 4 de 10 columnas el parcial es negativo. Con 5–6
+  filas por columna cada Spearman parcial es muy ruidoso.
+
+Salida: `results/geometria_vs_ngramas.json`.
