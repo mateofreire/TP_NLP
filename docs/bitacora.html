@@ -208,6 +208,9 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <li><div class="date">25/11</div><div class="rail"><span class="dot bad"></span></div><div class="body">
       <div class="head"><h3>Flechas de Adam con pasos grandes</h3><span class="chip bad">NO FUNCIONÓ</span></div>
       <p>Probamos las flechas corregidas contra los entrenamientos con pasos grandes. Mejoran un poco (de −0,05 a 0,13; de 0,17 a 0,22) pero siguen perdiendo contra contar palabras. Con pasos grandes el problema es otro: el modelo se aleja de donde medimos las flechas.</p></div></li>
+    <li><div class="date">30/11</div><div class="rail"><span class="dot mid"></span></div><div class="body">
+      <div class="head"><h3>Recalcular las flechas durante el entrenamiento</h3><span class="chip mid">A MEDIAS</span></div>
+      <p>Hicimos un solo entrenamiento con las 6 tareas mezcladas y recalculamos las flechas en 5 momentos. Sumándolas, la predicción con pasos grandes sube de 0,13 a 0,32 y de 0,22 a 0,43. Con mezcla le gana a contar palabras (0,43 contra 0,30); sin mezcla empata (0,32 contra 0,33). Cada momento por separado da números muy distintos: es frágil.</p></div></li>
   </ol>
 </section>
 
@@ -261,12 +264,12 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   <p class="muted">Cada barra es qué tan bien ordena cada predicción a las tareas según cuánto ayudaron de verdad. 0 es azar, 1 es perfecto. La barra gris es el control barato: contar cuántas palabras comparten las tareas.</p>
   <div class="panel">
     <div class="chart">
-      <svg viewBox="0 0 640 420" role="img" aria-label="Barras: las flechas superan al control con tasa 1e-7, y con la corrección de Adam llegan a 0,63 y 0,65">
+      <svg viewBox="0 0 640 540" role="img" aria-label="Barras: las flechas superan al control con tasa 1e-7, y con la corrección de Adam llegan a 0,63 y 0,65; con pasos grandes, recalcular durante el entrenamiento llega a 0,32 y 0,43">
         <!-- x: 0 en 300, escala 300px por unidad; -0.1 en 270, 0.5 en 450 -->
-        <g stroke="var(--line)"><line x1="270" y1="20" x2="270" y2="382"/><line x1="360" y1="20" x2="360" y2="382"/><line x1="450" y1="20" x2="450" y2="382"/><line x1="540" y1="20" x2="540" y2="382"/></g>
-        <line x1="300" y1="20" x2="300" y2="382" stroke="var(--muted)"/>
-        <text x="270" y="400" text-anchor="middle">−0,1</text><text x="300" y="400" text-anchor="middle">0</text>
-        <text x="360" y="400" text-anchor="middle">0,2</text><text x="450" y="400" text-anchor="middle">0,5</text><text x="540" y="400" text-anchor="middle">0,8</text>
+        <g stroke="var(--line)"><line x1="270" y1="20" x2="270" y2="502"/><line x1="360" y1="20" x2="360" y2="502"/><line x1="450" y1="20" x2="450" y2="502"/><line x1="540" y1="20" x2="540" y2="502"/></g>
+        <line x1="300" y1="20" x2="300" y2="502" stroke="var(--muted)"/>
+        <text x="270" y="520" text-anchor="middle">−0,1</text><text x="300" y="520" text-anchor="middle">0</text>
+        <text x="360" y="520" text-anchor="middle">0,2</text><text x="450" y="520" text-anchor="middle">0,5</text><text x="540" y="520" text-anchor="middle">0,8</text>
         <!-- fila 1 -->
         <text x="10" y="44" class="lbl">Tasa 1e-5</text><text x="10" y="60">160M · 19/11</text>
         <rect x="285" y="34" width="15" height="14" fill="var(--bad)"/><text x="278" y="45" text-anchor="end">−0,05</text>
@@ -291,6 +294,14 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
         <text x="10" y="344" class="lbl">1e-7, flechas de Adam</text><text x="10" y="360">410M · 25/11</text>
         <rect x="300" y="334" width="196" height="14" fill="var(--good)"/><text x="502" y="345">0,65 ✓</text>
         <rect x="300" y="350" width="117" height="12" fill="var(--muted)" opacity="0.45"/><text x="423" y="360">0,39</text>
+        <!-- fila 7 -->
+        <text x="10" y="404" class="lbl">1e-5, flechas recalculadas</text><text x="10" y="420">160M · 30/11</text>
+        <rect x="300" y="394" width="96" height="14" fill="var(--bad)"/><text x="402" y="405">0,32</text>
+        <rect x="300" y="410" width="99" height="12" fill="var(--muted)" opacity="0.45"/><text x="405" y="420">0,33</text>
+        <!-- fila 8 -->
+        <text x="10" y="464" class="lbl">1e-5 + mezcla, recalculadas</text><text x="10" y="480">160M · 30/11</text>
+        <rect x="300" y="454" width="130" height="14" fill="var(--good)"/><text x="436" y="465">0,43 ✓</text>
+        <rect x="300" y="470" width="90" height="12" fill="var(--muted)" opacity="0.45"/><text x="396" y="480">0,30</text>
       </svg>
     </div>
     <div class="legend">
@@ -299,7 +310,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
       <span><span class="sw" style="background:var(--bad)"></span>flechas, no predice</span>
       <span><span class="sw" style="background:var(--muted);opacity:.45"></span>control: palabras compartidas</span>
     </div>
-    <p class="callout">Con pasos chicos las flechas crudas le ganaban al control por poco (0,39 contra 0,31; 0,43 contra 0,39). Corregidas por Adam le ganan con margen (0,63 y 0,65). Con pasos grandes, el control sigue ganando.</p>
+    <p class="callout">Con pasos chicos las flechas crudas le ganaban al control por poco (0,39 contra 0,31; 0,43 contra 0,39). Corregidas por Adam le ganan con margen (0,63 y 0,65). Con pasos grandes hay que recalcular las flechas durante el entrenamiento: así le ganan al control con mezcla (0,43 contra 0,30) y empatan sin mezcla.</p>
   </div>
 </section>
 
@@ -342,7 +353,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
         <li>Los experimentos con temas (arXiv, PubMed, matemática, Python) como resultado principal: quedan como exploratorios.</li>
         <li>La tasa 1e-5 del barrido: hacía olvidar demasiado.</li>
         <li>Entrenar solo con la respuesta: empeoró el olvido.</li>
-        <li>Predecir con pasos grandes, con o sin mezcla.</li>
+        <li>Predecir con pasos grandes usando solo las flechas del modelo original.</li>
         <li>Pensar que “no anda” era un bug: era olvido.</li>
       </ul>
     </div>
@@ -356,8 +367,8 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <p><strong>Lo que podemos afirmar:</strong> con pasos chicos, la dirección en que cada tarea empuja al modelo predice qué tarea ayuda a cuál, en dos tamaños de modelo, y capta algo más que el parecido de palabras.</p>
     <p><strong>Y ahora también:</strong> si las flechas se calculan como las usa Adam, predicen bastante mejor (0,63 y 0,65) y le ganan con margen a contar palabras.</p>
     <p><strong>Lo que no:</strong> que sirva cuando el modelo aprende de verdad (pasos grandes). Además son 6 tareas de entrenamiento: pocos puntos por examen.</p>
-    <p><strong>Probado:</strong> las flechas de Adam con pasos grandes tampoco le ganan a contar palabras. Corregir por Adam arregla el régimen de pasos chicos, no el de pasos grandes.</p>
-    <p><strong>Ideas en fila</strong> (de la lectura de papers): recalcular las flechas en varios momentos del entrenamiento, para seguir al modelo cuando se aleja; medir en qué tamaño de paso se rompe la predicción; entrenar con LoRA, que olvida menos; comparar contra un control más fuerte que el conteo de palabras.</p>
+    <p><strong>Probado:</strong> las flechas de Adam con pasos grandes, medidas solo en el original, no le ganan a contar palabras. Recalculándolas en 5 momentos de un entrenamiento común sí le ganan con mezcla (0,43) y empatan sin mezcla (0,32). Confirma que el problema era que el modelo se aleja, pero el resultado es frágil.</p>
+    <p><strong>Ideas en fila</strong> (de la lectura de papers): medir en qué tamaño de paso se rompe la predicción; entrenar con LoRA, que olvida menos; comparar contra un control más fuerte que el conteo de palabras.</p>
   </div>
 </section>
 

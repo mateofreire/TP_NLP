@@ -60,10 +60,11 @@ def heldout_loss(model, chunks, device, batch_size=16):
 
 def train(model, seqs, pools, device, lr, warmup_steps, micro_batch=8, accum=1,
           weight_decay=0.01, clip=1.0, heldout=None, eval_every=25, log_every=50,
-          answer_only=False):
+          answer_only=False, on_step=None):
     """Entrena sobre `seqs` (lista de (dominio, índice) en `pools`).
 
     answer_only: la pérdida cuenta solo los tokens de la respuesta (ver answer_labels).
+    on_step: si se da, se llama on_step(paso) después de cada paso del optimizador.
     heldout: {nombre: array de secuencias} para la curva. Devuelve
     (pérdida de entrenamiento por paso del optimizador, curva, tokens/s), donde curva es
     una lista de {"paso", "tokens", nombre: pérdida}.
@@ -104,6 +105,8 @@ def train(model, seqs, pools, device, lr, warmup_steps, micro_batch=8, accum=1,
         scaler.step(opt)
         scaler.update()
         losses.append(acc)
+        if on_step:
+            on_step(step + 1)
         if heldout and ((step + 1) % eval_every == 0 or step + 1 == n_steps):
             curve.append(measure(step + 1))
         if (step + 1) % log_every == 0 or step + 1 == n_steps:

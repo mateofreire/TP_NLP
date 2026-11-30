@@ -1473,3 +1473,85 @@ principal era ignorar a Adam (0,39 → 0,63); con pasos grandes lo que domina es
 modelo se aleja del punto donde se calcularon las flechas y aparece la interferencia de
 formato. Para predecir en ese régimen habría que recalcular las flechas durante el
 entrenamiento (camino B de LITERATURA.md) o linealizar desde un punto ya ajustado (camino F).
+
+## Flechas sobre una trayectoria común (declarado el 2026-11-30, antes de correr)
+
+Pregunta: con tasa 1e-5 las flechas fallan aun corregidas por Adam (0,13 y 0,22), y la
+explicación propuesta es que el modelo se aleja del punto donde se calcularon. ¿Mejora la
+predicción si las flechas se recalculan en varios puntos de un entrenamiento? (camino B de
+LITERATURA.md, versión barata).
+
+Por qué una trayectoria común y no la de cada tarea (estilo TracIn): para recalcular sobre
+el entrenamiento de A hay que entrenar con A, y en ese caso ya se puede medir el efecto
+directamente; la predicción no ahorraría nada. Con una sola corrida de referencia la
+predicción sigue costando un entrenamiento en vez de seis.
+
+**Diseño.** Pythia-160M (step143000).
+1. **Corrida de referencia:** las 6 tareas de entrenamiento mezcladas en partes iguales
+   (6582 secuencias en total, mismo presupuesto que cada corrida de una tarea; orden al
+   azar con semilla 0), tasa 1e-5, lote 64, calentamiento 200k tokens, mismo
+   `src/entrenamiento.py`. 102 pasos. Se guardan los pesos en los pasos 25, 50, 75 y 102.
+2. **Flechas en cada punto k** (k = 0 es el original; se reusan las ya calculadas:
+   `results/h3t_adam/160m/flechas_adam.npz` y `results/h3t/flechas.npz`): dirección de Adam
+   d_A^k de cada tarea A, igual que en "Predicción adaptada a Adam" (20 lotes de 64 de
+   `<A>_train.npy`, m/(√v + 1e-8), fp32); flecha de evaluación e_B^k de cada tarea B,
+   igual que en `h3t_flechas.py` (gradiente de la pérdida de la respuesta, mitad A,
+   promediado). Todo con el mismo CountSketch.
+3. **Predicción:** P_tray[A, B] = Σ_k ⟨d_A^k, e_B^k⟩ sobre k = 0, 25, 50, 75, 102 (pesos
+   iguales: la tasa es constante salvo los primeros 6 pasos).
+
+Se contrasta con los efectos ya medidos con tasa 1e-5: `results/h3t/efecto.csv` (sin
+mezcla) y `results/h3t_mezcla/efecto.csv` (con mezcla).
+
+**Criterio principal** (mismo test: Spearman medio por columna, 20.000 permutaciones). En
+cada conjunto de efectos, "predice" si ρ(P_tray) tiene p < 0,05 **y** supera a n-gramas
+(0,33 sin mezcla; 0,30 con mezcla).
+- **La trayectoria común predice con pasos grandes**: predice en los dos.
+- **Parcial**: en uno solo (se dice cuál).
+- **No predice**: en ninguno.
+
+**Secundarios.** (1) ρ de cada punto solo (k = 25, 50, 75, 102): dice si alcanza con
+linealizar desde un punto ya ajustado (camino F). (2) IC 95% de ρ(P_tray) − ρ(Adam en el
+original) por bootstrap de ejemplos. (3) Parcial descontando n-gramas. (4) Versión con
+coseno sumado. (5) Con mezcla, sin PubMedQA.
+
+**Limitaciones conocidas.** La corrida de referencia ve las 6 tareas a la vez, no cada A
+sola; y no tiene texto general, aunque uno de los conjuntos de efectos sí lo tenía.
+
+Scripts: `scripts/trayectoria.py` (GPU) y `scripts/analyze_trayectoria.py`. Config:
+`configs/h3t_trayectoria.yaml`. Salida: `results/h3t_trayectoria/`.
+
+## Flechas sobre una trayectoria común — resultado
+
+Corrida en Kaggle (2 × T4, ~1,6 h). La corrida de referencia bajó la pérdida de
+entrenamiento de 3,26 a 2,61 en 102 pasos. Análisis: `results/h3t_trayectoria/resumen.json`.
+
+| Predicción | 1e-5 sin mezcla | 1e-5 con mezcla |
+|---|---|---|
+| Adam en el original (k = 0 solo) | 0,13 (p = 0,20) | 0,22 (p = 0,08) |
+| **Trayectoria (suma de 5 puntos)** | **0,32 (p = 0,016)** | **0,43 (p = 0,002)** |
+| Trayectoria con coseno | 0,27 (p = 0,04) | 0,38 (p = 0,007) |
+| n-gramas | 0,33 (p = 0,014) | 0,30 (p = 0,022) |
+
+**Veredicto: parcial.** Predice con mezcla (0,43, p = 0,002, por encima de n-gramas). Sin
+mezcla es significativa pero empata con n-gramas (0,32 contra 0,33), así que no cumple.
+
+Secundarios:
+1. **Cada punto solo**: sin mezcla 0,28 / 0,09 / 0,28 / 0,17 (k = 25, 50, 75, 102); con
+   mezcla 0,45 / 0,07 / 0,26 / 0,25. Muy irregular: el punto 50 casi no predice en ninguno
+   de los dos y el 25 solo iguala o supera a la suma. No hay un punto que alcance siempre
+   (camino F no queda respaldado); la suma gana por promediar.
+2. **Trayectoria menos Adam en el original**: +0,19 [0,16; 0,27] sin mezcla y +0,21
+   [0,12; 0,27] con mezcla. La mejora es clara en los dos.
+3. **Parcial descontando n-gramas**: 0,37 y 0,48.
+4. Coseno sumado: algo peor que el producto interno (0,27 y 0,38).
+5. **Sin PubMedQA**: con mezcla 0,42 (p = 0,007), no depende de PubMedQA. Sin mezcla (no
+   declarado, se reporta igual) cae a 0,16 (p = 0,22).
+
+Lectura: recalcular las flechas a lo largo de un entrenamiento recupera buena parte de lo
+que se perdía con pasos grandes (de 0,13–0,22 a 0,32–0,43), lo que respalda que el
+problema era que el modelo se aleja del punto original. Pero el resultado es frágil: cada
+punto por separado da números muy distintos, sin mezcla no supera a n-gramas y sin
+PubMedQA se cae. Con pasos grandes la geometría aporta algo propio (parcial 0,37–0,48),
+pero no alcanza para decir que predice mejor que el parecido de vocabulario en todos los
+casos.

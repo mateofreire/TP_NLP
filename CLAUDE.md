@@ -31,6 +31,7 @@ al entrenar? Todo está en español.
 | Geometría contra n-gramas (H3 entre tareas, 1e-7) | La geometría aporta información propia: parcial descontando n-gramas 0,47 (p = 0,003) en 160M y 0,30 (p = 0,04) en 410M. Pero no predice claramente mejor: la diferencia de correlaciones (0,05–0,08) no se distingue de cero | "Geometría contra n-gramas — resultado" |
 | Predicción adaptada a Adam (flecha de A = m/√v, como LESS) | **Mejora**: ρ = 0,63 (160M) y 0,65 (410M), contra 0,39 y 0,43; IC de la diferencia lejos de cero; parcial descontando n-gramas 0,72 y 0,69. El control sin dividir por √v no mejora en 160M | "Predicción adaptada a Adam — resultado" |
 | Flechas de Adam con tasa 1e-5 (sin y con mezcla) | No predice: 0,13 (p = 0,20) y 0,22 (p = 0,08), debajo de n-gramas (0,33 y 0,30). Mejora algo sobre la cruda, pero con pasos grandes domina que el modelo se aleja | "Flechas de Adam con pasos grandes — resultado" |
+| Flechas sobre una trayectoria común (tasa 1e-5) | Parcial: con mezcla predice (0,43, p = 0,002, n-gramas 0,30); sin mezcla 0,32, empata con n-gramas (0,33). Mejora +0,19–0,21 sobre Adam en el original. Cada punto solo es muy irregular | "Flechas sobre una trayectoria común — resultado" |
 | Mezclar 50% de texto general | Cumple el criterio (tasa 1e-5 sin olvido de texto general); las otras tareas empeoran 1/3–1/2 de lo que empeoraban, no cero | "Mezcla de texto general — resultado" |
 
 Conclusión actual: la geometría de gradientes predice la transferencia entre tareas solo con
@@ -44,6 +45,9 @@ Con la dirección que sigue Adam (gradiente dividido por la raíz del segundo mo
 predicción sube a 0,63–0,65 en los dos modelos y ahora sí le gana con margen a n-gramas:
 el problema era tratar a Adam como descenso simple. Sigue valiendo solo para tasa 1e-7: con
 1e-5 las flechas de Adam tampoco le ganan a n-gramas.
+Recalculando las flechas en 5 puntos de una corrida de referencia (todas las tareas
+mezcladas) la predicción con 1e-5 sube a 0,32–0,43: con mezcla le gana a n-gramas, sin
+mezcla empata. Confirma que el problema era alejarse del original, pero es frágil.
 
 ## Código vigente
 
@@ -61,6 +65,9 @@ el problema era tratar a Adam como descenso simple. Sigue valiendo solo para tas
 - `scripts/h3t_*.py`, `analyze_h3t.py`, `prepare_h3t.py`: H3 entre tareas.
 - `scripts/geometria_vs_ngramas.py`: geometría descontando n-gramas (160M y 410M, sin GPU).
 - `scripts/h3t_flechas_adam.py` (GPU), `scripts/analyze_adam.py` y `scripts/analyze_adam_1e5.py`: predicción con la dirección de Adam (1e-7 y 1e-5).
+- `scripts/trayectoria.py` (GPU) y `scripts/analyze_trayectoria.py`: flechas sobre una
+  trayectoria común (`train(..., on_step=...)` en `src/entrenamiento.py` guarda los puntos).
+- `scripts/figuras.py`: figuras del informe en `figuras/` (sin GPU).
 - `scripts/*cordura*.py`: chequeos de cordura (`--out` elige la carpeta de resultados).
 - `gate.py --answer-only`: pérdida solo en la respuesta (`answer_labels` en `src/entrenamiento.py`).
 - `tp_research/`: el comando único. `configs/`: un archivo por experimento.

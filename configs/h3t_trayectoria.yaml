@@ -1,0 +1,27 @@
+nombre: h3t_trayectoria
+descripcion: >
+  Flechas de Adam recalculadas en varios puntos de una corrida de referencia (las 6 tareas
+  mezcladas, tasa 1e-5) y sumadas, contra los efectos medidos con tasa 1e-5. Ver
+  EXPERIMENTOS.md ("Flechas sobre una trayectoria común").
+modelo: EleutherAI/pythia-160m@step143000
+datos: data/h3t
+semilla: 0
+hiperparametros:
+  tasa: 1.0e-5
+  lote_efectivo: 64
+  calentamiento_tokens: 200000
+  secuencias: 6582
+etapas:
+  - nombre: entrenar_y_flechas_25_50
+    comando: python scripts/trayectoria.py --entrenar --flechas 25 50
+    gpu: true
+    minutos: 55
+    salidas: [results/h3t_trayectoria/flechas_25.npz, results/h3t_trayectoria/flechas_50.npz]
+  - nombre: flechas_75_102
+    comando: python scripts/trayectoria.py --flechas 75 102 --esperar
+    gpu: true
+    minutos: 60
+    salidas: [results/h3t_trayectoria/flechas_75.npz, results/h3t_trayectoria/flechas_102.npz]
+  - nombre: analisis
+    comando: python scripts/analyze_trayectoria.py
+    salidas: [results/h3t_trayectoria/resumen.json]
