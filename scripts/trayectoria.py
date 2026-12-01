@@ -11,6 +11,8 @@ data/trayectoria/paso_<k>/ para k en PASOS.
 (como scripts/h3t_flechas_adam.py) y flecha de evaluación de cada tarea (como
 scripts/h3t_flechas.py). Salida: results/h3t_trayectoria/flechas_<k>.npz.
 --esperar: espera a que existan los pesos (para correr en la otra GPU mientras entrena).
+--flechas 0: lo mismo con el modelo original.
+--semilla s: orden de datos, torch y lotes de Adam (el CountSketch queda con semilla 0).
 """
 import argparse
 import sys
@@ -24,7 +26,8 @@ TRAIN = ["sciq", "pubmedqa", "medmcqa", "gsm8k", "aqua_rat", "hellaswag"]
 MODEL, REVISION = "EleutherAI/pythia-160m", "step143000"
 PASOS = [25, 50, 75, 102]
 N_SEQS, LR, ACCUM, MICRO, WARMUP = 6582, 1e-5, 8, 8, 200_000
-K, SEED, N_BATCH, BATCH, EPS = 16384, 0, 20, 64, 1e-8
+K, SEED, N_BATCH, BATCH, EPS = 16384, 0, 20, 64, 1e-8   # SEED: solo el CountSketch
+SEMILLA = 0   # datos, torch y lotes de Adam (--semilla; la réplica usa 1)
 MAX_EX = None
 DATA, CKPT, OUT = Path("data/h3t"), Path("data/trayectoria"), Path("results/h3t_trayectoria")
 
@@ -46,8 +49,8 @@ def entrenar(device):
 
     from src.entrenamiento import SEQ_LEN, train
     pools = {t: np.load(DATA / f"{t}_train.npy") for t in TRAIN}
-    seqs = mixed_seqs({t: len(p) for t, p in pools.items()}, N_SEQS, SEED)
-    torch.manual_seed(SEED)
+    seqs = mixed_seqs({t: len(p) for t, p in pools.items()}, N_SEQS, SEMILLA)
+    torch.manual_seed(SEMILLA)
     model = GPTNeoXForCausalLM.from_pretrained(MODEL, revision=REVISION, dtype=torch.float32).to(device)
 
     def save(step):
@@ -72,9 +75,10 @@ def flechas(step, device, wait):
     from src.tareas_v3 import TASK_DIR_V3
     from src.tasks import TASKS, load_task
     path = CKPT / f"paso_{step}"
-    while wait and not (path / "listo").exists():
+    while step and wait and not (path / "listo").exists():
         time.sleep(30)
-    model = GPTNeoXForCausalLM.from_pretrained(path, dtype=torch.float32).to(device).eval()
+    src = dict(pretrained_model_name_or_path=MODEL, revision=REVISION) if step == 0 else dict(pretrained_model_name_or_path=path)
+    model = GPTNeoXForCausalLM.from_pretrained(**src, dtype=torch.float32).to(device).eval()
     tok = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
     params = list(model.parameters())
     sketch = CountSketch(model, k=K, seed=SEED, device=device)
@@ -88,7 +92,7 @@ def flechas(step, device, wait):
     for t in TRAIN:      # dirección de Adam, igual que h3t_flechas_adam.py
         t0 = time.time()
         data = np.load(DATA / f"{t}_train.npy")
-        rng = np.random.default_rng(SEED)
+        rng = np.random.default_rng(SEMILLA)
         order = np.concatenate([rng.permutation(len(data)) for _ in range(-(-N_BATCH * BATCH // len(data)))])[:N_BATCH * BATCH]
         m = [torch.zeros_like(p) for p in params]
         v = [torch.zeros_like(p) for p in params]
@@ -126,6 +130,7 @@ if __name__ == "__main__":
     ap.add_argument("--entrenar", action="store_true")
     ap.add_argument("--flechas", type=int, nargs="*", default=[])
     ap.add_argument("--esperar", action="store_true")
+    ap.add_argument("--semilla", type=int, default=0)
     ap.add_argument("--n-seqs", type=int, default=N_SEQS, help="solo para pruebas")
     ap.add_argument("--n-batch", type=int, default=N_BATCH, help="solo para pruebas")
     ap.add_argument("--model", default=MODEL, help="solo para pruebas")
@@ -134,7 +139,7 @@ if __name__ == "__main__":
     ap.add_argument("--out", default=str(OUT), help="solo para pruebas")
     ap.add_argument("--ckpt", default=str(CKPT), help="solo para pruebas")
     a = ap.parse_args()
-    N_SEQS, N_BATCH, MODEL, PASOS, MAX_EX = a.n_seqs, a.n_batch, a.model, a.pasos, a.max_ex
+    N_SEQS, N_BATCH, MODEL, PASOS, MAX_EX, SEMILLA = a.n_seqs, a.n_batch, a.model, a.pasos, a.max_ex, a.semilla
     OUT, CKPT = Path(a.out), Path(a.ckpt)
     device = "cuda" if torch.cuda.is_available() else "cpu"
     if a.entrenar:

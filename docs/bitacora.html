@@ -211,6 +211,9 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <li><div class="date">30/11</div><div class="rail"><span class="dot mid"></span></div><div class="body">
       <div class="head"><h3>Recalcular las flechas durante el entrenamiento</h3><span class="chip mid">A MEDIAS</span></div>
       <p>Hicimos un solo entrenamiento con las 6 tareas mezcladas y recalculamos las flechas en 5 momentos. Sumándolas, la predicción con pasos grandes sube de 0,13 a 0,32 y de 0,22 a 0,43. Con mezcla le gana a contar palabras (0,43 contra 0,30); sin mezcla empata (0,32 contra 0,33). Cada momento por separado da números muy distintos: es frágil.</p></div></li>
+    <li><div class="date">01/12</div><div class="rail"><span class="dot mid"></span></div><div class="body">
+      <div class="head"><h3>Repetir la trayectoria con otra semilla</h3><span class="chip mid">POR POCO</span></div>
+      <p>Mismo experimento con otro orden de datos y otros lotes. Con mezcla vuelve a ganarle a contar palabras, pero apenas (0,32 contra 0,30): el 0,43 de la primera vez fue en parte suerte. Sumando las dos corridas da 0,42. Aprendimos algo más: solo cambiar los lotes con que se calculan las flechas mueve el resultado tanto como las diferencias que medimos con pasos grandes.</p></div></li>
   </ol>
 </section>
 
@@ -299,8 +302,8 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
         <rect x="300" y="394" width="96" height="14" fill="var(--bad)"/><text x="402" y="405">0,32</text>
         <rect x="300" y="410" width="99" height="12" fill="var(--muted)" opacity="0.45"/><text x="405" y="420">0,33</text>
         <!-- fila 8 -->
-        <text x="10" y="464" class="lbl">1e-5 + mezcla, recalculadas</text><text x="10" y="480">160M · 30/11</text>
-        <rect x="300" y="454" width="130" height="14" fill="var(--good)"/><text x="436" y="465">0,43 ✓</text>
+        <text x="10" y="464" class="lbl">1e-5 + mezcla, recalculadas</text><text x="10" y="480">160M · 2 semillas</text>
+        <rect x="300" y="454" width="130" height="14" fill="var(--good)"/><text x="436" y="465">0,43 / 0,32 ✓</text>
         <rect x="300" y="470" width="90" height="12" fill="var(--muted)" opacity="0.45"/><text x="396" y="480">0,30</text>
       </svg>
     </div>
@@ -310,7 +313,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
       <span><span class="sw" style="background:var(--bad)"></span>flechas, no predice</span>
       <span><span class="sw" style="background:var(--muted);opacity:.45"></span>control: palabras compartidas</span>
     </div>
-    <p class="callout">Con pasos chicos las flechas crudas le ganaban al control por poco (0,39 contra 0,31; 0,43 contra 0,39). Corregidas por Adam le ganan con margen (0,63 y 0,65). Con pasos grandes hay que recalcular las flechas durante el entrenamiento: así le ganan al control con mezcla (0,43 contra 0,30) y empatan sin mezcla.</p>
+    <p class="callout">Con pasos chicos las flechas crudas le ganaban al control por poco (0,39 contra 0,31; 0,43 contra 0,39). Corregidas por Adam le ganan con margen (0,63 y 0,65). Con pasos grandes hay que recalcular las flechas durante el entrenamiento: así le ganan al control con mezcla (0,43 y 0,32 en dos semillas, contra 0,30) y empatan sin mezcla.</p>
   </div>
 </section>
 
@@ -367,7 +370,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <p><strong>Lo que podemos afirmar:</strong> con pasos chicos, la dirección en que cada tarea empuja al modelo predice qué tarea ayuda a cuál, en dos tamaños de modelo, y capta algo más que el parecido de palabras.</p>
     <p><strong>Y ahora también:</strong> si las flechas se calculan como las usa Adam, predicen bastante mejor (0,63 y 0,65) y le ganan con margen a contar palabras.</p>
     <p><strong>Lo que no:</strong> que sirva cuando el modelo aprende de verdad (pasos grandes). Además son 6 tareas de entrenamiento: pocos puntos por examen.</p>
-    <p><strong>Probado:</strong> las flechas de Adam con pasos grandes, medidas solo en el original, no le ganan a contar palabras. Recalculándolas en 5 momentos de un entrenamiento común sí le ganan con mezcla (0,43) y empatan sin mezcla (0,32). Confirma que el problema era que el modelo se aleja, pero el resultado es frágil.</p>
+    <p><strong>Probado:</strong> las flechas de Adam con pasos grandes, medidas solo en el original, no le ganan a contar palabras. Recalculándolas en 5 momentos de un entrenamiento común sí le ganan con mezcla (0,43, y 0,32 al repetir con otra semilla) y empatan sin mezcla. Confirma que el problema era que el modelo se aleja, pero la ventaja con pasos grandes es chica y del tamaño del ruido.</p>
     <p><strong>Ideas en fila</strong> (de la lectura de papers): medir en qué tamaño de paso se rompe la predicción; entrenar con LoRA, que olvida menos; comparar contra un control más fuerte que el conteo de palabras.</p>
   </div>
 </section>

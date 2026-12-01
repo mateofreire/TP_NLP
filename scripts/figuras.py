@@ -9,7 +9,7 @@ Salida en figuras/:
     3_matriz_efectos.png  efecto de entrenar con cada tarea sobre cada tarea (160M, tasa 1e-7)
     4_por_tarea.png       Spearman por tarea evaluada: predicción cruda contra Adam
     5_resumen.png         Spearman medio de cada predicción en cada régimen
-    6_trayectoria.png     tasa 1e-5: flechas recalculadas en cada punto de una corrida de referencia y su suma
+    6_trayectoria.png     tasa 1e-5: flechas recalculadas en cada punto de una corrida de referencia y su suma (2 semillas)
 """
 import json
 import sys
@@ -194,31 +194,30 @@ def resumen():
 
 
 def trayectoria():
-    d = json.loads((R / "h3t_trayectoria/resumen.json").read_text())
+    runs = [("semilla 0", json.loads((R / "h3t_trayectoria/resumen.json").read_text()), GRAY, BLUE),
+            ("semilla 1", json.loads((R / "h3t_trayectoria_s1/resumen.json").read_text()), AQUA, "#174a8c")]
     pasos = [0, 25, 50, 75, 102]
-    fig, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.2), sharey=True)
     for ax, (key, title) in zip(axes, [("1e-5 sin mezcla", "tasa 1e-5"), ("1e-5 con mezcla", "tasa 1e-5 + texto general")]):
-        r = d[key]
-        ys = [r[f"solo paso {k}"]["rho medio"] for k in pasos]
-        ps = [r[f"solo paso {k}"]["p"] for k in pasos]
-        ax.plot(pasos, ys, color=GRAY, marker="o", markersize=8, label="flechas de un solo punto")
-        for x, y, p in zip(pasos, ys, ps):
-            if p >= 0.05:
-                ax.text(x, y - 0.045, "n.s.", ha="center", fontsize=8, color=INK2)
-        t, ng = r["trayectoria"]["rho medio"], r["n-gramas"]["rho medio"]
-        ax.axhline(t, color=BLUE, linewidth=2, label=f"suma de los 5 puntos ({t:.2f})")
-        ax.axhline(ng, color=ORANGE, linewidth=2, linestyle="--", label=f"n-gramas ({ng:.2f})")
+        for lab, d, col, colsum in runs:
+            r = d[key]
+            ys = [r[f"solo paso {k}"]["rho medio"] for k in pasos]
+            ax.plot(pasos, ys, color=col, marker="o", markersize=8, label=f"un solo punto, {lab}")
+            t = r["trayectoria"]["rho medio"]
+            ax.axhline(t, color=colsum, linewidth=2, label=f"suma de los 5 puntos, {lab}")
+        ng = runs[0][1][key]["n-gramas"]["rho medio"]
+        ax.axhline(ng, color=ORANGE, linewidth=2, linestyle="--", label="n-gramas")
         ax.set_title(title, loc="left", color=INK2, fontsize=10)
         ax.set_xticks(pasos)
         ax.set_ylim(-0.05, 0.6)
     axes[0].set_ylabel("Spearman medio por tarea evaluada")
     fig.supxlabel("paso de la corrida de referencia donde se calculan las flechas (0 = modelo original)", fontsize=10)
-    axes[1].legend(loc="upper right", fontsize=8.5)
-    fig.suptitle("Recalcular las flechas durante el entrenamiento recupera la predicción con pasos grandes, pero de forma irregular",
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=3, fontsize=8.5, bbox_to_anchor=(0.5, -0.13), frameon=False)
+    fig.suptitle("Recalcular las flechas durante el entrenamiento ayuda con pasos grandes, pero cada punto es ruidoso",
                  x=0.01, y=1.04, ha="left", fontweight="bold")
     fig.savefig(OUT / "6_trayectoria.png")
     plt.close(fig)
-
 
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)

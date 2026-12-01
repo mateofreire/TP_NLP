@@ -1555,3 +1555,63 @@ punto por separado da números muy distintos, sin mezcla no supera a n-gramas y 
 PubMedQA se cae. Con pasos grandes la geometría aporta algo propio (parcial 0,37–0,48),
 pero no alcanza para decir que predice mejor que el parecido de vocabulario en todos los
 casos.
+
+## Réplica de la trayectoria común con otra semilla (declarado el 2026-12-01, antes de correr)
+
+Pregunta: el único resultado positivo con pasos grandes (0,43 con mezcla) viene de una sola
+corrida, y cada punto por separado dio números muy distintos (0,07 a 0,45). ¿Se repite con
+otra semilla, o fue suerte?
+
+**Diseño.** Igual que "Flechas sobre una trayectoria común", cambiando solo la semilla 0 por
+la 1 en: el orden y la elección de las secuencias de la corrida de referencia, la semilla
+de torch al entrenar y los 20 lotes con que se estima la dirección de Adam (también en el
+punto 0, que ahora se recalcula). El CountSketch sigue con semilla 0, así que las flechas
+son comparables entre las dos corridas. Salida: `results/h3t_trayectoria_s1/`.
+
+**Criterio principal** (mismo test y mismo umbral que el original):
+- **Se replica**: con mezcla, ρ(P_tray) con p < 0,05 y por encima de n-gramas (0,30).
+- **No se replica**: no cumple eso.
+Sin mezcla se reporta igual (en el original empató con n-gramas).
+
+**Secundarios.** (1) ρ de cada punto solo: si el punto 50 vuelve a caer, los saltos son del
+modelo y no del ruido de los lotes. (2) Correlación entre las dos semillas de la
+predicción P_tray (entradas de la tabla 6 × 10). (3) Suma de los 10 puntos de las dos
+corridas. (4) Parcial descontando n-gramas.
+
+## Réplica de la trayectoria común con otra semilla — resultado
+
+Corrida en Kaggle (~2 h). Pérdida de entrenamiento 3,31 → 2,57. Salida:
+`results/h3t_trayectoria_s1/` (`resumen.json` y `comparacion.json`).
+
+| Predicción | Semilla 0, sin mezcla | Semilla 1, sin mezcla | Semilla 0, con mezcla | Semilla 1, con mezcla |
+|---|---|---|---|---|
+| Adam en el original (k = 0) | 0,13 | 0,21 | 0,22 | 0,28 (p = 0,03) |
+| **Trayectoria** | 0,32 (p = 0,016) | 0,28 (p = 0,03) | 0,43 (p = 0,002) | **0,32 (p = 0,017)** |
+| n-gramas | 0,33 | 0,33 | 0,30 | 0,30 |
+
+**Veredicto: se replica**, por poco. Con mezcla la trayectoria vuelve a ser significativa y
+supera a n-gramas (0,32 contra 0,30). Sin mezcla vuelve a no superarlos (0,28 contra 0,33).
+
+Secundarios:
+1. **Cada punto solo** (k = 25, 50, 75, 102): sin mezcla 0,04 / 0,32 / 0,36 / 0,37; con
+   mezcla 0,15 / 0,20 / 0,26 / 0,30. El patrón no se parece al de la semilla 0 (ahí el punto
+   50 era el peor y el 25 el mejor). Los saltos entre puntos son ruido de la corrida y de
+   los lotes, no una propiedad del modelo en ese momento.
+2. **Spearman entre las predicciones de las dos semillas**: 0,86. La tabla de predicción
+   es bastante estable; lo que se mueve es su orden fino dentro de cada columna.
+3. **Suma de los 10 puntos (dos semillas)**: 0,34 (p = 0,011) sin mezcla y 0,42
+   (p = 0,003) con mezcla.
+4. **Parcial descontando n-gramas**: 0,38 y 0,42 (semilla 0: 0,37 y 0,48).
+
+Un dato no previsto pero importante: **la predicción de Adam en el original también depende
+de la semilla**. Solo cambiar los 20 lotes con que se estima m/√v mueve ρ de 0,13 a 0,21
+(sin mezcla) y de 0,22 a 0,28 (con mezcla); las flechas de las dos semillas tienen coseno
+0,98. Por eso la ganancia de la trayectoria sobre el original se achica con la semilla 1
+(+0,07 [0,04; 0,14] y +0,04 [−0,03; 0,12]; con mezcla el IC cruza el cero).
+
+Lectura: la trayectoria común con mezcla predice un poco mejor que n-gramas en las dos
+semillas, pero el 0,43 de la primera corrida fue en parte suerte; el valor razonable está
+entre 0,32 y 0,43 (0,42 sumando las dos). La geometría sigue aportando algo propio
+(parcial ~0,4). El ruido de estimar la dirección de Adam con 20 lotes es del mismo orden que
+las diferencias que estamos midiendo con tasa 1e-5; con tasa 1e-7 (0,63–0,65) las
+diferencias son mucho más grandes que ese ruido.

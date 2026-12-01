@@ -1,7 +1,7 @@
 """Análisis de las flechas sobre una trayectoria común (ver EXPERIMENTOS.md). Sin GPU.
 
 Uso:
-    python scripts/analyze_trayectoria.py
+    python scripts/analyze_trayectoria.py [carpeta]   # por defecto results/h3t_trayectoria
 
 P_tray[A, B] = suma sobre los puntos k de <dirección de Adam de A, flecha de evaluación de B>,
 contra los efectos medidos con tasa 1e-5 (sin y con mezcla). Salida:
@@ -20,13 +20,13 @@ from scripts.analyze_h3t import TRAIN, rho, within_column_test  # noqa: E402
 from scripts.geometria_vs_ngramas import NGRAMS, N_BOOT, col_mean, partial, per_example  # noqa: E402
 from src.tasks import TASKS  # noqa: E402
 
-OUT = Path("results/h3t_trayectoria")
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("results/h3t_trayectoria")
 PASOS = [0, 25, 50, 75, 102]
 SETS = {"1e-5 sin mezcla": (Path("results/h3t"), 0.33), "1e-5 con mezcla": (Path("results/h3t_mezcla"), 0.30)}
 
 
 def arrows(k):
-    if k == 0:
+    if k == 0 and not (OUT / "flechas_0.npz").exists():
         a, e = np.load("results/h3t_adam/160m/flechas_adam.npz"), np.load("results/h3t/flechas.npz")
         return {**{f"adam:{t}": a[f"adam:{t}"] for t in TRAIN}, **{f"evaluar:{b}": e[f"evaluar:{b}"] for b in TASKS}}
     return dict(np.load(OUT / f"flechas_{k}.npz"))
@@ -41,7 +41,8 @@ if __name__ == "__main__":
     dot = {k: table(lambda t, b, k=k: float(F[k][f"adam:{t}"] @ F[k][f"evaluar:{b}"])) for k in PASOS}
     cos = {k: table(lambda t, b, k=k: float(F[k][f"adam:{t}"] @ F[k][f"evaluar:{b}"] / np.linalg.norm(F[k][f"adam:{t}"])
                                             / np.linalg.norm(F[k][f"evaluar:{b}"]))) for k in PASOS}
-    assert np.allclose(dot[0].values, load(Path("results/h3t_adam/160m/prediccion_adam.csv")).values, rtol=1e-4)
+    if not (OUT / "flechas_0.npz").exists():
+        assert np.allclose(dot[0].values, load(Path("results/h3t_adam/160m/prediccion_adam.csv")).values, rtol=1e-4)
     preds = {"trayectoria": sum(dot.values()), "trayectoria coseno": sum(cos.values()),
              **{f"solo paso {k}": dot[k] for k in PASOS}, "n-gramas": load(NGRAMS)}
     preds["trayectoria"].to_csv(OUT / "prediccion_trayectoria.csv")
