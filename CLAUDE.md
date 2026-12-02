@@ -7,12 +7,14 @@ al entrenar? Todo está en español.
 ## Por dónde empezar
 
 1. Esta guía (estado y mapa).
-2. [EXPERIMENTOS.md](EXPERIMENTOS.md): registro cronológico. Regla del proyecto: **antes de
+2. `notebooks/`, numerados en orden de lectura (1–7): la historia completa, sin GPU.
+3. [EXPERIMENTOS.md](EXPERIMENTOS.md): registro cronológico. Regla del proyecto: **antes de
    correr cada experimento se escribe ahí qué resultado cuenta como éxito**; los
    resultados se agregan después en una sección aparte, sin cambiar el criterio.
-3. [README.md](README.md): instalar y correr (`python -m tp_research run configs/<x>.yaml`).
-4. [SPEC.md](SPEC.md): diseño original (H1–H3 con subdominios).
-5. [LITERATURA.md](LITERATURA.md): papers relacionados, qué explican de nuestros
+4. [README.md](README.md): instalar y correr (`python -m tp_research run configs/<x>.yaml`).
+5. [SPEC.md](SPEC.md): receta de todo el trabajo (fases, configs, criterios, resultados y
+   trampas conocidas).
+6. [LITERATURA.md](LITERATURA.md): papers relacionados, qué explican de nuestros
    resultados y caminos sin probar (A–F).
 
 ## Estado de las hipótesis
@@ -72,7 +74,11 @@ de Adam con 20 lotes es del mismo tamaño que las diferencias con tasa 1e-5.
   trayectoria común (`train(..., on_step=...)` en `src/entrenamiento.py` guarda los puntos).
 - `trayectoria.py --semilla`, `analyze_trayectoria.py <carpeta>` y
   `scripts/compare_trayectoria_semillas.py`: réplica con semilla 1.
-- `scripts/figuras.py`: figuras del informe en `figuras/` (sin GPU).
+- `scripts/figuras.py`: figuras del informe en `figuras/` (sin GPU). `7_conclusion.png` es la
+  figura del resultado principal (la misma del final del notebook 7).
+- `notebooks/1_…` a `7_…`: la historia en orden. 1–3: fase de subdominios; 4–7: enfoque nuevo
+  (cambio de enfoque, cordura, H3 entre tareas, Adam y trayectoria). Solo leen `results/`
+  (el 3 escribe además `results/h3*/` y `results/h3_comparacion/`).
 - `scripts/*cordura*.py`: chequeos de cordura (`--out` elige la carpeta de resultados).
 - `gate.py --answer-only`: pérdida solo en la respuesta (`answer_labels` en `src/entrenamiento.py`).
 - `tp_research/`: el comando único. `configs/`: un archivo por experimento.
@@ -83,8 +89,9 @@ de Adam con 20 lotes es del mismo tamaño que las diferencias con tasa 1e-5.
 - `task_sets_v1/`, `task_sets/` (v2): versiones anteriores de las tareas.
 - `src/h3.py`, `src/h3_segundo.py`, `src/h3_train.py`, `scripts/train_h3*.py`,
   `*_h3_segundo.py`, `*_h3_50m.py`: las tres H3 con subdominios.
-- `results/gate_opciones_visibles/`: el gate con un formato de prompt descartado.
-- `PROPUESTA_ISSUE4.md`: propuesta inicial de cambios por el issue #4; ya implementada.
+- Borrado en la limpieza del 2026-12-02 (queda en el historial de git): `PROPUESTA_ISSUE4.md`,
+  `results/gate_opciones_visibles/`, `results/h2_opciones/` y sus scripts, `kaggle_smoke/`,
+  `exploratorio_h3_segundo.py`, `requirements.txt` (se usa `uv`) y `docs/bitacora.html`.
 
 ## Datos
 

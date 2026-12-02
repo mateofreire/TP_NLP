@@ -25,7 +25,7 @@ mitad identifica a su propio dominio en el 100% de las particiones.
 recortaba cada documento largo en su comienzo. La segunda (2026-11-10) es la **final**:
 se rehízo con ventanas al azar, por el cambio B declarado para el segundo experimento de
 H2 (ver más abajo), y es la que está en `results/h1/` y en el notebook
-`h1_representatividad.ipynb`. Las dos cumplen el criterio.
+`1_h1_representatividad.ipynb`. Las dos cumplen el criterio.
 
 | Subdominio | Entre mitades (media / peor) | Contra otros (mejor) | Identificación |
 |---|---|---|---|
@@ -1615,3 +1615,29 @@ entre 0,32 y 0,43 (0,42 sumando las dos). La geometría sigue aportando algo pro
 (parcial ~0,4). El ruido de estimar la dirección de Adam con 20 lotes es del mismo orden que
 las diferencias que estamos midiendo con tasa 1e-5; con tasa 1e-7 (0,63–0,65) las
 diferencias son mucho más grandes que ese ruido.
+
+## Limpieza del repositorio para la entrega (2026-12-02)
+
+No cambia ningún resultado. Ordena el repo para que se lea como una historia.
+
+- **Notebooks numerados en orden de lectura:** `1_h1_representatividad`, `2_h2_alineacion`,
+  `3_h3_subdominios` (antes `h3_transferencia`) y cuatro nuevos para el enfoque nuevo:
+  `4_cambio_de_enfoque`, `5_cordura`, `6_entre_tareas`, `7_adam_y_trayectoria`. Los nuevos solo
+  leen `results/`, recalculan los números principales con las funciones de los scripts y los
+  comparan con lo guardado (coinciden).
+- **Figura del resultado principal:** `figuras/7_conclusion.png` (`scripts/figuras.py`,
+  función `conclusion`; la misma figura cierra el notebook 7). Cada predicción en cada
+  régimen con IC 95% por bootstrap de las preguntas evaluadas (1000 remuestreos, los mismos
+  para todas las predicciones de un régimen) y la banda del 95% de la nula por permutación
+  dentro de columnas (−0,30 a 0,30). Con tasa 1e-7, el IC de Adam (160M [0,60; 0,70], 410M
+  [0,56; 0,72]) no se superpone con los de n-gramas ni gradiente crudo. El IC solo mide el
+  ruido de las preguntas evaluadas, no el de estimar Adam con 20 lotes. Análisis hecho
+  después de ver los resultados: es una presentación, no una prueba nueva.
+- **Borrado** (queda en el historial de git): `PROPUESTA_ISSUE4.md` (ya implementada),
+  `results/gate_opciones_visibles/` (formato descartado), `results/h2_opciones/` con
+  `scripts/exploratorio_h2_opciones.py` y `scripts/kaggle_h2_opciones/` (exploración previa al
+  issue #4), `scripts/exploratorio_h3_segundo.py`, `scripts/kaggle_smoke/` (prueba de humo),
+  `requirements.txt` (desactualizado; se instala con `uv`) y `docs/bitacora.html` (repetía esta
+  bitácora).
+- `README.md` pasa a ser la puerta de entrada (resultado, figura, orden de lectura) y `SPEC.md`
+  describe todo el trabajo, no solo la fase de subdominios.

@@ -10,6 +10,8 @@ Salida en figuras/:
     4_por_tarea.png       Spearman por tarea evaluada: predicción cruda contra Adam
     5_resumen.png         Spearman medio de cada predicción en cada régimen
     6_trayectoria.png     tasa 1e-5: flechas recalculadas en cada punto de una corrida de referencia y su suma (2 semillas)
+    7_conclusion.png      resultado principal: cada predicción en cada régimen, con IC 95% (bootstrap de
+                          preguntas evaluadas) y la banda de lo que da el azar (misma figura que el notebook 7)
 """
 import json
 import sys
@@ -219,8 +221,95 @@ def trayectoria():
     fig.savefig(OUT / "6_trayectoria.png")
     plt.close(fig)
 
+
+def conclusion(n_boot=1000, seed=0):
+    from scipy.stats import rankdata, spearmanr
+    from scripts.geometria_vs_ngramas import per_example
+
+    def load(p):
+        return pd.read_csv(p, index_col=0).loc[TRAIN, TASKS]
+
+    def filas(b):
+        return [i for i, a in enumerate(TRAIN) if a != b]
+
+    def rho_medio(P, E):
+        return float(np.mean([spearmanr(P.values[filas(b), j], E.values[filas(b), j]).statistic
+                              for j, b in enumerate(TASKS)]))
+
+    def rho_boot(P, d, idx):
+        out = []
+        for j, b in enumerate(TASKS):
+            r = filas(b)
+            Eb = d[b][r][:, idx[b]].mean(axis=2).T
+            rp = rankdata(P.values[r, j]); rp = (rp - rp.mean()) / rp.std()
+            re = rankdata(Eb, axis=1); re = (re - re.mean(1, keepdims=True)) / re.std(1, keepdims=True)
+            out.append((re * rp).mean(axis=1))
+        return np.mean(out, axis=0)
+
+    ng = load(R / "h3t/prediccion_ngramas.csv")
+    tray = load(R / "h3t_trayectoria/prediccion_trayectoria.csv") + load(R / "h3t_trayectoria_s1/prediccion_trayectoria.csv")
+    regimenes = [
+        ("Pythia-160M · tasa 1e-7", "h3t_lr1e-07", [("n-gramas", ng), ("gradiente crudo", load(R / "h3t/prediccion.csv")),
+                                                    ("dirección de Adam", load(R / "h3t_adam/160m/prediccion_adam.csv"))]),
+        ("Pythia-410M · tasa 1e-7", "h3t_410m", [("n-gramas", ng), ("gradiente crudo", load(R / "h3t_410m/prediccion.csv")),
+                                                 ("dirección de Adam", load(R / "h3t_adam/410m/prediccion_adam.csv"))]),
+        ("Pythia-160M · tasa 1e-5", "h3t", [("n-gramas", ng), ("gradiente crudo", load(R / "h3t/prediccion.csv")),
+                                            ("dirección de Adam", load(R / "h3t_adam/160m/prediccion_adam.csv")),
+                                            ("Adam en la trayectoria", tray)]),
+        ("Pythia-160M · tasa 1e-5 + texto general", "h3t_mezcla",
+         [("n-gramas", ng), ("gradiente crudo", load(R / "h3t/prediccion.csv")),
+          ("dirección de Adam", load(R / "h3t_adam/160m/prediccion_adam.csv")), ("Adam en la trayectoria", tray)]),
+    ]
+    color = {"n-gramas": ORANGE, "gradiente crudo": GRAY, "dirección de Adam": BLUE, "Adam en la trayectoria": AQUA}
+    rng = np.random.default_rng(seed)
+    res = {}
+    for nombre, carpeta, preds in regimenes:
+        d, E = per_example(R / carpeta), load(R / carpeta / "efecto.csv")
+        idx = {b: rng.integers(0, d[b].shape[1], (n_boot, d[b].shape[1])) for b in TASKS}
+        for pn, P in preds:
+            bo = rho_boot(P, d, idx)
+            res[(nombre, pn)] = (rho_medio(P, E), *np.percentile(bo, [2.5, 97.5]))
+    E0 = load(R / "h3t_lr1e-07/efecto.csv")
+    nula = [rho_medio(pd.DataFrame(np.column_stack([rng.permutation(E0.values[:, j]) for j in range(len(TASKS))]),
+                                   index=TRAIN, columns=TASKS), E0) for _ in range(2000)]
+    azar = np.percentile(nula, [2.5, 97.5])
+
+    fig, ax = plt.subplots(figsize=(10.5, 6.6))
+    y, ticks, labels, grupos = 0, [], [], []
+    for nombre, _, preds in regimenes:
+        y0 = y
+        for pn, _ in preds:
+            r, lo, hi = res[(nombre, pn)]
+            main = pn == "dirección de Adam" and "1e-7" in nombre
+            ax.plot([lo, hi], [y, y], color=color[pn], lw=2.5, solid_capstyle="round", zorder=2)
+            ax.scatter(r, y, s=110 if main else 60, color=color[pn], zorder=3, edgecolor="white", linewidth=1)
+            ax.text(hi + 0.015, y, f"{r:.2f}", va="center", fontsize=9, fontweight="bold" if main else "normal", color=INK)
+            ticks.append(y); labels.append(pn); y -= 1
+        grupos.append((nombre, y0, y + 1)); y -= 0.9
+    ax.axvspan(*azar, color=GRID, alpha=0.9, zorder=0)
+    ax.text(np.mean(azar), y + 0.75, "lo que da el azar (95%)", ha="center", va="bottom", fontsize=8.5, color=INK2)
+    ax.axvline(0, color=INK2, lw=0.8)
+    ax.set_yticks(ticks, labels); ax.grid(axis="y", visible=False)
+    for nombre, ya, _ in grupos:
+        ax.text(-0.43, ya + 0.55, nombre, fontsize=10, fontweight="bold", color=INK, va="bottom")
+    ax.axhline(grupos[1][2] - 0.6, color=INK2, lw=0.8, ls=":")
+    ax.text(0.99, grupos[0][1] + 0.55, "pasos chicos: la teoría de primer orden vale", ha="right", va="bottom",
+            fontsize=9, color=BLUE, transform=ax.get_yaxis_transform())
+    ax.text(0.99, grupos[2][1] + 0.55, "pasos grandes: el modelo se aleja del punto de partida", ha="right",
+            va="bottom", fontsize=9, color=INK2, transform=ax.get_yaxis_transform())
+    ax.set_xlim(-0.45, 0.95); ax.set_ylim(y + 0.5, 1.9)
+    ax.set_xlabel("ρ medio por tarea evaluada entre predicción y efecto real   (0 = azar, 1 = orden perfecto)")
+    fig.suptitle("Con pasos chicos, la dirección de Adam predice qué tarea ayuda a cuál (ρ ≈ 0,64)\n"
+                 "y le gana con margen a contar palabras compartidas; con pasos grandes, no alcanza",
+                 x=0.01, y=1.01, ha="left", fontweight="bold", fontsize=12)
+    ax.set_title("Barras: intervalo del 95% por bootstrap de las preguntas evaluadas. "
+                 "Trayectoria: suma de las dos semillas.", loc="left", fontsize=8.5, color=INK2)
+    fig.savefig(OUT / "7_conclusion.png")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
-    for f in (curvas, aprender_olvidar, matriz, por_tarea, resumen, trayectoria):
+    for f in (curvas, aprender_olvidar, matriz, por_tarea, resumen, trayectoria, conclusion):
         f()
         print("listo:", f.__name__, flush=True)
