@@ -1,0 +1,1008 @@
+{
+ "160M 1e-7": {
+  "adam": {
+   "ganancia media": 0.867694170595653,
+   "p": 4.999750012499375e-05,
+   "elige la mejor": "7/10",
+   "aciertos medios de la elegida": 0.005725650902931463,
+   "por tarea": {
+    "sciq": {
+     "elegida": "pubmedqa",
+     "mejor": "pubmedqa",
+     "ganancia": 1.0,
+     "aciertos de la elegida": -0.0040000000000000036
+    },
+    "arc_easy": {
+     "elegida": "sciq",
+     "mejor": "sciq",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.014000000000000012
+    },
+    "pubmedqa": {
+     "elegida": "sciq",
+     "mejor": "sciq",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.004016064257028162
+    },
+    "medmcqa": {
+     "elegida": "hellaswag",
+     "mejor": "pubmedqa",
+     "ganancia": 0.8576987342795903,
+     "aciertos de la elegida": -0.0040000000000000036
+    },
+    "gsm8k": {
+     "elegida": "aqua_rat",
+     "mejor": "aqua_rat",
+     "ganancia": 1.0
+    },
+    "aqua_rat": {
+     "elegida": "gsm8k",
+     "mejor": "gsm8k",
+     "ganancia": 1.0,
+     "aciertos de la elegida": -0.007936507936507964
+    },
+    "humaneval": {
+     "elegida": "sciq",
+     "mejor": "aqua_rat",
+     "ganancia": -0.13608514882939007
+    },
+    "mbpp": {
+     "elegida": "aqua_rat",
+     "mejor": "aqua_rat",
+     "ganancia": 1.0
+    },
+    "hellaswag": {
+     "elegida": "gsm8k",
+     "mejor": "sciq",
+     "ganancia": 0.9553281205063305,
+     "aciertos de la elegida": 0.0
+    },
+    "lambada": {
+     "elegida": "gsm8k",
+     "mejor": "gsm8k",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.038000000000000034
+    }
+   }
+  },
+  "cruda": {
+   "ganancia media": 0.5166569215510114,
+   "p": 0.0073496325183740815,
+   "elige la mejor": "5/10",
+   "aciertos medios de la elegida": 0.0022867524519848176,
+   "por tarea": {
+    "sciq": {
+     "elegida": "medmcqa",
+     "mejor": "pubmedqa",
+     "ganancia": -0.49875061892835826,
+     "aciertos de la elegida": -0.010000000000000009
+    },
+    "arc_easy": {
+     "elegida": "sciq",
+     "mejor": "sciq",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.014000000000000012
+    },
+    "pubmedqa": {
+     "elegida": "gsm8k",
+     "mejor": "sciq",
+     "ganancia": -1.0136452134586982,
+     "aciertos de la elegida": -0.014056224899598346
+    },
+    "medmcqa": {
+     "elegida": "hellaswag",
+     "mejor": "pubmedqa",
+     "ganancia": 0.8576987342795903,
+     "aciertos de la elegida": -0.0040000000000000036
+    },
+    "gsm8k": {
+     "elegida": "aqua_rat",
+     "mejor": "aqua_rat",
+     "ganancia": 1.0
+    },
+    "aqua_rat": {
+     "elegida": "gsm8k",
+     "mejor": "gsm8k",
+     "ganancia": 1.0,
+     "aciertos de la elegida": -0.007936507936507964
+    },
+    "humaneval": {
+     "elegida": "aqua_rat",
+     "mejor": "aqua_rat",
+     "ganancia": 1.0
+    },
+    "mbpp": {
+     "elegida": "gsm8k",
+     "mejor": "aqua_rat",
+     "ganancia": -0.13406180688875033
+    },
+    "hellaswag": {
+     "elegida": "gsm8k",
+     "mejor": "sciq",
+     "ganancia": 0.9553281205063305,
+     "aciertos de la elegida": 0.0
+    },
+    "lambada": {
+     "elegida": "gsm8k",
+     "mejor": "gsm8k",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.038000000000000034
+    }
+   }
+  },
+  "n-gramas": {
+   "ganancia media": 0.7026872137684606,
+   "p": 0.00034998250087495624,
+   "elige la mejor": "7/10",
+   "aciertos medios de la elegida": 0.0017233560090702935,
+   "por tarea": {
+    "sciq": {
+     "elegida": "hellaswag",
+     "mejor": "pubmedqa",
+     "ganancia": -0.1585071279073623,
+     "aciertos de la elegida": -0.01200000000000001
+    },
+    "arc_easy": {
+     "elegida": "sciq",
+     "mejor": "sciq",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.014000000000000012
+    },
+    "pubmedqa": {
+     "elegida": "medmcqa",
+     "mejor": "sciq",
+     "ganancia": 0.1357642752761304,
+     "aciertos de la elegida": 0.0
+    },
+    "medmcqa": {
+     "elegida": "pubmedqa",
+     "mejor": "pubmedqa",
+     "ganancia": 1.0,
+     "aciertos de la elegida": -0.01200000000000001
+    },
+    "gsm8k": {
+     "elegida": "aqua_rat",
+     "mejor": "aqua_rat",
+     "ganancia": 1.0
+    },
+    "aqua_rat": {
+     "elegida": "gsm8k",
+     "mejor": "gsm8k",
+     "ganancia": 1.0,
+     "aciertos de la elegida": -0.007936507936507964
+    },
+    "humaneval": {
+     "elegida": "aqua_rat",
+     "mejor": "aqua_rat",
+     "ganancia": 1.0
+    },
+    "mbpp": {
+     "elegida": "aqua_rat",
+     "mejor": "aqua_rat",
+     "ganancia": 1.0
+    },
+    "hellaswag": {
+     "elegida": "sciq",
+     "mejor": "sciq",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.01200000000000001
+    },
+    "lambada": {
+     "elegida": "hellaswag",
+     "mejor": "gsm8k",
+     "ganancia": 0.049614990315837125,
+     "aciertos de la elegida": 0.018000000000000016
+    }
+   }
+  },
+  "referencia aciertos": {
+   "mejor por pérdida": 0.0062970794743600345,
+   "al azar": 0.00014579132857962484
+  }
+ },
+ "160M 1e-6": {
+  "adam": {
+   "ganancia media": 0.5574279163325393,
+   "p": 0.0032998350082495873,
+   "elige la mejor": "5/10",
+   "aciertos medios de la elegida": -0.005783241810780548,
+   "por tarea": {
+    "sciq": {
+     "elegida": "pubmedqa",
+     "mejor": "pubmedqa",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.019999999999999907
+    },
+    "arc_easy": {
+     "elegida": "sciq",
+     "mejor": "sciq",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.03799999999999998
+    },
+    "pubmedqa": {
+     "elegida": "sciq",
+     "mejor": "hellaswag",
+     "ganancia": 0.13618018663668952,
+     "aciertos de la elegida": -0.1365461847389558
+    },
+    "medmcqa": {
+     "elegida": "hellaswag",
+     "mejor": "pubmedqa",
+     "ganancia": 0.894479729719416,
+     "aciertos de la elegida": 0.0
+    },
+    "gsm8k": {
+     "elegida": "aqua_rat",
+     "mejor": "aqua_rat",
+     "ganancia": 1.0
+    },
+    "aqua_rat": {
+     "elegida": "gsm8k",
+     "mejor": "gsm8k",
+     "ganancia": 1.0,
+     "aciertos de la elegida": -0.007936507936507964
+    },
+    "humaneval": {
+     "elegida": "sciq",
+     "mejor": "pubmedqa",
+     "ganancia": 0.04112613407404736
+    },
+    "mbpp": {
+     "elegida": "aqua_rat",
+     "mejor": "pubmedqa",
+     "ganancia": -0.06638442171546077
+    },
+    "hellaswag": {
+     "elegida": "gsm8k",
+     "mejor": "sciq",
+     "ganancia": -0.43112246538929844,
+     "aciertos de la elegida": 0.016000000000000014
+    },
+    "lambada": {
+     "elegida": "gsm8k",
+     "mejor": "gsm8k",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.030000000000000027
+    }
+   }
+  },
+  "cruda": {
+   "ganancia media": 0.2333070901228778,
+   "p": 0.13109344532773362,
+   "elige la mejor": "4/10",
+   "aciertos medios de la elegida": 0.0034135453378138425,
+   "por tarea": {
+    "sciq": {
+     "elegida": "medmcqa",
+     "mejor": "pubmedqa",
+     "ganancia": -0.7833132863544144,
+     "aciertos de la elegida": -0.010000000000000009
+    },
+    "arc_easy": {
+     "elegida": "sciq",
+     "mejor": "sciq",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.03799999999999998
+    },
+    "pubmedqa": {
+     "elegida": "gsm8k",
+     "mejor": "hellaswag",
+     "ganancia": -0.9789959785152907,
+     "aciertos de la elegida": -0.04216867469879515
+    },
+    "medmcqa": {
+     "elegida": "hellaswag",
+     "mejor": "pubmedqa",
+     "ganancia": 0.894479729719416,
+     "aciertos de la elegida": 0.0
+    },
+    "gsm8k": {
+     "elegida": "aqua_rat",
+     "mejor": "aqua_rat",
+     "ganancia": 1.0
+    },
+    "aqua_rat": {
+     "elegida": "gsm8k",
+     "mejor": "gsm8k",
+     "ganancia": 1.0,
+     "aciertos de la elegida": -0.007936507936507964
+    },
+    "humaneval": {
+     "elegida": "aqua_rat",
+     "mejor": "pubmedqa",
+     "ganancia": 0.20547942982327608
+    },
+    "mbpp": {
+     "elegida": "gsm8k",
+     "mejor": "pubmedqa",
+     "ganancia": -0.5734565280549108
+    },
+    "hellaswag": {
+     "elegida": "gsm8k",
+     "mejor": "sciq",
+     "ganancia": -0.43112246538929844,
+     "aciertos de la elegida": 0.016000000000000014
+    },
+    "lambada": {
+     "elegida": "gsm8k",
+     "mejor": "gsm8k",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.030000000000000027
+    }
+   }
+  },
+  "n-gramas": {
+   "ganancia media": 0.4598210782160767,
+   "p": 0.014249287535623219,
+   "elige la mejor": "5/10",
+   "aciertos medios de la elegida": -0.01577750457612764,
+   "por tarea": {
+    "sciq": {
+     "elegida": "hellaswag",
+     "mejor": "pubmedqa",
+     "ganancia": 0.4308688465273553,
+     "aciertos de la elegida": 0.0020000000000000018
+    },
+    "arc_easy": {
+     "elegida": "sciq",
+     "mejor": "sciq",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.03799999999999998
+    },
+    "pubmedqa": {
+     "elegida": "medmcqa",
+     "mejor": "hellaswag",
+     "ganancia": -0.6827994786011423,
+     "aciertos de la elegida": -0.12650602409638553
+    },
+    "medmcqa": {
+     "elegida": "pubmedqa",
+     "mejor": "pubmedqa",
+     "ganancia": 1.0,
+     "aciertos de la elegida": -0.0040000000000000036
+    },
+    "gsm8k": {
+     "elegida": "aqua_rat",
+     "mejor": "aqua_rat",
+     "ganancia": 1.0
+    },
+    "aqua_rat": {
+     "elegida": "gsm8k",
+     "mejor": "gsm8k",
+     "ganancia": 1.0,
+     "aciertos de la elegida": -0.007936507936507964
+    },
+    "humaneval": {
+     "elegida": "aqua_rat",
+     "mejor": "pubmedqa",
+     "ganancia": 0.20547942982327608
+    },
+    "mbpp": {
+     "elegida": "aqua_rat",
+     "mejor": "pubmedqa",
+     "ganancia": -0.06638442171546077
+    },
+    "hellaswag": {
+     "elegida": "sciq",
+     "mejor": "sciq",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.026000000000000023
+    },
+    "lambada": {
+     "elegida": "hellaswag",
+     "mejor": "gsm8k",
+     "ganancia": -0.2889535938732618,
+     "aciertos de la elegida": -0.03799999999999998
+    }
+   }
+  },
+  "referencia aciertos": {
+   "mejor por pérdida": 0.007408955550091511,
+   "al azar": -0.011740458432368936
+  }
+ },
+ "160M 1e-5": {
+  "adam": {
+   "ganancia media": 0.5011078732349417,
+   "p": 0.011049447527623619,
+   "elige la mejor": "5/10",
+   "aciertos medios de la elegida": -0.02608053984646067,
+   "por tarea": {
+    "sciq": {
+     "elegida": "pubmedqa",
+     "mejor": "pubmedqa",
+     "ganancia": 1.0,
+     "aciertos de la elegida": -0.018000000000000016
+    },
+    "arc_easy": {
+     "elegida": "sciq",
+     "mejor": "sciq",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.03999999999999998
+    },
+    "pubmedqa": {
+     "elegida": "sciq",
+     "mejor": "hellaswag",
+     "ganancia": 0.23886439795279119,
+     "aciertos de la elegida": -0.1726907630522088
+    },
+    "medmcqa": {
+     "elegida": "hellaswag",
+     "mejor": "pubmedqa",
+     "ganancia": 0.9653674953653621,
+     "aciertos de la elegida": -0.008000000000000007
+    },
+    "gsm8k": {
+     "elegida": "aqua_rat",
+     "mejor": "aqua_rat",
+     "ganancia": 1.0
+    },
+    "aqua_rat": {
+     "elegida": "gsm8k",
+     "mejor": "gsm8k",
+     "ganancia": 1.0,
+     "aciertos de la elegida": -0.0158730158730159
+    },
+    "humaneval": {
+     "elegida": "sciq",
+     "mejor": "pubmedqa",
+     "ganancia": 0.39977896718979034
+    },
+    "mbpp": {
+     "elegida": "aqua_rat",
+     "mejor": "pubmedqa",
+     "ganancia": -0.6324532846728769
+    },
+    "hellaswag": {
+     "elegida": "gsm8k",
+     "mejor": "sciq",
+     "ganancia": -0.9604788434856503,
+     "aciertos de la elegida": 0.018000000000000016
+    },
+    "lambada": {
+     "elegida": "gsm8k",
+     "mejor": "gsm8k",
+     "ganancia": 1.0,
+     "aciertos de la elegida": -0.025999999999999968
+    }
+   }
+  },
+  "cruda": {
+   "ganancia media": 0.07370213040567261,
+   "p": 0.3701814909254537,
+   "elige la mejor": "4/10",
+   "aciertos medios de la elegida": -0.03694915717290932,
+   "por tarea": {
+    "sciq": {
+     "elegida": "medmcqa",
+     "mejor": "pubmedqa",
+     "ganancia": -0.40721803601629963,
+     "aciertos de la elegida": -0.07400000000000007
+    },
+    "arc_easy": {
+     "elegida": "sciq",
+     "mejor": "sciq",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.03999999999999998
+    },
+    "pubmedqa": {
+     "elegida": "gsm8k",
+     "mejor": "hellaswag",
+     "ganancia": -1.300372649123671,
+     "aciertos de la elegida": -0.19277108433734935
+    },
+    "medmcqa": {
+     "elegida": "hellaswag",
+     "mejor": "pubmedqa",
+     "ganancia": 0.9653674953653621,
+     "aciertos de la elegida": -0.008000000000000007
+    },
+    "gsm8k": {
+     "elegida": "aqua_rat",
+     "mejor": "aqua_rat",
+     "ganancia": 1.0
+    },
+    "aqua_rat": {
+     "elegida": "gsm8k",
+     "mejor": "gsm8k",
+     "ganancia": 1.0,
+     "aciertos de la elegida": -0.0158730158730159
+    },
+    "humaneval": {
+     "elegida": "aqua_rat",
+     "mejor": "pubmedqa",
+     "ganancia": -0.5849701331523346
+    },
+    "mbpp": {
+     "elegida": "gsm8k",
+     "mejor": "pubmedqa",
+     "ganancia": -0.9753065295306808
+    },
+    "hellaswag": {
+     "elegida": "gsm8k",
+     "mejor": "sciq",
+     "ganancia": -0.9604788434856503,
+     "aciertos de la elegida": 0.018000000000000016
+    },
+    "lambada": {
+     "elegida": "gsm8k",
+     "mejor": "gsm8k",
+     "ganancia": 1.0,
+     "aciertos de la elegida": -0.025999999999999968
+    }
+   }
+  },
+  "n-gramas": {
+   "ganancia media": 0.4557202687897606,
+   "p": 0.020998950052497377,
+   "elige la mejor": "5/10",
+   "aciertos medios de la elegida": -0.04866344288719504,
+   "por tarea": {
+    "sciq": {
+     "elegida": "hellaswag",
+     "mejor": "pubmedqa",
+     "ganancia": 0.959281737868169,
+     "aciertos de la elegida": -0.04400000000000004
+    },
+    "arc_easy": {
+     "elegida": "sciq",
+     "mejor": "sciq",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.03999999999999998
+    },
+    "pubmedqa": {
+     "elegida": "medmcqa",
+     "mejor": "hellaswag",
+     "ganancia": -0.20811230519410828,
+     "aciertos de la elegida": -0.19277108433734935
+    },
+    "medmcqa": {
+     "elegida": "pubmedqa",
+     "mejor": "pubmedqa",
+     "ganancia": 1.0,
+     "aciertos de la elegida": -0.008000000000000007
+    },
+    "gsm8k": {
+     "elegida": "aqua_rat",
+     "mejor": "aqua_rat",
+     "ganancia": 1.0
+    },
+    "aqua_rat": {
+     "elegida": "gsm8k",
+     "mejor": "gsm8k",
+     "ganancia": 1.0,
+     "aciertos de la elegida": -0.0158730158730159
+    },
+    "humaneval": {
+     "elegida": "aqua_rat",
+     "mejor": "pubmedqa",
+     "ganancia": -0.5849701331523346
+    },
+    "mbpp": {
+     "elegida": "aqua_rat",
+     "mejor": "pubmedqa",
+     "ganancia": -0.6324532846728769
+    },
+    "hellaswag": {
+     "elegida": "sciq",
+     "mejor": "sciq",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.018000000000000016
+    },
+    "lambada": {
+     "elegida": "hellaswag",
+     "mejor": "gsm8k",
+     "ganancia": 0.023456673048756198,
+     "aciertos de la elegida": -0.13799999999999996
+    }
+   }
+  },
+  "referencia aciertos": {
+   "mejor por pérdida": -0.004852771630740648,
+   "al azar": -0.041880250252711526
+  }
+ },
+ "410M 1e-7": {
+  "adam": {
+   "ganancia media": 0.8524987622774184,
+   "p": 4.999750012499375e-05,
+   "elige la mejor": "7/10",
+   "aciertos medios de la elegida": 0.005449116192661807,
+   "por tarea": {
+    "sciq": {
+     "elegida": "medmcqa",
+     "mejor": "pubmedqa",
+     "ganancia": 0.6611462871459057,
+     "aciertos de la elegida": -0.01200000000000001
+    },
+    "arc_easy": {
+     "elegida": "sciq",
+     "mejor": "sciq",
+     "ganancia": 1.0,
+     "aciertos de la elegida": -0.016000000000000014
+    },
+    "pubmedqa": {
+     "elegida": "sciq",
+     "mejor": "sciq",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.02008032128514059
+    },
+    "medmcqa": {
+     "elegida": "pubmedqa",
+     "mejor": "pubmedqa",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.01200000000000001
+    },
+    "gsm8k": {
+     "elegida": "aqua_rat",
+     "mejor": "aqua_rat",
+     "ganancia": 1.0
+    },
+    "aqua_rat": {
+     "elegida": "gsm8k",
+     "mejor": "gsm8k",
+     "ganancia": 1.0,
+     "aciertos de la elegida": -0.007936507936507964
+    },
+    "humaneval": {
+     "elegida": "gsm8k",
+     "mejor": "aqua_rat",
+     "ganancia": -0.09271603380542547
+    },
+    "mbpp": {
+     "elegida": "hellaswag",
+     "mejor": "aqua_rat",
+     "ganancia": 0.9565573694337042
+    },
+    "hellaswag": {
+     "elegida": "gsm8k",
+     "mejor": "gsm8k",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.008000000000000007
+    },
+    "lambada": {
+     "elegida": "gsm8k",
+     "mejor": "gsm8k",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.03400000000000003
+    }
+   }
+  },
+  "cruda": {
+   "ganancia media": 0.7885000446398298,
+   "p": 9.99950002499875e-05,
+   "elige la mejor": "6/10",
+   "aciertos medios de la elegida": 0.006020544764090379,
+   "por tarea": {
+    "sciq": {
+     "elegida": "medmcqa",
+     "mejor": "pubmedqa",
+     "ganancia": 0.6611462871459057,
+     "aciertos de la elegida": -0.01200000000000001
+    },
+    "arc_easy": {
+     "elegida": "sciq",
+     "mejor": "sciq",
+     "ganancia": 1.0,
+     "aciertos de la elegida": -0.016000000000000014
+    },
+    "pubmedqa": {
+     "elegida": "sciq",
+     "mejor": "sciq",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.02008032128514059
+    },
+    "medmcqa": {
+     "elegida": "hellaswag",
+     "mejor": "pubmedqa",
+     "ganancia": 0.36001282362411324,
+     "aciertos de la elegida": 0.016000000000000014
+    },
+    "gsm8k": {
+     "elegida": "aqua_rat",
+     "mejor": "aqua_rat",
+     "ganancia": 1.0
+    },
+    "aqua_rat": {
+     "elegida": "gsm8k",
+     "mejor": "gsm8k",
+     "ganancia": 1.0,
+     "aciertos de la elegida": -0.007936507936507964
+    },
+    "humaneval": {
+     "elegida": "gsm8k",
+     "mejor": "aqua_rat",
+     "ganancia": -0.09271603380542547
+    },
+    "mbpp": {
+     "elegida": "hellaswag",
+     "mejor": "aqua_rat",
+     "ganancia": 0.9565573694337042
+    },
+    "hellaswag": {
+     "elegida": "gsm8k",
+     "mejor": "gsm8k",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.008000000000000007
+    },
+    "lambada": {
+     "elegida": "gsm8k",
+     "mejor": "gsm8k",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.03400000000000003
+    }
+   }
+  },
+  "n-gramas": {
+   "ganancia media": 0.6114874643769161,
+   "p": 0.0014999250037498126,
+   "elige la mejor": "6/10",
+   "aciertos medios de la elegida": 0.003159959566155779,
+   "por tarea": {
+    "sciq": {
+     "elegida": "hellaswag",
+     "mejor": "pubmedqa",
+     "ganancia": -0.4561077503483283,
+     "aciertos de la elegida": 0.0
+    },
+    "arc_easy": {
+     "elegida": "sciq",
+     "mejor": "sciq",
+     "ganancia": 1.0,
+     "aciertos de la elegida": -0.016000000000000014
+    },
+    "pubmedqa": {
+     "elegida": "medmcqa",
+     "mejor": "sciq",
+     "ganancia": -0.1762893266943115,
+     "aciertos de la elegida": 0.014056224899598402
+    },
+    "medmcqa": {
+     "elegida": "pubmedqa",
+     "mejor": "pubmedqa",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.01200000000000001
+    },
+    "gsm8k": {
+     "elegida": "aqua_rat",
+     "mejor": "aqua_rat",
+     "ganancia": 1.0
+    },
+    "aqua_rat": {
+     "elegida": "gsm8k",
+     "mejor": "gsm8k",
+     "ganancia": 1.0,
+     "aciertos de la elegida": -0.007936507936507964
+    },
+    "humaneval": {
+     "elegida": "aqua_rat",
+     "mejor": "aqua_rat",
+     "ganancia": 1.0
+    },
+    "mbpp": {
+     "elegida": "aqua_rat",
+     "mejor": "aqua_rat",
+     "ganancia": 1.0
+    },
+    "hellaswag": {
+     "elegida": "sciq",
+     "mejor": "gsm8k",
+     "ganancia": 0.3859651494211708,
+     "aciertos de la elegida": -0.0040000000000000036
+    },
+    "lambada": {
+     "elegida": "hellaswag",
+     "mejor": "gsm8k",
+     "ganancia": 0.3613065713906298,
+     "aciertos de la elegida": 0.02400000000000002
+    }
+   }
+  },
+  "referencia aciertos": {
+   "mejor por pérdida": 0.008877687621233239,
+   "al azar": 0.005088757752096826
+  }
+ },
+ "160M SGD": {
+  "adam": {
+   "ganancia media": 0.8339318012366093,
+   "p": 9.99950002499875e-05,
+   "elige la mejor": "6/10",
+   "aciertos medios de la elegida": 0.006014807529437481,
+   "por tarea": {
+    "sciq": {
+     "elegida": "pubmedqa",
+     "mejor": "hellaswag",
+     "ganancia": 0.32871270556808774,
+     "aciertos de la elegida": -0.008000000000000007
+    },
+    "arc_easy": {
+     "elegida": "sciq",
+     "mejor": "sciq",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.016000000000000014
+    },
+    "pubmedqa": {
+     "elegida": "sciq",
+     "mejor": "sciq",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.010040160642570295
+    },
+    "medmcqa": {
+     "elegida": "hellaswag",
+     "mejor": "hellaswag",
+     "ganancia": 1.0,
+     "aciertos de la elegida": -0.008000000000000007
+    },
+    "gsm8k": {
+     "elegida": "aqua_rat",
+     "mejor": "aqua_rat",
+     "ganancia": 1.0
+    },
+    "aqua_rat": {
+     "elegida": "gsm8k",
+     "mejor": "pubmedqa",
+     "ganancia": 0.8732686691880928,
+     "aciertos de la elegida": -0.007936507936507964
+    },
+    "humaneval": {
+     "elegida": "sciq",
+     "mejor": "sciq",
+     "ganancia": 1.0
+    },
+    "mbpp": {
+     "elegida": "aqua_rat",
+     "mejor": "pubmedqa",
+     "ganancia": 0.4691718766196407
+    },
+    "hellaswag": {
+     "elegida": "gsm8k",
+     "mejor": "sciq",
+     "ganancia": 0.6681647609902711,
+     "aciertos de la elegida": 0.010000000000000009
+    },
+    "lambada": {
+     "elegida": "gsm8k",
+     "mejor": "gsm8k",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.030000000000000027
+    }
+   }
+  },
+  "cruda": {
+   "ganancia media": 0.4314504766885479,
+   "p": 0.056997150142492875,
+   "elige la mejor": "4/10",
+   "aciertos medios de la elegida": 0.005437641723356011,
+   "por tarea": {
+    "sciq": {
+     "elegida": "medmcqa",
+     "mejor": "hellaswag",
+     "ganancia": -1.2106767824246267,
+     "aciertos de la elegida": -0.0020000000000000018
+    },
+    "arc_easy": {
+     "elegida": "sciq",
+     "mejor": "sciq",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.016000000000000014
+    },
+    "pubmedqa": {
+     "elegida": "gsm8k",
+     "mejor": "sciq",
+     "ganancia": -0.7278103877473929,
+     "aciertos de la elegida": 0.0
+    },
+    "medmcqa": {
+     "elegida": "hellaswag",
+     "mejor": "hellaswag",
+     "ganancia": 1.0,
+     "aciertos de la elegida": -0.008000000000000007
+    },
+    "gsm8k": {
+     "elegida": "aqua_rat",
+     "mejor": "aqua_rat",
+     "ganancia": 1.0
+    },
+    "aqua_rat": {
+     "elegida": "gsm8k",
+     "mejor": "pubmedqa",
+     "ganancia": 0.8732686691880928,
+     "aciertos de la elegida": -0.007936507936507964
+    },
+    "humaneval": {
+     "elegida": "aqua_rat",
+     "mejor": "sciq",
+     "ganancia": 0.996399670535609
+    },
+    "mbpp": {
+     "elegida": "gsm8k",
+     "mejor": "pubmedqa",
+     "ganancia": -0.2848411636564746
+    },
+    "hellaswag": {
+     "elegida": "gsm8k",
+     "mejor": "sciq",
+     "ganancia": 0.6681647609902711,
+     "aciertos de la elegida": 0.010000000000000009
+    },
+    "lambada": {
+     "elegida": "gsm8k",
+     "mejor": "gsm8k",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.030000000000000027
+    }
+   }
+  },
+  "n-gramas": {
+   "ganancia media": 0.6055707865818889,
+   "p": 0.008099595020248988,
+   "elige la mejor": "4/10",
+   "aciertos medios de la elegida": 0.000868508045788605,
+   "por tarea": {
+    "sciq": {
+     "elegida": "hellaswag",
+     "mejor": "hellaswag",
+     "ganancia": 1.0,
+     "aciertos de la elegida": -0.006000000000000005
+    },
+    "arc_easy": {
+     "elegida": "sciq",
+     "mejor": "sciq",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.016000000000000014
+    },
+    "pubmedqa": {
+     "elegida": "medmcqa",
+     "mejor": "sciq",
+     "ganancia": -0.30835526731421653,
+     "aciertos de la elegida": 0.004016064257028162
+    },
+    "medmcqa": {
+     "elegida": "pubmedqa",
+     "mejor": "hellaswag",
+     "ganancia": 0.052284466497122095,
+     "aciertos de la elegida": -0.017999999999999988
+    },
+    "gsm8k": {
+     "elegida": "aqua_rat",
+     "mejor": "aqua_rat",
+     "ganancia": 1.0
+    },
+    "aqua_rat": {
+     "elegida": "gsm8k",
+     "mejor": "pubmedqa",
+     "ganancia": 0.8732686691880928,
+     "aciertos de la elegida": -0.007936507936507964
+    },
+    "humaneval": {
+     "elegida": "aqua_rat",
+     "mejor": "sciq",
+     "ganancia": 0.996399670535609
+    },
+    "mbpp": {
+     "elegida": "aqua_rat",
+     "mejor": "pubmedqa",
+     "ganancia": 0.4691718766196407
+    },
+    "hellaswag": {
+     "elegida": "sciq",
+     "mejor": "sciq",
+     "ganancia": 1.0,
+     "aciertos de la elegida": 0.016000000000000014
+    },
+    "lambada": {
+     "elegida": "hellaswag",
+     "mejor": "gsm8k",
+     "ganancia": -0.027061549707358783,
+     "aciertos de la elegida": 0.0020000000000000018
+    }
+   }
+  },
+  "referencia aciertos": {
+   "mejor por pérdida": 0.007157664672294625,
+   "al azar": 0.0022234024533508176
+  }
+ },
+ "veredicto": "sirve para elegir"
+}

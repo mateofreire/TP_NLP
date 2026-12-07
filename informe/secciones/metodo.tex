@@ -1,0 +1,35 @@
+\section{Método}
+\label{sec:metodo}
+
+\subsection{Modelos y tareas}
+
+Usamos Pythia \citep{biderman2023pythia} de 160M y 410M parámetros en su último punto de preentrenamiento (\texttt{step143000}). Elegimos seis tareas de entrenamiento con datos de práctica disponibles: SciQ \citep{welbl2017sciq}, PubMedQA \citep{jin2019pubmedqa}, MedMCQA \citep{pal2022medmcqa}, GSM8K \citep{cobbe2021gsm8k}, AQuA-RAT \citep{ling2017aqua} y HellaSwag \citep{zellers2019hellaswag}. Evaluamos sobre diez tareas, que son esas seis más ARC-Easy \citep{clark2018arc}, HumanEval \citep{chen2021codex}, MBPP \citep{austin2021mbpp} y LAMBADA \citep{paperno2016lambada}. Cada conjunto de evaluación tiene hasta 500 ejemplos con tres ejemplos resueltos en el prompt, y lo partimos en dos mitades fijas: la mitad A se usa para calcular las predicciones y la mitad B para medir los efectos, de forma que la predicción nunca ve los ejemplos con que se la juzga. De los datos de entrenamiento descartamos todo ejemplo que comparte una secuencia de 13 tokens con alguna pregunta evaluada. El apéndice~\ref{app:tareas} detalla las tareas.
+
+\subsection{Entrenamiento y efecto medido}
+
+Para cada tarea de entrenamiento $A$ entrenamos el modelo completo con el mismo presupuesto, 6582 secuencias de 512 tokens (3,37M tokens) de los datos de práctica de $A$ con la pérdida de lenguaje sobre toda la secuencia, lo que da 102 pasos con lote de 64. Usamos AdamW \citep{loshchilov2019adamw} con $\beta = (0{,}9;\ 0{,}95)$, decaimiento de pesos 0,01, recorte del gradiente en 1, calentamiento lineal durante 200 mil tokens y tasa constante después. Cada entrenamiento se repite con dos semillas. La tasa de aprendizaje es la variable que más pesa en los resultados, y por eso la tratamos en la sección~\ref{sec:resultados}: usamos $10^{-5}$, que eligió un barrido inicial, $10^{-7}$, que eligieron los chequeos de olvido, y $10^{-6}$, como punto intermedio en el que el modelo ya gana aciertos.
+
+Como medida del efecto tomamos la pérdida de la respuesta, que es la entropía cruzada promedio sobre los tokens de la respuesta correcta dado el prompt, ya que con 250 ejemplos por mitad los aciertos son demasiado gruesos para detectar cambios chicos. El efecto de entrenar con $A$ sobre la tarea $B$ es
+\[
+E[A,B] = L_B(\theta_0) - L_B(\theta_A),
+\]
+donde $\theta_0$ es el modelo original, $\theta_A$ el entrenado con $A$ y $L_B$ la pérdida promedio en la mitad B de $B$, promediada sobre las dos semillas. Un efecto positivo significa que entrenar con $A$ ayudó a $B$. Antes de interpretar cada experimento verificamos que la intervención haya funcionado, es decir que entrenar con $A$ baje la pérdida de la propia $A$ en más de dos errores estándar.
+
+\subsection{Predicción}
+
+Si el entrenamiento mueve los parámetros un paso chico $\Delta\theta$, la pérdida de $B$ cambia aproximadamente en $-\langle \Delta\theta, \nabla L_B \rangle$, por lo tanto el efecto de $A$ sobre $B$ debería ser proporcional al producto interno entre la dirección en que $A$ mueve el modelo y el gradiente de $B$. Llamamos flecha de evaluación de $B$ a $e_B = \nabla L_B(\theta_0)$, el gradiente de la pérdida de la respuesta promediado sobre la mitad A de $B$, y probamos dos versiones de la dirección de $A$:
+
+\begin{itemize}
+\item \textbf{Cruda}: $g_A$, el gradiente de la pérdida de lenguaje promediado sobre 500 secuencias de práctica de $A$ que no se usan para entrenar. Supone descenso por gradiente simple.
+\item \textbf{Adam}: $d_A = m_A / (\sqrt{v_A} + 10^{-8})$, donde $m_A$ y $v_A$ son el promedio y el promedio de los cuadrados, coordenada por coordenada, de los gradientes de 20 lotes de 64 secuencias de $A$. Es la dirección del primer paso de Adam con un segundo momento estimado sobre unos 20 lotes, que es lo que promedia Adam con $\beta_2 = 0{,}95$, y sigue la corrección de \citet{xia2024less}. En la sección~\ref{sec:res_eps} probamos también valores de $\varepsilon$ más grandes que $10^{-8}$.
+\end{itemize}
+
+La predicción es $P[A,B] = \langle d_A, e_B\rangle$ (o con $g_A$). Todos los gradientes se calculan en precisión simple y se comprimen con un CountSketch de dimensión 16384 \citep{charikar2002countsketch}, que conserva los productos internos en promedio y en una prueba reprodujo un coseno de 0,4092 como 0,4084. Dejamos afuera las matrices de embeddings, que en Pythia son una parte grande de los parámetros y responden sobre todo a qué tokens aparecen.
+
+\paragraph{Control de palabras compartidas.} Para saber si la geometría aporta algo que no esté ya en el parecido superficial de los textos, comparamos contra $N[A,B]$, la proporción de secuencias distintas de cuatro tokens de la mitad A de $B$ (pregunta y respuesta, sin los ejemplos resueltos) que aparecen al menos una vez en los datos de entrenamiento de $A$. Es el control de solapamiento de $n$gramas habitual y no usa el modelo.
+
+\subsection{Evaluación de la predicción}
+
+Lo que importa para elegir datos es ordenar bien las tareas de entrenamiento para una tarea objetivo, así que la medida principal es, para cada tarea evaluada $B$, la correlación de Spearman entre $P[\cdot,B]$ y $E[\cdot,B]$ sobre las tareas de entrenamiento distintas de $B$ (cinco o seis valores), promediada sobre las diez columnas. Como cada columna tiene pocos puntos, la significancia la sacamos de una nula por permutación que mezcla la predicción entre las tareas de entrenamiento por separado en cada columna (20 mil permutaciones), lo que respeta que las diez columnas comparten las mismas seis corridas. Para comparar dos predicciones usamos un intervalo del 95\% por bootstrap sobre los ejemplos de evaluación (2000 remuestreos), y para saber si la geometría aporta algo propio usamos la correlación parcial de Spearman entre $P$ y $E$ descontando $N$.
+
+Todas las decisiones de cada experimento, incluido qué resultado contaba como éxito, las escribimos en un registro versionado con git antes de correrlo, y el registro conserva ese orden. Los análisis que no estaban declarados los marcamos como exploratorios.

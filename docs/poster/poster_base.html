@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Póster: gradientes y transferencia entre tareas</title>
+<style>
+@page { size: 841mm 1189mm; margin: 0; }
+:root {
+  --adam: #2438D6; --cruda: #91918C; --ngr: #C25A00;
+  --ink: #000000; --ink2: #4D4D49; --rule: #D3D3CE;
+  --col: 56.5mm; --gap: 9mm;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #fff; }
+body {
+  width: 841mm; height: 1189mm; overflow: hidden; position: relative;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 26pt; line-height: 1.28; color: var(--ink);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  font-kerning: normal;
+}
+.pagina { width: 841mm; height: 1189mm; padding: 22mm 32mm 14mm; display: flex; flex-direction: column; gap: 14mm; }
+.fila, .sub { display: grid; grid-template-columns: repeat(12, var(--col)); column-gap: var(--gap); }
+.sub { grid-template-columns: subgrid; }
+/* ---------- cabecera */
+h1 { font-size: 90pt; line-height: 0.95; font-weight: 700; letter-spacing: -0.03em; }
+.firma { margin-top: 6mm; font-size: 26pt; color: var(--ink2); }
+.firma b { color: var(--ink); }
+/* ---------- pasos */
+.paso { padding-top: 6mm; }
+.cab { display: flex; align-items: baseline; gap: 5mm; margin-bottom: 5mm; }
+.num {
+  font-family: "Helvetica Neue"; font-stretch: condensed; font-weight: 900;
+  font-size: 92pt; line-height: 0.8; flex: none;
+}
+h2 { font-size: 46pt; line-height: 1.04; font-weight: 700; letter-spacing: -0.015em; }
+h3 { font-size: 30pt; font-weight: 700; margin: 4mm 0 3mm; }
+h4 { font-size: 26pt; font-weight: 700; line-height: 1.15; margin-bottom: 4mm; }
+p + p { margin-top: 4mm; }
+.dos { columns: 2; column-gap: var(--gap); }
+.dos p { break-inside: avoid-column; }
+.grande { font-size: 40pt; line-height: 1.15; letter-spacing: -0.005em; margin-bottom: 5mm; }
+.nota { font-size: 23pt; line-height: 1.28; color: var(--ink2); }
+.fig { display: block; overflow: visible; }
+.fig text { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+i { font-style: italic; }
+sup { font-size: 0.62em; line-height: 0; vertical-align: 0.62em; }
+/* ---------- hipótesis */
+.hip { display: grid; grid-template-columns: 40mm 1fr 84mm; column-gap: 7mm; margin-top: 2mm; }
+.hip > * { border-top: 0.4mm solid var(--rule); padding: 3.2mm 0 3.5mm; }
+.hip .h { font-size: 30pt; font-weight: 700; line-height: 1.05; }
+.hip .t b { display: block; font-size: 26pt; line-height: 1.2; }
+.hip .t span { display: block; font-size: 22pt; line-height: 1.25; color: var(--ink2); margin-top: 1mm; }
+.hip .v { font-size: 30pt; font-weight: 700; line-height: 1.05; }
+.hip .ultima { border-top: 1mm solid var(--ink); }
+.hip .h.ultima { font-size: 26pt; }
+/* ---------- cifras */
+.cifra {
+  font-family: "Helvetica Neue"; font-stretch: condensed; font-weight: 900;
+  font-size: 185pt; line-height: 0.86; letter-spacing: -0.02em; margin-left: -2mm;
+}
+.cifra.cruda { color: var(--cruda); }
+.cifra.adam { color: var(--adam); }
+.rot { font-size: 25pt; font-weight: 700; margin: 8mm 0 4mm; }
+.filas { display: grid; grid-template-columns: 76mm 1fr; column-gap: 6mm; font-size: 23pt; line-height: 1.25; margin-top: 7mm; }
+.filas dt, .filas dd { border-top: 0.4mm solid var(--rule); padding: 2.6mm 0 3mm; }
+.filas dt { font-size: 32pt; font-weight: 700; line-height: 1; }
+/* ---------- listas */
+ul.lista { list-style: none; font-size: 24pt; line-height: 1.27; }
+ul.lista li { position: relative; padding-left: 7mm; margin-bottom: 2mm; }
+ul.lista li::before { content: ""; position: absolute; left: 0; top: 0.42em; width: 2.6mm; height: 2.6mm; background: var(--ink); }
+p.chequeo { font-size: 24pt; line-height: 1.27; }
+/* ---------- pie */
+footer { margin-top: auto; border-top: 0.5mm solid var(--ink); padding-top: 4mm; display: flex; justify-content: space-between;
+  font-size: 21pt; color: var(--ink2); }
+footer p { margin: 0; }
+/* ---------- recorrido */
+#recorrido { position: absolute; left: 0; top: 0; width: 841mm; height: 1189mm; pointer-events: none; overflow: visible; }
+</style>
+</head>
+<body>
+<div class="pagina">
+
+<header>
+  <h1>Comparar gradientes predice qué tarea ayuda a cuál, si se modela cómo se mueve Adam</h1>
+  <p class="firma"><b>Axel Fritz y Mateo Freire.</b> Procesamiento del Lenguaje Natural, Universidad de San Andrés, diciembre de 2026.</p>
+</header>
+
+<!-- fila 1: la pregunta y las hipótesis -->
+<div class="fila">
+  <section class="paso" style="grid-column: 1 / 6">
+    <div class="cab"><span class="num">1</span><h2>La pregunta</h2></div>
+    <p class="grande">Si entrenamos un modelo de lenguaje con la tarea A, ¿cuánto mejora la tarea B? ¿Se puede saber antes de entrenar?</p>
+    <p>Medirlo obliga a entrenar con cada par de tareas. La alternativa barata es comparar gradientes: cada tarea empuja al modelo en una dirección, y si la de A se parece a la de B, entrenar con A debería ayudar a B. Esa comparación es un producto interno que cuesta segundos, contra las horas de entrenar, así que la probamos en Pythia de 160M y 410M parámetros.</p>
+  </section>
+  <section class="paso" style="grid-column: 6 / 13">
+    <div class="cab"><span class="num">2</span><h2>Las hipótesis</h2></div>
+    <p class="nota">Las tres primeras usan dominios de texto (ciencia, biomedicina, matemática y código) para ver si las direcciones sirven; la última pasa a tareas.</p>
+    <div class="hip">
+      <div class="h">H1</div>
+      <div class="t"><b>La dirección de un dominio es estable</b><span>dos mitades del mismo dominio tienen coseno de al menos 0,88, contra 0,80 como máximo entre dominios distintos</span></div>
+      <div class="v">Se cumple</div>
+      <div class="h">H2</div>
+      <div class="t"><b>Cada dominio se alinea con las tareas de su tema</b><span>solo matemática y código, con GSM8K, AQuA-RAT y HumanEval; las tareas de prosa no se alinean con ningún dominio</span></div>
+      <div class="v">Parcial</div>
+      <div class="h">H3</div>
+      <div class="t"><b>La alineación predice cuánto ayuda entrenar con un dominio</b><span>Spearman 0,12, 0,56 y 0,29 con 2M, 20M y 50M tokens; como contra el modelo original entrenar empeoraba casi todo, quedó exploratoria y pasamos a tareas</span></div>
+      <div class="v">Mixto</div>
+      <div class="h ultima">H3 entre tareas</div>
+      <div class="t ultima"><b>El producto interno predice cuánto ayuda entrenar con la tarea A a la tarea B</b><span>es el resto de la historia</span></div>
+      <div class="v ultima">Sí, con pasos chicos</div>
+    </div>
+  </section>
+</div>
+
+<!-- fila 2: el primer intento -->
+<div class="fila">
+  <section class="paso sub" style="grid-column: 1 / 13">
+    <div style="grid-column: 1 / 5">
+      <div class="cab"><span class="num">3</span><h2>Con pasos grandes falló, porque el modelo olvida</h2></div>
+      <p>Entrenamos con cada una de 6 tareas y medimos el efecto en 10 como la baja de la pérdida de la respuesta, sobre ejemplos que la predicción nunca vio. Para cada tarea evaluada comparamos el orden que predice la cuenta con el orden real (Spearman), contra un control que no mira el modelo: cuántas secuencias de 4 tokens comparten los textos (<i>n</i>gramas).</p>
+      <p>Con tasa 10<sup>−5</sup> la predicción dio {{cruda_1e5}} y los <i>n</i>gramas {{ngr_1e5}}. Los chequeos descartaron un error de código y mostraron olvido, que crece con la tasa, así que la bajamos a 10<sup>−7</sup>: ahí la predicción subió a {{cruda_160}}, apenas arriba de los <i>n</i>gramas ({{ngr_160}}).</p>
+    </div>
+    <div style="grid-column: 5 / 9">
+      <h4 style="margin-bottom: 1mm">Tasa 10<sup>−5</sup>: casi todo empeora</h4>
+      <!--FIG:matriz_1e5-->
+    </div>
+    <div style="grid-column: 9 / 13">
+      <h4 style="margin-bottom: 1mm">Tasa 10<sup>−7</sup>: aparecen ayudas</h4>
+      <!--FIG:matriz_1e7-->
+    </div>
+  </section>
+</div>
+
+<!-- fila 3: el giro -->
+<div class="fila">
+  <section class="paso sub" style="grid-column: 1 / 13">
+    <div style="grid-column: 1 / 9">
+      <div class="cab"><span class="num">4</span><h2>El giro: modelar cómo se mueve Adam</h2></div>
+      <div class="dos">
+        <p>La versión cruda supone que el modelo se mueve tal cual empuja el gradiente de A, pero entrenamos con Adam, que divide el empuje de cada perilla del modelo (cada parámetro) por su tamaño típico, por lo tanto cada perilla que se mueve da un paso parecido y el ganador puede cambiar.</p>
+        <p>Estimamos esa dirección con 20 lotes de A, como en LESS (Xia et al., 2024), y no hizo falta volver a entrenar, ya que solo cambia la flecha de A y los efectos medidos son los mismos.</p>
+      </div>
+      <div style="margin-top:7mm"><!--FIG:perillas--></div>
+    </div>
+    <div style="grid-column: 9 / 13">
+      <div class="cifra cruda">{{cruda_160}}</div>
+      <p class="rot">con el gradiente crudo</p>
+      <div class="cifra adam">{{adam_160}}</div>
+      <p class="rot">con la dirección de Adam</p>
+      <p class="nota">Spearman medio en 160M con tasa 10<sup>−7</sup>. En 410M sube de {{cruda_410}} a {{adam_410}}, y los intervalos del 95% para la mejora son [0,14; 0,37] y [0,18; 0,26].</p>
+      <dl class="filas">
+        <dt>{{adam_s1_160}} y {{adam_s1_410}}</dt><dd>con otros 20 lotes, en 160M y 410M</dd>
+        <dt>{{m_160}}</dt><dd>sin dividir por el tamaño típico (160M), igual que la cruda: la mejora viene de la división</dd>
+        <dt>{{parcial_160}} y {{parcial_410}}</dt><dd>descontando los <i>n</i>gramas</dd>
+        <dt>{{eps_160}}</dt><dd>sumando 10<sup>−3</sup> al tamaño típico, que apaga las perillas casi quietas (mirado en parte después)</dd>
+      </dl>
+    </div>
+  </section>
+</div>
+
+<!-- fila 4: dónde se rompe y conclusiones -->
+<div class="fila">
+  <section class="paso" style="grid-column: 1 / 9">
+    <div class="cab"><span class="num">5</span><h2>Se degrada a medida que el modelo se aleja</h2></div>
+    <div class="dos">
+      <p>La cuenta es una aproximación alrededor del modelo original, así que vale mientras el modelo no se aleje de ahí. Con 10<sup>−7</sup> el modelo casi no aprende, y con tasas más altas empieza a acertar más en SciQ, pero también olvida.</p>
+      <p>La predicción de Adam baja de {{adam_160}} a {{adam_1e6}} y a {{adam_1e5}}, y con 10<sup>−5</sup> queda debajo de los <i>n</i>gramas. Recalcular las flechas durante un entrenamiento con 10<sup>−5</sup> dio entre 0,28 y 0,43 según la corrida.</p>
+    </div>
+    <div style="margin-top:7mm"><!--FIG:regimenes--></div>
+    <p class="nota" style="margin-top:3mm; max-width: 420mm">Pythia 160M. Aciertos en SciQ entrenando con SciQ (el original tiene 80,8%) y olvido como suba de la pérdida en texto general. Con 10<sup>−6</sup> entrenar con PubMedQA no mejora PubMedQA, porque sus datos de entrenamiento son 93% «yes».</p>
+  </section>
+  <section class="paso" style="grid-column: 9 / 13">
+    <div class="cab"><span class="num">6</span><h2>Conclusiones</h2></div>
+    <ul class="lista">
+      <li>Con pasos chicos, la dirección de Adam ordena bien qué tarea ayuda más a cada otra, en dos tamaños de modelo y descontando el parecido de vocabulario.</li>
+      <li>La mejora viene sobre todo de dividir el empuje de cada perilla por su tamaño típico, como hace Adam.</li>
+      <li>Sirve para elegir con qué entrenar: tomando la tarea de predicción más alta, Adam elige la mejor en 7 de 10 y logra {{sel_160}} de la ganancia máxima sobre el azar ({{sel_410}} en 410M), siempre arriba de los <i>n</i>gramas, aunque en aciertos la diferencia es chica.</li>
+    </ul>
+    <h3>Límites</h3>
+    <ul class="lista">
+      <li>5 o 6 tareas de entrenamiento por columna, así que cada correlación es ruidosa.</li>
+      <li>Dos modelos chicos de una sola familia.</li>
+      <li>Medimos pérdida en vez de aciertos, porque con pasos chicos los aciertos casi no se mueven.</li>
+    </ul>
+    <h3>Chequeo con SGD</h3>
+    <p class="chequeo">Con SGD, que sí sigue el gradiente, la flecha cruda predice bien ({{sgd_cruda}}), pero la de Adam sigue arriba ({{sgd_adam}}): parte de la mejora parece venir de la división en sí. Lo tomamos como indicio porque entrenar con MedMCQA no mejora MedMCQA.</p>
+  </section>
+</div>
+
+<footer>
+  <p>Pythia: Biderman et al., 2023. LESS: Xia et al., 2024. TracIn: Pruthi et al., 2020.</p>
+  <p>Criterios de éxito declarados antes de cada experimento.</p>
+</footer>
+
+</div>
+
+<svg id="recorrido" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+// El recorrido de lectura: una línea por arriba de cada fila, flechas entre pasos y un retorno
+// por los márgenes hasta la fila siguiente. Se dibuja después de que el navegador ubica todo.
+(function () {
+  const mm = 96 / 25.4, grueso = 2.2 * mm, fino = 1.4 * mm, margen = 12 * mm;
+  const filas = [...document.querySelectorAll('.fila')];
+  let o = '', previa = null;
+  const punta = (x, y) => {   // triángulo hacia la derecha con la punta en (x, y)
+    const l = 9 * mm, a = 4.6 * mm;
+    return `<path d="M${x - l},${y - a} L${x},${y} L${x - l},${y + a} Z" fill="#000"/>`;
+  };
+  filas.forEach((f) => {
+    const r = f.getBoundingClientRect();
+    const y = r.top + grueso / 2, x0 = r.left, x1 = r.right;
+    o += `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#000" stroke-width="${grueso}"/>`;
+    const pasos = [...f.querySelectorAll(':scope > .paso')];
+    pasos.slice(1).forEach(p => {
+      const px = p.getBoundingClientRect().left;
+      o += `<rect x="${px - 9 * mm}" y="${y - 5 * mm}" width="${9 * mm}" height="${10 * mm}" fill="#fff"/>`;
+      o += `<line x1="${px - 9 * mm}" y1="${y}" x2="${px - 3 * mm}" y2="${y}" stroke="#000" stroke-width="${fino}"/>`;
+      o += punta(px - 0.5 * mm, y);
+    });
+    if (previa) {
+      const ym = (previa.abajo + r.top) / 2;
+      o += `<polyline points="${previa.x1},${previa.y} ${previa.x1 + margen},${previa.y} ${previa.x1 + margen},${ym} ${x0 - margen},${ym} ${x0 - margen},${y} ${x0 - 8.5 * mm},${y}" fill="none" stroke="#000" stroke-width="${fino}" stroke-linejoin="miter"/>`;
+      o += punta(x0, y);
+    } else {
+      o += `<circle cx="${x0}" cy="${y}" r="${3.2 * mm}" fill="#000"/>`;
+    }
+    previa = { x1, y, abajo: r.bottom };
+  });
+  document.getElementById('recorrido').innerHTML = o;
+})();
+</script>
+</body>
+</html>

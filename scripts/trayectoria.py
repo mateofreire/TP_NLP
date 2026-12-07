@@ -8,7 +8,7 @@ Uso:
 semilla 0), tasa 1e-5, lote 64, calentamiento 200k tokens. Guarda los pesos en
 data/trayectoria/paso_<k>/ para k en PASOS.
 --flechas k: con los pesos del paso k, dirección de Adam de cada tarea de entrenamiento
-(como scripts/h3t_flechas_adam.py) y flecha de evaluación de cada tarea (como
+(como scripts/h3t_flechas_adam.py), su flecha cruda m (mismos lotes, sin dividir) y flecha de evaluación de cada tarea (como
 scripts/h3t_flechas.py). Salida: results/h3t_trayectoria/flechas_<k>.npz.
 --esperar: espera a que existan los pesos (para correr en la otra GPU mientras entrena).
 --flechas 0: lo mismo con el modelo original.
@@ -108,6 +108,7 @@ def flechas(step, device, wait):
                     vv.add_(p.grad.square() / N_BATCH)
         with torch.no_grad():
             arrows[f"adam:{t}"] = sk([mm / (vv.sqrt() + EPS) for mm, vv in zip(m, v)])
+            arrows[f"m:{t}"] = sk(m)   # flecha cruda: mismos lotes, sin dividir por sqrt(v)
         del m, v
         print(f"paso {step} adam {t} [{time.time() - t0:.0f}s]", flush=True)
     for b in TASKS:      # flecha de evaluación, igual que h3t_flechas.py

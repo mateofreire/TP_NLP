@@ -35,6 +35,13 @@ al entrenar? Todo está en español.
 | Flechas de Adam con tasa 1e-5 (sin y con mezcla) | No predice: 0,13 (p = 0,20) y 0,22 (p = 0,08), debajo de n-gramas (0,33 y 0,30). Mejora algo sobre la cruda, pero con pasos grandes domina que el modelo se aleja | "Flechas de Adam con pasos grandes — resultado" |
 | Flechas sobre una trayectoria común (tasa 1e-5) | Parcial: con mezcla predice (0,43, p = 0,002, n-gramas 0,30); sin mezcla 0,32, empata con n-gramas (0,33). Mejora +0,19–0,21 sobre Adam en el original. Cada punto solo es muy irregular | "Flechas sobre una trayectoria común — resultado" |
 | Réplica de la trayectoria común (semilla 1) | Se replica por poco: con mezcla 0,32 (p = 0,017) contra n-gramas 0,30; sin mezcla 0,28, debajo. Suma de las dos semillas 0,34 y 0,42. Cambiar solo los lotes de Adam mueve ρ en el original 0,06–0,08 | "Réplica de la trayectoria común con otra semilla — resultado" |
+| Tasa intermedia 1e-6 | Se sostiene con reservas: Adam 0,34 (p = 0,013) > n-gramas 0,28; SciQ 80,8% → 87,2%. Falla la intervención de PubMedQA | "Tasa intermedia 1e-6 — resultado" |
+| Entrenar con SGD | No concluyente (falla MedMCQA). Cruda 0,42, Adam 0,52: la división por √v ayuda aunque no se entrene con Adam | "Entrenar con SGD — resultado" |
+| Entrenar con LoRA | Se comporta como un paso grande: aprende y olvida; Adam 0,07 < n-gramas 0,28 | "Entrenar con LoRA — resultado" |
+| Elegir datos con la predicción | Sirve para elegir: Adam logra 0,87 de la mejora posible (1e-7, elige la mejor 7/10), arriba de n-gramas en todos los regímenes. En aciertos la diferencia es chica | "Elegir datos con la predicción — resultado" |
+| ε de Adam (flecha m/(√v + ε)) | **La flecha con ε = 1e-3 predice mejor siempre**: 0,79 contra 0,63 (1e-7), 0,47 contra 0,34 (1e-6), 0,70 contra 0,52 (SGD). No por copiar el ε del entrenamiento: gana también entrenando con ε = 1e-8 | "Hiperparámetro ε de Adam — resultado" |
+| Tasa que baja a cero (coseno, tope 1e-6) | No concluyente (falla PubMedQA). Adam 0,42 contra 0,34 constante, aprendiendo menos (SciQ 84,0%) | "Tasa que baja a cero — resultado" |
+| Modelo de muestra (ARC-Easy) | La predicción elige SciQ (la mejor real); ARC-Easy 44,8% → 48,8% (p = 0,064), SciQ 80,8% → 87,6% | "Modelo de muestra — resultado" |
 | Mezclar 50% de texto general | Cumple el criterio (tasa 1e-5 sin olvido de texto general); las otras tareas empeoran 1/3–1/2 de lo que empeoraban, no cero | "Mezcla de texto general — resultado" |
 
 Conclusión actual: la geometría de gradientes predice la transferencia entre tareas solo con

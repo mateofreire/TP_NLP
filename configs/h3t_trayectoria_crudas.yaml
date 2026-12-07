@@ -1,0 +1,27 @@
+nombre: h3t_trayectoria_crudas
+descripcion: >
+  Repite la trayectoria común (semilla 0) guardando, además de la dirección de Adam, la
+  flecha cruda m de cada tarea en cada punto, para separar el aporte de recalcular del de Adam. Ver
+  EXPERIMENTOS.md ("Flechas crudas sobre la trayectoria común"). Semilla 0, guarda también m.
+modelo: EleutherAI/pythia-160m@step143000
+datos: data/h3t
+semilla: 0
+hiperparametros:
+  tasa: 1.0e-5
+  lote_efectivo: 64
+  calentamiento_tokens: 200000
+  secuencias: 6582
+etapas:
+  - nombre: entrenar_y_flechas_25_50
+    comando: python scripts/trayectoria.py --out results/h3t_trayectoria_crudas --ckpt data/trayectoria_crudas --entrenar --flechas 25 50
+    gpu: true
+    minutos: 55
+    salidas: [results/h3t_trayectoria_crudas/flechas_25.npz, results/h3t_trayectoria_crudas/flechas_50.npz]
+  - nombre: flechas_0_75_102
+    comando: python scripts/trayectoria.py --out results/h3t_trayectoria_crudas --ckpt data/trayectoria_crudas --flechas 0 75 102 --esperar
+    gpu: true
+    minutos: 85
+    salidas: [results/h3t_trayectoria_crudas/flechas_0.npz, results/h3t_trayectoria_crudas/flechas_75.npz, results/h3t_trayectoria_crudas/flechas_102.npz]
+  - nombre: analisis
+    comando: python scripts/analyze_trayectoria.py results/h3t_trayectoria_crudas
+    salidas: [results/h3t_trayectoria_crudas/resumen.json]

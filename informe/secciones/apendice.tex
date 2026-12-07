@@ -1,0 +1,55 @@
+\appendix
+
+\section{Tareas}
+\label{app:tareas}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+Tarea & Entrena & Ejemplos evaluados \\
+\midrule
+SciQ & sí & 500 \\
+ARC-Easy & no & 500 \\
+PubMedQA & sí & 497 \\
+MedMCQA & sí & 500 \\
+GSM8K & sí & 500 \\
+AQuA-RAT & sí & 251 \\
+HumanEval & no & 164 \\
+MBPP & no & 374 \\
+HellaSwag & sí & 500 \\
+LAMBADA & no & 500 \\
+\bottomrule
+\end{tabular}
+\caption{Tareas usadas. Los ejemplos evaluados se parten en dos mitades: la A para las predicciones y la B para medir efectos. PubMedQA se entrena con el subconjunto artificial y se evalúa con el etiquetado a mano.}
+\end{table}
+
+En las tareas de opción múltiple la respuesta es el texto de la opción correcta y en las de programación la solución canónica. En todas el prompt incluye tres ejemplos resueltos de la misma tarea.
+
+\section{Curvas de entrenamiento y resultados por tarea}
+
+\begin{figure*}[h]
+\centering
+\includegraphics[width=0.9\textwidth]{1_curvas.png}
+\caption{Pérdida en SciQ y en texto general reservado durante el entrenamiento con SciQ, para cuatro tasas (Pythia 160M).}
+\label{fig:curvas}
+\end{figure*}
+
+\begin{figure*}[h]
+\centering
+\includegraphics[width=0.9\textwidth]{4_por_tarea.png}
+\caption{Spearman por tarea evaluada entre predicción y efecto con tasa $10^{-7}$, gradiente crudo contra dirección de Adam, en los dos modelos.}
+\label{fig:portarea}
+\end{figure*}
+
+\section{Primer intento: subdominios de texto}
+\label{app:subdominios}
+
+La pregunta original del trabajo era si agregar texto de un subdominio (resúmenes de arXiv, de PubMed, matemática de la web o código Python) mejora las diez tareas de evaluación, y si la geometría de los gradientes lo predice. Esa línea dio tres resultados.
+
+\paragraph{Las direcciones de los subdominios son estables.} Con 1000 documentos por mitad, el coseno entre los gradientes promedio de dos mitades disjuntas del mismo subdominio estuvo entre 0,89 y 0,93, y el mayor coseno entre subdominios distintos fue 0,80, por lo que cada mitad identificó a su subdominio en todas las particiones.
+
+\paragraph{La alineación con las tareas es parcial.} Solo el bloque formal mostró alineación: GSM8K, AQuA-RAT y HumanEval se alinean con matemática y Python y no con arXiv ni PubMed, mientras que las tareas de prosa no se alinean con ningún subdominio.
+
+\paragraph{La predicción de la transferencia es inestable.} Entrenando con 2, 20 y 50 millones de tokens de cada subdominio, la correlación de Spearman entre predicción y efecto fue 0,12, 0,56 y 0,29, y solo la de 20 millones fue significativa, empatando además con el control de palabras compartidas (0,52). Como la señal entre subdominios era débil y difícil de separar del parecido entre familias de texto (prosa contra formal), pasamos a entrenar directamente con tareas, donde los efectos son más grandes y la pregunta es la misma.

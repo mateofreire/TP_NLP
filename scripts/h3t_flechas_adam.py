@@ -37,6 +37,8 @@ if __name__ == "__main__":
     ap.add_argument("--micro", type=int, default=8)
     ap.add_argument("--data-dir", default="data/h3t")
     ap.add_argument("--n-batch", type=int, default=N_BATCH, help="solo para pruebas")
+    ap.add_argument("--eps-extra", default="", help="ε adicionales separados por coma: guarda adam_eps<ε>:<A>")
+    ap.add_argument("--semilla", type=int, default=0, help="elige los 20 lotes (el CountSketch sigue con SEED = 0)")
     a = ap.parse_args()
     N_BATCH = a.n_batch
     out = Path(a.out)
@@ -57,7 +59,7 @@ if __name__ == "__main__":
     for t in TRAIN:
         t0 = time.time()
         data = np.load(Path(a.data_dir) / f"{t}_train.npy")
-        rng = np.random.default_rng(SEED)   # si no alcanza (GSM8K: 1254), se vuelve a recorrer, como al entrenar
+        rng = np.random.default_rng(a.semilla)   # si no alcanza (GSM8K: 1254), se vuelve a recorrer, como al entrenar
         order = np.concatenate([rng.permutation(len(data)) for _ in range(-(-N_BATCH * BATCH // len(data)))])[:N_BATCH * BATCH]
         m = [torch.zeros_like(p) for p in params]
         v = [torch.zeros_like(p) for p in params]
@@ -75,6 +77,11 @@ if __name__ == "__main__":
             d = [mm / (vv.sqrt() + EPS) for mm, vv in zip(m, v)]
             arrows[f"adam:{t}"] = sk(d)
             arrows[f"m:{t}"] = sk(m)
+            for e in [float(x) for x in a.eps_extra.split(",") if x]:
+                arrows[f"adam_eps{e:g}:{t}"] = sk([mm / (vv.sqrt() + e) for mm, vv in zip(m, v)])
+            if a.eps_extra:   # escala de sqrt(v) para interpretar ε (sobre una muestra de coordenadas)
+                sv = torch.cat([vv.sqrt().flatten()[::97] for vv in v]).float().cpu().numpy()
+                arrows[f"cuantiles_sqrtv:{t}"] = np.quantile(sv, [0.1, 0.25, 0.5, 0.75, 0.9, 0.99])
         del m, v, d
         model.zero_grad(set_to_none=True)
         print(f"{t}: {N_BATCH} lotes [{time.time() - t0:.0f}s]", flush=True)

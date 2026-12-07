@@ -1,0 +1,102 @@
+nombre: h3t_eps
+descripcion: >
+  H3 entre tareas con tasa 1e-7 entrenando con AdamW con ε = 1e-3 (por defecto 1e-8), y flechas
+  de Adam con varios ε. Ver EXPERIMENTOS.md ("Hiperparámetro ε de Adam").
+modelo: EleutherAI/pythia-160m@step143000
+datos: data/h3t (scripts/prepare_h3t.py) y data/h3_50m
+semilla: [0, 1]
+hiperparametros:
+  tasa: 1.0e-7
+  adam_eps: 1.0e-3
+  lote_efectivo: 64
+  calentamiento_tokens: 200000
+  secuencias: 6582
+tolerancia: 0.05
+etapas:
+  - nombre: flechas
+    comando: python scripts/h3t_flechas_adam.py --model EleutherAI/pythia-160m --eval results/h3t --out results/h3t_eps/flechas --micro 8 --eps-extra 1e-8,1e-6,1e-5,1e-4,1e-3
+    gpu: true
+    minutos: 20
+    salidas: [results/h3t_eps/flechas/flechas_adam.npz]
+  - nombre: original
+    comando: python scripts/gate.py --original --data-dir data/h3t --out results/h3t_eps
+    gpu: true
+    minutos: 4
+    salidas: [results/h3t_eps/runs/original.npz]
+    claves: ["task:"]
+  - nombre: sciq_s0
+    comando: python scripts/gate.py --task sciq --lr 1e-07 --adam-eps 1e-3 --n-seqs 6582 --seed 0 --data-dir data/h3t --out results/h3t_eps
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t_eps/runs/sciq_s0.npz]
+    claves: ["task:"]
+  - nombre: sciq_s1
+    comando: python scripts/gate.py --task sciq --lr 1e-07 --adam-eps 1e-3 --n-seqs 6582 --seed 1 --data-dir data/h3t --out results/h3t_eps
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t_eps/runs/sciq_s1.npz]
+    claves: ["task:"]
+  - nombre: pubmedqa_s0
+    comando: python scripts/gate.py --task pubmedqa --lr 1e-07 --adam-eps 1e-3 --n-seqs 6582 --seed 0 --data-dir data/h3t --out results/h3t_eps
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t_eps/runs/pubmedqa_s0.npz]
+    claves: ["task:"]
+  - nombre: pubmedqa_s1
+    comando: python scripts/gate.py --task pubmedqa --lr 1e-07 --adam-eps 1e-3 --n-seqs 6582 --seed 1 --data-dir data/h3t --out results/h3t_eps
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t_eps/runs/pubmedqa_s1.npz]
+    claves: ["task:"]
+  - nombre: medmcqa_s0
+    comando: python scripts/gate.py --task medmcqa --lr 1e-07 --adam-eps 1e-3 --n-seqs 6582 --seed 0 --data-dir data/h3t --out results/h3t_eps
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t_eps/runs/medmcqa_s0.npz]
+    claves: ["task:"]
+  - nombre: medmcqa_s1
+    comando: python scripts/gate.py --task medmcqa --lr 1e-07 --adam-eps 1e-3 --n-seqs 6582 --seed 1 --data-dir data/h3t --out results/h3t_eps
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t_eps/runs/medmcqa_s1.npz]
+    claves: ["task:"]
+  - nombre: gsm8k_s0
+    comando: python scripts/gate.py --task gsm8k --lr 1e-07 --adam-eps 1e-3 --n-seqs 6582 --seed 0 --data-dir data/h3t --out results/h3t_eps
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t_eps/runs/gsm8k_s0.npz]
+    claves: ["task:"]
+  - nombre: gsm8k_s1
+    comando: python scripts/gate.py --task gsm8k --lr 1e-07 --adam-eps 1e-3 --n-seqs 6582 --seed 1 --data-dir data/h3t --out results/h3t_eps
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t_eps/runs/gsm8k_s1.npz]
+    claves: ["task:"]
+  - nombre: aqua_rat_s0
+    comando: python scripts/gate.py --task aqua_rat --lr 1e-07 --adam-eps 1e-3 --n-seqs 6582 --seed 0 --data-dir data/h3t --out results/h3t_eps
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t_eps/runs/aqua_rat_s0.npz]
+    claves: ["task:"]
+  - nombre: aqua_rat_s1
+    comando: python scripts/gate.py --task aqua_rat --lr 1e-07 --adam-eps 1e-3 --n-seqs 6582 --seed 1 --data-dir data/h3t --out results/h3t_eps
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t_eps/runs/aqua_rat_s1.npz]
+    claves: ["task:"]
+  - nombre: hellaswag_s0
+    comando: python scripts/gate.py --task hellaswag --lr 1e-07 --adam-eps 1e-3 --n-seqs 6582 --seed 0 --data-dir data/h3t --out results/h3t_eps
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t_eps/runs/hellaswag_s0.npz]
+    claves: ["task:"]
+  - nombre: hellaswag_s1
+    comando: python scripts/gate.py --task hellaswag --lr 1e-07 --adam-eps 1e-3 --n-seqs 6582 --seed 1 --data-dir data/h3t --out results/h3t_eps
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t_eps/runs/hellaswag_s1.npz]
+    claves: ["task:"]
+  - nombre: analisis
+    comando: python scripts/analyze_h3t.py --out results/h3t_eps
+    salidas: [results/h3t_eps/resumen.json, results/h3t_eps/efecto.csv]
+    minutos: 3

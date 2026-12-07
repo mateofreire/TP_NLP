@@ -1641,3 +1641,433 @@ No cambia ningún resultado. Ordena el repo para que se lea como una historia.
   bitácora).
 - `README.md` pasa a ser la puerta de entrada (resultado, figura, orden de lectura) y `SPEC.md`
   describe todo el trabajo, no solo la fase de subdominios.
+
+## Réplica de la predicción de Adam con otros lotes (declarado el 2026-12-04, antes de correr)
+
+Motivo: la predicción con la dirección de Adam (0,63 en 160M y 0,65 en 410M, tasa 1e-7) usa
+m y v estimados con 20 lotes elegidos con semilla 0. En la réplica de la trayectoria vimos
+que cambiar solo esos lotes movió la predicción en el original entre 0,06 y 0,08 con tasa
+1e-5. Con tasa 1e-7 ese ruido no está medido.
+
+**Diseño.** Igual que "Predicción adaptada a Adam" (mismos efectos, mismas flechas de
+evaluación, mismo CountSketch con semilla 0), cambiando solo la semilla que elige los 20
+lotes de 64 secuencias: semilla 1 (`h3t_flechas_adam.py --semilla 1`). 160M y 410M. Config
+`configs/h3t_adam_s1.yaml`, kernel `scripts/kaggle_h3t_adam_s1/`, salida
+`results/h3t_adam_s1/`.
+
+**Criterio principal.** Se replica si, en los dos modelos, el Spearman medio por columna con
+semilla 1 es mayor que el del gradiente crudo (0,39 y 0,43) y que el de n-gramas (0,31 y
+0,39), con p < 0,05. Si queda por debajo del crudo en alguno, no se replica. Otro caso: parcial.
+
+**Secundarios.** (1) Diferencia entre semillas del Spearman medio. (2) Spearman entre las
+predicciones de las dos semillas (60 celdas). (3) Coseno entre las direcciones de Adam de las
+dos semillas, por tarea. (4) Spearman medio de la suma de las predicciones de las dos semillas.
+
+## Réplica de la predicción de Adam con otros lotes — resultado
+
+Kernel `chinotastic/tp-nlp-h3t-adam-s1-run`. Análisis `scripts/analyze_adam_s1.py`, salida
+`results/h3t_adam_s1/resumen.json`.
+
+**Criterio principal: se replica.**
+
+| Predicción | 160M ρ (p) | 410M ρ (p) |
+|---|---|---|
+| Adam, lotes de semilla 0 | 0,63 (< 0,001) | 0,65 (< 0,001) |
+| **Adam, lotes de semilla 1** | **0,65 (< 0,001)** | **0,69 (< 0,001)** |
+| Suma de las dos | 0,64 | 0,67 |
+| Cruda (referencia) | 0,39 | 0,43 |
+| n-gramas (referencia) | 0,31 | 0,39 |
+
+Secundarios: (1) diferencia entre semillas +0,02 (160M) y +0,03 (410M). (2) Spearman entre
+las predicciones de las dos semillas: 0,98 en los dos modelos. (3) Coseno entre las
+direcciones de las dos semillas en 160M: 0,93 (PubMedQA) a 0,998 (GSM8K); en 410M no se puede
+calcular porque falta `results/h3t_adam/410m/flechas_adam.npz`.
+
+**Lectura.** Con tasa 1e-7, elegir otros lotes mueve la predicción 0,02–0,03, contra una
+mejora de Adam de 0,22–0,24: el ruido de estimar la dirección es diez veces más chico que el
+efecto. Con tasa 1e-5 el mismo cambio movía 0,06–0,08, del tamaño de las diferencias medidas.
+
+## Flechas crudas sobre la trayectoria común (declarado el 2026-12-04, antes de correr)
+
+Motivo: con tasa 1e-5, recalcular la dirección de Adam en 5 puntos subió la predicción de
+0,13–0,22 (Adam en el original) a 0,28–0,43. No sabemos cuánto de eso viene de recalcular y
+cuánto de usar Adam, porque nunca recalculamos la flecha cruda.
+
+**Diseño.** Se repite la trayectoria común con semilla 0 (misma corrida de referencia, mismos
+puntos 0, 25, 50, 75 y 102, mismos lotes) y en cada punto se guarda también m, el promedio de
+los gradientes de los mismos 20 lotes sin dividir por √v. m es la flecha cruda: en el original
+de 160M con tasa 1e-7 dio lo mismo que la cruda de siempre (0,39). Predicción cruda
+recalculada: Σ_k ⟨m_A^k, e_B^k⟩. Config `configs/h3t_trayectoria_crudas.yaml`, kernel
+`scripts/kaggle_h3t_trayectoria_crudas/`, salida `results/h3t_trayectoria_crudas/`.
+
+**Criterio principal.** Con y sin mezcla, Spearman medio por columna de la cruda recalculada
+contra el de Adam recalculada de esta misma corrida. Si Adam recalculada supera a la cruda
+recalculada por más de 0,10 en los dos casos, la mejora de la trayectoria viene sobre todo de
+Adam; si la diferencia es menor a 0,10 en los dos, viene sobre todo de recalcular. Otro caso:
+mixto.
+
+**Secundarios.** (1) Cruda recalculada contra cruda en el original (−0,05 y 0,17). (2) Adam
+recalculada de esta corrida contra la de la corrida original de semilla 0 (0,32 y 0,43): la
+GPU no reproduce bit a bit, así que mide cuánto cambia por eso. (3) Cada punto por separado.
+
+## Flechas crudas sobre la trayectoria común — resultado
+
+Kernel `chinotastic/tp-nlp-h3t-trayectoria-crudas-run`. Análisis
+`scripts/analyze_trayectoria_crudas.py`, salida `results/h3t_trayectoria_crudas/resumen_crudas.json`.
+Chequeo: en el paso 0 la cruda da −0,05 y Adam 0,13 sin mezcla, iguales a los valores ya
+publicados en el original.
+
+**Criterio principal: mixto.**
+
+| Predicción (suma de 5 puntos) | Sin mezcla ρ (p) | Con mezcla ρ (p) |
+|---|---|---|
+| Adam recalculada, esta corrida | 0,30 (0,025) | 0,28 (0,037) |
+| Cruda recalculada, esta corrida | 0,08 (0,30) | 0,33 (0,014) |
+| Adam − cruda | +0,22 | −0,05 |
+| Adam recalculada, corrida original de semilla 0 | 0,32 | 0,43 |
+| n-gramas | 0,33 | 0,30 |
+
+Secundarios: (1) recalcular la cruda la sube de −0,05 a 0,08 sin mezcla y de 0,17 a 0,33 con
+mezcla. (2) **Repetir la misma corrida con la misma semilla cambió Adam recalculada de 0,43 a
+0,28 con mezcla** (y de 0,32 a 0,30 sin mezcla): la GPU no reproduce bit a bit y esa diferencia
+alcanza para mover el resultado 0,15. (3) Cada punto por separado vuelve a saltar (con mezcla,
+Adam de −0,01 a 0,26; cruda de 0,02 a 0,37).
+
+**Lectura.** Con pasos grandes la trayectoria común no da un resultado estable: tres corridas
+de Adam recalculada dieron 0,43, 0,32 y 0,28 con mezcla, y ninguna de las seis cifras de
+esta corrida supera con claridad a n-gramas. Sin mezcla Adam aporta sobre la cruda (+0,22);
+con mezcla no. El 0,43 de la primera corrida fue en buena parte suerte.
+
+## Tasa intermedia 1e-6 (declarado el 2026-12-04, antes de correr)
+
+Motivo: la predicción con la dirección de Adam funciona con tasa 1e-7 (0,63), donde el modelo
+casi no aprende (SciQ 80,8% → 80,4%), y no con 1e-5 (0,13), donde aprende y olvida. Con 1e-6
+la escalera de la cordura dio SciQ 86,8% y un olvido de texto general de 0,063 nats. ¿La
+predicción se sostiene donde el modelo ya aprende algo?
+
+**Diseño.** Igual que la H3 entre tareas con 1e-7 (160M, 6 tareas × semillas 0 y 1, 6582
+secuencias, lote 64, calentamiento 200k tokens) con tasa 1e-6. Las predicciones no cambian:
+cruda (`results/h3t`), Adam (`results/h3t_adam/160m`) y n-gramas. Config
+`configs/h3t_lr1e-06.yaml`, kernel
+`scripts/kaggle_h3t_lr1e-06/`, salida `results/h3t_lr1e-06/`.
+
+**Criterio principal.** Chequeo de intervención como antes (cada tarea mejora en sí misma a
+más de 2 errores estándar). Con la dirección de Adam, Spearman medio por columna con p < 0,05
+y por encima de n-gramas: **se sostiene**. Con p ≥ 0,05: **no se sostiene**. Con p < 0,05 pero
+debajo de n-gramas: **parcial**.
+
+**Secundarios.** (1) Cruda y coseno. (2) Aciertos de cada tarea sobre sí misma. (3) Parcial
+descontando n-gramas.
+
+## Tasa intermedia 1e-6 — resultado
+
+Corrida en Kaggle el 2026-12-04 (`results/h3t_lr1e-06/`).
+
+**Chequeo de intervención: falla en PubMedQA** (−0,11 ± 0,06), igual que con 1e-5 y por la
+misma causa conocida (el subconjunto de entrenamiento desbalanceado hacia "yes"). Las otras
+cinco tareas mejoran en sí mismas a más de 2 errores estándar (SciQ 1,66, GSM8K 0,53, AQuA-RAT
+0,39, MedMCQA 0,33, HellaSwag 0,17).
+
+**Criterio principal (Spearman medio por columna, 20.000 permutaciones):**
+
+| Predicción | Todas las filas | Sin PubMedQA |
+|---|---|---|
+| Adam | **0,34** (p = 0,013) | 0,44 (p = 0,006) |
+| Cruda | 0,07 (p = 0,34) | 0,19 (p = 0,14) |
+| N-gramas | 0,28 (p = 0,03) | 0,25 (p = 0,07) |
+
+Adam con p < 0,05 y por encima de n-gramas: **se sostiene**, con dos reservas. El chequeo de
+intervención falla en una fila, y la ventaja sobre n-gramas con todas las filas es chica
+(0,05), del tamaño del ruido de estimar la dirección de Adam (0,02 a 0,03 con pasos chicos).
+
+**Secundarios.** (1) Coseno 0,33 (p = 0,016). (2) Aciertos: SciQ sube de 80,8% a 87,2% en las
+dos semillas (McNemar p = 0,0025); en las otras tareas los cambios no son significativos. (3)
+Por columna con Adam: SciQ 0,6, MedMCQA 0,8, GSM8K 0,7, LAMBADA 0,66, y negativas en PubMedQA
+(−0,5) y MBPP (−0,37).
+
+**Lectura.** Es el primer régimen donde el modelo gana aciertos (SciQ +6,4 puntos) y la
+predicción de Adam sigue siendo significativa. Baja de 0,63 (1e-7) a 0,34 (1e-6) y a 0,13
+(1e-5): la predicción se degrada de a poco a medida que el modelo se aleja, en vez de romperse
+de golpe. La cruda ya no sirve con 1e-6 (0,07), así que la corrección de Adam importa más acá
+que con 1e-7.
+
+## Entrenar con LoRA (declarado el 2026-12-04, antes de correr)
+
+Motivo: Biderman et al. (2024) muestran que LoRA aprende menos pero olvida menos que ajustar
+todos los parámetros. Si olvida menos, el modelo podría aprender sin alejarse tanto, y la
+predicción de primer orden podría seguir valiendo.
+
+**Diseño.** Igual que la H3 entre tareas (160M, 6 tareas × semillas 0 y 1, 6582 secuencias,
+lote 64, calentamiento 200k tokens) entrenando con LoRA: rango 16, alpha 32, sin dropout, en
+todas las capas lineales (`query_key_value`, `dense`, `dense_h_to_4h`, `dense_4h_to_h`; 2,4M
+parámetros entrenables, 1,4%), tasa 1e-4, mismo AdamW. Los adaptadores se fusionan antes de
+evaluar (`gate.py --lora 16`). La tasa 1e-4 es la usual para LoRA y no se ajustó.
+Predicciones: las mismas del modelo completo (cruda, Adam, n-gramas). Limitación declarada:
+esas predicciones suponen que se mueven todos los parámetros; con LoRA el movimiento queda en
+un subespacio de rango bajo, así que es la misma clase de desajuste que corregimos con Adam.
+Por eso este experimento es **exploratorio**. Config `configs/h3t_lora.yaml`, kernel `scripts/kaggle_h3t_lora/`,
+salida `results/h3t_lora/`.
+
+**Lo que se mira.** (1) Si aprende: aciertos de SciQ contra el original (McNemar). (2) Si
+olvida: pérdida en texto general reservado. (3) Spearman medio de Adam, cruda y n-gramas
+contra los efectos con LoRA.
+
+## Entrenar con LoRA — resultado
+
+Corrida en Kaggle el 2026-12-04 (`results/h3t_lora/`). La primera corrida falló porque peft
+pedía un torchao más nuevo que el de Kaggle; la segunda lo desinstala antes de correr.
+
+**(1) Aprende.** SciQ sube de 80,8% a 90,8% y 90,4% (semillas 0 y 1, McNemar p < 0,001). Las
+seis tareas mejoran en sí mismas salvo PubMedQA (−0,25 ± 0,09, la causa conocida), así que el
+chequeo de intervención falla en esa fila.
+
+**(2) Olvida.** Con SciQ la pérdida en texto general sube 0,11 a 0,15 nats y con GSM8K 0,24 a
+0,32, entre lo que daba ajustar todo con 3e-6 y con 1e-5. Con LoRA y tasa 1e-4 el modelo no
+olvida menos para lo que aprende.
+
+**(3) Predicción.** Adam 0,07 (p = 0,33), cruda 0,07 (p = 0,31), n-gramas 0,28 (p = 0,03).
+La predicción no funciona, igual que con pasos grandes.
+
+**Lectura (exploratorio).** LoRA con la tasa usual se comporta como un paso grande: aprende,
+olvida y la cuenta de primer orden deja de servir. No extiende el régimen donde funciona la
+predicción. No probamos tasas de LoRA más chicas.
+
+## Entrenar con SGD (declarado el 2026-12-04, antes de correr)
+
+Motivo: atribuimos la mejora de la predicción (0,39 → 0,63 en 160M) a que la flecha cruda
+supone que el modelo se mueve según el gradiente, cuando en realidad entrenamos con AdamW. Si
+esa explicación es correcta, al entrenar con SGD (que sí se mueve según el gradiente) debería
+pasar lo contrario: la flecha cruda tendría que predecir tan bien o mejor que la de Adam.
+
+**Diseño.** Igual que la H3 entre tareas con 1e-7 (160M, 6 tareas × semillas 0 y 1, 6582
+secuencias, lote 64, calentamiento 200k tokens, pérdida sobre todos los tokens) cambiando
+AdamW por SGD sin momento, sin weight decay y sin recorte de gradiente (`gate.py --sgd`). El
+recorte se saca porque los gradientes de un lote miden entre 7 y 37 (norma de la flecha
+cruda), así que con recorte 1,0 se recortarían siempre, y eso divide cada paso por la norma
+del lote y cambia el tamaño relativo de cada tarea. La tasa se elige para que el cambio de
+primer orden en la propia tarea sea del mismo tamaño que con Adam 1e-7: la diagonal de
+`prediccion_adam.csv` es entre 33 y 414 veces la de `prediccion.csv` (mediana cerca de 115),
+así que la tasa es **1e-5**. No se ajusta después. Las predicciones no cambian: cruda
+(`results/h3t`), Adam (`results/h3t_adam/160m`) y n-gramas. Config `configs/h3t_sgd.yaml`,
+kernel `scripts/kaggle_h3t_sgd/`, salida `results/h3t_sgd/`.
+
+**Criterio principal.** Antes, el chequeo de intervención (cada tarea mejora en sí misma a más
+de 2 errores estándar); si falla, el resultado es **no concluyente**. Después, con los efectos
+de SGD: cruda con p < 0,05 y Spearman medio mayor o igual que el de Adam menos 0,05: **se
+sostiene** la explicación. Adam por encima de la cruda por más de 0,10: **no se sostiene** (la
+dirección de Adam sería mejor por otra razón, por ejemplo porque reduce el ruido). Lo que
+quede en el medio: **parcial**.
+
+**Secundarios.** (1) N-gramas como control. (2) Correlación entre semillas de los efectos. (3)
+Olvido de texto general.
+
+## Entrenar con SGD — resultado
+
+Corrida en Kaggle el 2026-12-04 (`results/h3t_sgd/`, análisis `scripts/analyze_sgd.py`,
+salida `resumen_sgd.json`).
+
+**Chequeo de intervención: falla en MedMCQA** (−0,035 ± 0,011: entrenar con MedMCQA la
+empeora un poco). Las otras cinco mejoran a más de 2 errores estándar (SciQ 0,30, GSM8K 0,12,
+PubMedQA 0,05, HellaSwag 0,025, AQuA-RAT 0,021). Los efectos son unas 5 veces más chicos que
+con Adam 1e-7, y el olvido de texto general es mínimo (menos de 0,007 nats en las corridas de SciQ y GSM8K). Por el criterio
+declarado el resultado es **no concluyente**.
+
+**Lo medido igual (Spearman medio por columna, 20.000 permutaciones):**
+
+| Predicción | Todas las filas | Sin PubMedQA |
+|---|---|---|
+| Cruda | 0,42 (p = 0,003) | 0,47 (p = 0,002) |
+| Adam | 0,52 (p < 0,001) | 0,62 (p < 0,001) |
+| N-gramas | 0,20 (p = 0,09) | 0,19 (p = 0,14) |
+
+**Lectura (con la reserva de la intervención).** Con SGD la flecha cruda predice bien (0,42),
+mucho mejor que con Adam a 1e-6 (0,07) y algo mejor que con Adam a 1e-7 (0,39), y n-gramas
+queda debajo. Eso va en la dirección de la explicación. Pero la dirección de Adam sigue
+ganando por 0,10, justo en el borde del umbral de "no se sostiene" (más de 0,10). Por lo
+tanto, la ventaja de la dirección de Adam no se explica solo por modelar el optimizador: una
+parte parece venir de dividir por √v en sí, que le baja el peso a las coordenadas con
+gradientes grandes y ruidosos, y eso ayuda aunque se entrene con SGD. No lo podemos afirmar
+con más fuerza porque la intervención falla en una fila y la diferencia está en el umbral.
+
+## Elegir datos con la predicción (declarado el 2026-12-04, antes de calcular)
+
+Motivo: reunión con los tutores. ¿Sirve la predicción para la decisión práctica de elegir con
+qué entrenar? Sin GPU, con los efectos ya medidos.
+
+**Diseño.** Para cada tarea evaluada B y cada régimen (160M con 1e-7, 1e-6 y 1e-5; 410M con
+1e-7; 160M con SGD), cada predictor (Adam, cruda, n-gramas) elige la tarea de entrenamiento
+A ≠ B con la predicción más alta. Medida por columna: ganancia normalizada
+(efecto de la elegida − media de los efectos) / (mejor efecto − media), que vale 1 si elige
+la mejor y 0 en promedio si elige al azar. Se promedia sobre las 10 columnas. Nula: el mismo
+promedio con las predicciones permutadas dentro de cada columna (20.000 veces). También se
+reportan los aciertos de la elegida (`efecto_aciertos.csv`) y cuántas veces acierta la mejor.
+Script `scripts/analyze_seleccion.py`.
+
+**Criterio.** Adam elige mejor que al azar (p < 0,05) y con ganancia mayor que n-gramas en
+160M con 1e-7 y 1e-6: **sirve para elegir**. Mejor que al azar pero sin superar a n-gramas:
+**parcial**. Si no supera al azar: **no sirve**.
+
+## Modelo de muestra (declarado el 2026-12-04, antes de elegir)
+
+Motivo: mostrar un modelo entrenado con datos elegidos por la predicción. Objetivo: ARC-Easy,
+que nunca se usa para entrenar. Con la tasa 1e-6 (donde el modelo gana aciertos), la
+predicción de Adam (`results/h3t_adam/160m/prediccion_adam.csv`, columna `arc_easy`) elige la
+tarea de entrenamiento; se entrena con ella igual que en "Tasa intermedia 1e-6" (semilla 0) y
+se guardan los pesos. Se reportan aciertos en ARC-Easy y en la tarea de entrenamiento, original
+contra entrenado (McNemar), y unos ejemplos de antes y después. Como control, lo mismo con la
+tarea que elige n-gramas si es distinta. Es una demostración: no cambia ningún veredicto.
+
+## Modelo de muestra — resultado
+
+La predicción de Adam elige SciQ para ARC-Easy (n-gramas también, así que no hubo control).
+Es la elección correcta: con tasa 1e-6, SciQ es la tarea que más mejora ARC-Easy (efecto 1,11
+nats). Entrenado con SciQ, tasa 1e-6, semilla 0 (`results/demo_arc/`; pesos en la salida del
+kernel `chinotastic/tp-nlp-h3t-coseno-run`, `demo_modelo/sciq_lr1e-06_demo`):
+
+| Tarea (mitad B) | Original | Entrenado | Gana / pierde | p (McNemar exacto) |
+|---|---|---|---|---|
+| ARC-Easy (objetivo) | 44,8% | 48,8% | 17 / 7 | 0,064 |
+| SciQ (entrenamiento) | 80,8% | 87,6% | 21 / 4 | 0,0009 |
+| HellaSwag | 25,2% | 28,0% | 8 / 1 | 0,039 |
+| PubMedQA | 54,2% | 39,4% | 62 / 99 | 0,004 |
+| MedMCQA | 21,6% | 20,4% | 5 / 8 | 0,58 |
+| AQuA-RAT | 26,2% | 22,2% | 5 / 10 | 0,30 |
+| LAMBADA | 34,8% | 32,4% | 7 / 13 | 0,26 |
+
+ARC-Easy sube 4 puntos, pero con 250 preguntas no alcanza significancia (p = 0,064). La
+probabilidad media de la respuesta correcta sube de 0,42 a 0,45. PubMedQA cae 15 puntos porque el
+modelo cambia de sesgo: el original contesta casi siempre "yes" (acierta 94% de las "yes" y 8%
+de las "no"); el entrenado contesta casi siempre "no" (21% y 79%). Ninguno de los dos entiende
+la pregunta; el cambio de sesgo es lo que mueve el número. Ejemplos de ARC-Easy que el original erraba y el
+entrenado acierta (probabilidad de la correcta, antes → después):
+
+- "¿Qué lista ordena unidades de longitud de menor a mayor?" angstrom, km, unidad
+  astronómica, año luz: 0,01 → 0,59.
+- "¿Qué representan 12,0 gramos?" masa: 0,06 → 0,58.
+- "Una ventaja de la reproducción sexual" mayor diversidad genética: 0,28 → 0,78.
+- "¿Qué aprenden los científicos de las rocas sedimentarias?" cómo cambió una especie: 0,41 → 0,90.
+
+Lectura: sirve como demostración de punta a punta (la predicción elige, se entrena, el modelo
+mejora en la tarea objetivo sin haberla visto), con la reserva de que la mejora en ARC-Easy es
+chica y el costo en PubMedQA es grande.
+
+## Hiperparámetro ε de Adam (declarado el 2026-12-04, antes de correr)
+
+Motivo: reunión con los tutores (probar hiperparámetros de Adam) y el resultado de SGD, donde
+la dirección de Adam le ganó a la cruda aunque se entrenó sin Adam. Con ε grande, Adam divide
+por √v + ε y se parece a SGD en las coordenadas con √v < ε. Si lo que importa es modelar el
+optimizador, la predicción "ajustada" m/(√v + ε) tiene que ganarle a la de siempre
+m/(√v + 1e-8) cuando se entrena con ese ε.
+
+**Diseño.** Igual que la H3 entre tareas con 1e-7 (160M, 6 tareas × 2 semillas) entrenando con
+AdamW con ε = 1e-3 (por defecto 1e-8). La flecha de Adam se recalcula con los mismos 20 lotes
+de semilla 0 y se guardan sketches de m/(√v + ε) para ε = 1e-8, 1e-6, 1e-5, 1e-4 y 1e-3, más
+los cuantiles de √v para interpretar la escala. Config `configs/h3t_eps.yaml`, kernel
+`scripts/kaggle_h3t_eps/`, salida `results/h3t_eps/`.
+
+**Criterio.** Chequeo de intervención como siempre (si falla, **no concluyente**). Con los
+efectos de ε = 1e-3: si la predicción con ε = 1e-3 supera a la de ε = 1e-8 por más de 0,05,
+**el ajuste al optimizador importa**; si queda a menos de 0,05, **empate**; si queda debajo por
+más de 0,05, **no importa** (dividir por √v ayuda por sí mismo). Secundario: la misma
+comparación con los efectos de siempre (AdamW ε = 1e-8, `results/h3t_lr1e-07`), donde se
+espera lo contrario.
+
+## Hiperparámetro ε de Adam — resultado
+
+Intervención: pasa (las 6 tareas mejoran sobre sí mismas). Con ε = 1e-3 los pasos son más
+chicos que con 1e-8 (SciQ sobre sí misma 0,14 nats contra 0,66): en la mayoría de las
+coordenadas √v es menor que 1e-3 (mediana entre 7e-5 y 1,2e-4 según la tarea), así que Adam
+divide por ε y no por √v. `scripts/analyze_eps.py`, `results/h3t_eps/resumen_eps.json`.
+
+| Predicción (flecha de A) | Efectos con ε = 1e-3 | Efectos con ε = 1e-8 (h3t_lr1e-07) |
+|---|---|---|
+| m/(√v + 1e-8) (la de siempre) | 0,65 | 0,63 |
+| m/(√v + 1e-6) | 0,65 | 0,65 |
+| m/(√v + 1e-5) | 0,65 | 0,65 |
+| m/(√v + 1e-4) | 0,71 | 0,70 |
+| m/(√v + 1e-3) | **0,79** | **0,79** |
+| cruda | 0,50 | 0,39 |
+| n-gramas | 0,25 | 0,31 |
+
+Todas con p ≤ 0,0005 salvo n-gramas. **Veredicto declarado: el ajuste al optimizador importa**
+(0,79 contra 0,65, diferencia 0,14 > 0,05). Pero el secundario contradice la explicación que
+motivó el experimento: se esperaba que con los efectos de ε = 1e-8 ganara la flecha de 1e-8, y
+también gana la de 1e-3 (0,79 contra 0,63). Lo que mejora la predicción no es copiar el ε del
+entrenamiento: la flecha con ε = 1e-3 predice mejor siempre.
+
+Mirado después (no declarado), la flecha con ε = 1e-3 contra la de siempre en los demás
+regímenes: tasa 1e-6 de 0,34 a 0,47; SGD de 0,52 a 0,70; tasa 1e-5 de 0,13 a 0,19 (p = 0,10,
+sigue sin predecir). En cada régimen mejora en 5 o 6 columnas de 10 y empeora en 1 o 2.
+
+Lectura: sumar ε = 1e-3 apaga las coordenadas donde el gradiente casi nunca se mueve (√v muy
+chico). Ahí m/√v vale cerca de ±1 aunque la señal sea ruido, y la flecha de siempre les da el
+mismo peso que a las coordenadas importantes. Con ε grande la flecha queda a mitad de camino
+entre Adam y el gradiente crudo, y eso predice mejor que cualquiera de los dos extremos (el
+extremo ε → ∞ es la cruda, 0,39). Reservas: ε = 1e-3 es el mayor valor probado, así que el
+óptimo puede estar más arriba; son 6 tareas de entrenamiento y un solo modelo (160M); y el
+valor de ε se eligió de una grilla de 5, aunque 1e-3 era el declarado de antemano.
+
+## Tasa que baja a cero (declarado el 2026-12-04, antes de correr)
+
+Motivo: reunión con los tutores (schedulers). Con tasa 1e-6 constante la predicción baja a
+0,34. Si la tasa baja hasta cero con forma de coseno después del calentamiento, el modelo
+recorre menos distancia y la predicción podría mantenerse más alta, a costa de aprender menos.
+
+**Diseño.** Igual que "Tasa intermedia 1e-6" (tope 1e-6, mismo calentamiento) con coseno hasta
+cero al final (`gate.py --coseno`). Config `configs/h3t_coseno.yaml`, kernel
+`scripts/kaggle_h3t_coseno/`, salida `results/h3t_coseno/`.
+
+**Criterio.** Chequeo de intervención como siempre. Adam con p < 0,05 y por encima de 0,34 (lo
+de 1e-6 constante) por más de 0,05: **extiende el régimen**. A menos de 0,05: **igual**.
+Secundario: aciertos de SciQ contra el original y contra 1e-6 constante (87,2%).
+
+## Elegir datos con la predicción — resultado
+
+`results/seleccion/resumen.json` (`scripts/analyze_seleccion.py`). Ganancia normalizada media
+sobre las 10 tareas evaluadas (1 = siempre la mejor, 0 = al azar), p por permutación, y cuántas
+veces elige la mejor:
+
+| Régimen | Adam | Cruda | N-gramas |
+|---|---|---|---|
+| 160M 1e-7 | **0,87** (p < 0,001; 7/10) | 0,52 (p = 0,007; 5/10) | 0,70 (p < 0,001; 7/10) |
+| 160M 1e-6 | **0,56** (p = 0,003; 5/10) | 0,23 (p = 0,13; 4/10) | 0,46 (p = 0,014; 5/10) |
+| 160M 1e-5 | 0,50 (p = 0,011; 5/10) | 0,07 (p = 0,37; 4/10) | 0,46 (p = 0,021; 5/10) |
+| 410M 1e-7 | **0,85** (p < 0,001; 7/10) | 0,79 (p < 0,001; 6/10) | 0,61 (p = 0,002; 6/10) |
+| 160M SGD | **0,83** (p < 0,001; 6/10) | 0,43 (p = 0,057; 4/10) | 0,61 (p = 0,008; 4/10) |
+
+Veredicto con el criterio declarado: **sirve para elegir** (Adam mejor que al azar y que
+n-gramas en 160M con 1e-7 y 1e-6). Las ventajas sobre n-gramas son de 0,10 a 0,24 y no tienen
+test propio, así que son orientativas.
+
+**Aciertos.** El cambio de aciertos de la tarea elegida, promediado sobre las tareas con
+aciertos, es chico en todos los regímenes (menos de 1 punto). Con 1e-6: elegida por Adam
+−0,6 puntos, por n-gramas −1,6, al azar −1,2, la mejor por pérdida +0,7. Con 1e-5: Adam −2,6,
+n-gramas −4,9, al azar −4,2. Elegir con Adam reduce el daño, pero la mayoría de las tareas
+entrenadas no mejora en aciertos a otras.
+
+**Lectura.** Para la pregunta práctica (con qué tarea entreno si quiero mejorar B), la
+dirección de Adam elige la mejor 7 de 10 veces con pasos chicos y sigue por encima del azar
+con 1e-5, aunque ahí su Spearman no era significativo: acertar la mejor es más fácil que
+ordenar las seis.
+
+## Tasa que baja a cero — resultado
+
+`scripts/analyze_coseno.py`, `results/h3t_coseno/resumen_coseno.json`. **Chequeo de
+intervención: falla en PubMedQA** (−0,10 ± 0,05), igual que con 1e-6 constante y por la misma
+razón (el subconjunto de entrenamiento es 93% "yes"). Las otras 5 tareas mejoran sobre sí
+mismas. **Veredicto declarado: no concluyente.**
+
+| Predicción | Coseno a cero | 1e-6 constante | Coseno sin PubMedQA | Constante sin PubMedQA |
+|---|---|---|---|---|
+| Adam | 0,42 (p = 0,002) | 0,34 | 0,57 (p = 0,0005) | 0,44 |
+| cruda | 0,15 | 0,07 | 0,33 | |
+| n-gramas | 0,29 | 0,28 | 0,26 | |
+
+SciQ: 80,8% → 84,0% en las dos semillas (con tasa constante, 87,2%).
+
+Lectura: bajar la tasa a cero sube la predicción de Adam 0,08 (0,13 sin PubMedQA) a cambio de
+aprender menos (SciQ gana 3,2 puntos en vez de 6,4). Es lo esperado si lo que rompe la
+predicción es la distancia que recorre el modelo: el coseno recorre menos. No se puede separar
+de "entrenar menos": una tasa constante más baja probablemente daría lo mismo. Mirado después,
+con la flecha de ε = 1e-3 (ver la sección anterior) la predicción sube a 0,56 (0,60 sin
+PubMedQA).

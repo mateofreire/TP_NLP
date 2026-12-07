@@ -8,10 +8,12 @@ Salida en figuras/:
     2_aprender_olvidar.png  cuánto mejora la tarea propia, cuánto empeora el texto general y aciertos
     3_matriz_efectos.png  efecto de entrenar con cada tarea sobre cada tarea (160M, tasa 1e-7)
     4_por_tarea.png       Spearman por tarea evaluada: predicción cruda contra Adam
-    5_resumen.png         Spearman medio de cada predicción en cada régimen
+    5_resumen.png         Spearman medio de cada predicción en cada régimen (tasas 1e-7, 1e-6 y 1e-5)
     6_trayectoria.png     tasa 1e-5: flechas recalculadas en cada punto de una corrida de referencia y su suma (2 semillas)
     7_conclusion.png      resultado principal: cada predicción en cada régimen, con IC 95% (bootstrap de
                           preguntas evaluadas) y la banda de lo que da el azar (misma figura que el notebook 7)
+    8_epsilon.png         Spearman medio según el ε de la flecha de Adam, y ε = 1e-3 contra 1e-8 en otros regímenes
+Cada figura también sale en PDF y SVG vectoriales en figuras/vector/ (para el póster).
 """
 import json
 import sys
@@ -45,6 +47,16 @@ plt.rcParams.update({"font.size": 10, "axes.edgecolor": INK2, "axes.labelcolor":
                      "figure.facecolor": SURF, "axes.facecolor": SURF, "legend.frameon": False,
                      "lines.linewidth": 2, "savefig.dpi": 200, "savefig.bbox": "tight"})
 
+plt.rcParams.update({"pdf.fonttype": 42, "svg.fonttype": "none"})   # texto editable en los vectoriales
+
+
+def save(fig, name):
+    """PNG para el informe y la bitácora; PDF y SVG vectoriales (figuras/vector/) para imprimir el póster."""
+    fig.savefig(OUT / f"{name}.png")
+    (OUT / "vector").mkdir(exist_ok=True)
+    for ext in ("pdf", "svg"):
+        fig.savefig(OUT / "vector" / f"{name}.{ext}")
+
 
 def lr_label(lr):
     return {"1e-07": "1e-7", "1e-06": "1e-6", "3e-06": "3e-6", "1e-05": "1e-5"}[lr]
@@ -64,7 +76,7 @@ def curvas():
         ax.set_ylabel("pérdida (nats por token)")
     axes[0].legend(title="entrenando con SciQ")
     fig.suptitle("Subir la tasa aprende más la tarea y olvida más el resto", x=0.01, y=1.04, ha="left", fontweight="bold")
-    fig.savefig(OUT / "1_curvas.png")
+    save(fig, "1_curvas")
     plt.close(fig)
 
 
@@ -101,7 +113,7 @@ def aprender_olvidar():
     axes[1].axhline(0, color=INK2, linewidth=0.8)
     fig.suptitle("Con 1e-7 no hay olvido pero tampoco mejoran los aciertos; desde 1e-6 hay las dos cosas",
                  x=0.01, y=1.04, ha="left", fontweight="bold")
-    fig.savefig(OUT / "2_aprender_olvidar.png")
+    save(fig, "2_aprender_olvidar")
     plt.close(fig)
 
 
@@ -127,7 +139,7 @@ def matriz():
     cb.set_label(f"efecto (nats; azul = ayuda; recortado a ±{lim})")
     ax.set_title("Efecto de entrenar con cada tarea (Pythia-160M, tasa 1e-7). Recuadro: la propia tarea",
                  loc="left", fontweight="bold", color=INK)
-    fig.savefig(OUT / "3_matriz_efectos.png")
+    save(fig, "3_matriz_efectos")
     plt.close(fig)
 
 
@@ -150,7 +162,7 @@ def por_tarea():
     axes[0].legend(loc="lower left")
     fig.suptitle("Con la dirección de Adam mejoran sobre todo las tareas que antes salían negativas",
                  x=0.01, y=1.04, ha="left", fontweight="bold")
-    fig.savefig(OUT / "4_por_tarea.png")
+    save(fig, "4_por_tarea")
     plt.close(fig)
 
 
@@ -161,6 +173,7 @@ def resumen():
     regimes = {  # nombre: (efectos, cruda, coseno, adam)
         "160M, tasa 1e-7": ("h3t_lr1e-07", "h3t", "h3t", "h3t_adam/160m"),
         "410M, tasa 1e-7": ("h3t_410m", "h3t_410m", "h3t_410m", "h3t_adam/410m"),
+        "160M, tasa 1e-6": ("h3t_lr1e-06", "h3t", "h3t", "h3t_adam/160m"),
         "160M, tasa 1e-5": ("h3t", "h3t", "h3t", "h3t_adam/160m"),
         "160M, tasa 1e-5 + texto general": ("h3t_mezcla", "h3t", "h3t", "h3t_adam/160m"),
     }
@@ -171,7 +184,7 @@ def resumen():
         preds = [load(R / c / "prediccion.csv"), load(R / co / "prediccion_coseno.csv"),
                  load(R / ad / "prediccion_adam.csv"), ng]
         vals[name] = [within_column_test(P, E, n_perm=2000) for P in preds]
-    fig, ax = plt.subplots(figsize=(10, 5))
+    fig, ax = plt.subplots(figsize=(10, 6))
     h = 0.19
     y0 = np.arange(len(regimes))[::-1]
     for k, (lab, col) in enumerate(series):
@@ -188,10 +201,10 @@ def resumen():
     ax.set_xlim(-0.15, 0.8)
     ax.set_xlabel("Spearman medio por tarea evaluada entre predicción y efecto (0 = azar, 1 = orden perfecto)")
     ax.legend(loc="lower right")
-    fig.suptitle("Las flechas de Adam predicen bien con pasos chicos; con pasos grandes no superan a los n-gramas",
+    fig.suptitle("Las flechas de Adam predicen bien con pasos chicos y pierden ventaja a medida que sube la tasa",
                  x=0.01, y=1.04, ha="left", fontweight="bold")
     ax.set_title("n.s. = no significativo (p ≥ 0.05, test de permutaciones)", loc="left", color=INK2, fontsize=9)
-    fig.savefig(OUT / "5_resumen.png")
+    save(fig, "5_resumen")
     plt.close(fig)
 
 
@@ -218,7 +231,7 @@ def trayectoria():
     fig.legend(handles, labels, loc="lower center", ncol=3, fontsize=8.5, bbox_to_anchor=(0.5, -0.13), frameon=False)
     fig.suptitle("Recalcular las flechas durante el entrenamiento ayuda con pasos grandes, pero cada punto es ruidoso",
                  x=0.01, y=1.04, ha="left", fontweight="bold")
-    fig.savefig(OUT / "6_trayectoria.png")
+    save(fig, "6_trayectoria")
     plt.close(fig)
 
 
@@ -308,8 +321,62 @@ def conclusion(n_boot=1000, seed=0):
     plt.close(fig)
 
 
+def epsilon():
+    def load(p):
+        return pd.read_csv(p, index_col=0).loc[TRAIN, TASKS]
+    res = json.loads((R / "h3t_eps/resumen_eps.json").read_text())
+    eps = ["1e-08", "1e-06", "1e-05", "0.0001", "0.001"]
+    xl = ["1e-8", "1e-6", "1e-5", "1e-4", "1e-3", "cruda\n(ε → ∞)"]
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2), gridspec_kw={"width_ratios": [1.15, 1]})
+    ax = axes[0]
+    x = np.arange(len(eps))
+    for key, lab, col in (("entrenado con eps 1e-8", "entrenando con ε = 1e-8 (el de siempre)", BLUE),
+                          ("entrenado con eps 1e-3", "entrenando con ε = 1e-3", AQUA)):
+        r = res[key]
+        ys = [r[f"eps {e}"]["rho medio"] for e in eps]
+        ax.plot(x, ys, color=col, marker="o", markersize=7, label=lab)
+        ax.plot([x[-1], len(eps)], [ys[-1], r["cruda"]["rho medio"]], color=col, linestyle=":", linewidth=1.5)
+        ax.scatter([len(eps)], [r["cruda"]["rho medio"]], color=col, s=45, zorder=3)
+        ax.axhline(r["n-gramas"]["rho medio"], color=col, linestyle="--", linewidth=1, alpha=0.7)
+    ax.annotate("n-gramas (líneas cortadas)", (0, 0.27), color=INK2, fontsize=8.5)
+    ax.set_xticks(range(len(xl)), xl)
+    ax.set_ylim(0.15, 0.9)
+    ax.set_xlabel("ε con que se calcula la flecha m/(√v + ε)")
+    ax.set_ylabel("Spearman medio por tarea evaluada")
+    ax.set_title("160M, tasa 1e-7", loc="left", color=INK2, fontsize=10)
+    ax.legend(loc="upper left", fontsize=8.5)
+    # otros regímenes (mirado después de ver el resultado): flecha de siempre contra la de ε = 1e-3
+    F = np.load(R / "h3t_eps/flechas/flechas_adam.npz")
+    G = np.load(R / "h3t/flechas.npz")
+    preds = {e: pd.DataFrame([[float(F[f"adam_eps{e}:{a}"] @ G[f"evaluar:{b}"]) for b in TASKS] for a in TRAIN],
+                             index=TRAIN, columns=TASKS) for e in ("1e-08", "0.001")}
+    regimes = {"tasa 1e-7": "h3t_lr1e-07", "tasa 1e-6": "h3t_lr1e-06", "tasa 1e-6 con coseno a cero": "h3t_coseno",
+               "descenso simple (otro optimizador)": "h3t_sgd", "tasa 1e-5": "h3t"}
+    ax = axes[1]
+    y = np.arange(len(regimes))[::-1]
+    for yi, (name, d) in zip(y, regimes.items()):
+        E = load(R / d / "efecto.csv")
+        a, b = (within_column_test(preds[e], E, n_perm=2000)["rho medio"] for e in ("1e-08", "0.001"))
+        ax.plot([a, b], [yi, yi], color=GRID, linewidth=2, zorder=1)
+        ax.scatter([a], [yi], color=BLUE, s=45, zorder=2, label="ε = 1e-8" if yi == y[0] else None)
+        ax.scatter([b], [yi], color=ORANGE, s=45, zorder=3, label="ε = 1e-3" if yi == y[0] else None)
+        ax.annotate(f"{a:.2f} → {b:.2f}", (max(a, b), yi), textcoords="offset points", xytext=(8, -3), color=INK,
+                    fontsize=8.5)
+    ax.set_yticks(y, list(regimes))
+    ax.grid(axis="y", visible=False)
+    ax.set_xlim(0, 1)
+    ax.set_xlabel("Spearman medio por tarea evaluada")
+    ax.set_title("160M, otros regímenes (mirado después)", loc="left", color=INK2, fontsize=10)
+    ax.legend(loc="lower right", fontsize=8.5)
+    fig.suptitle("Sumar ε = 1e-3 a la división de Adam mejora la predicción, con cualquier ε de entrenamiento",
+                 x=0.01, y=1.04, ha="left", fontweight="bold")
+    fig.tight_layout()
+    save(fig, "8_epsilon")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
-    for f in (curvas, aprender_olvidar, matriz, por_tarea, resumen, trayectoria, conclusion):
+    for f in (curvas, aprender_olvidar, matriz, por_tarea, resumen, trayectoria, conclusion, epsilon):
         f()
         print("listo:", f.__name__, flush=True)

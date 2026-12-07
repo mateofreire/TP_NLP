@@ -1,0 +1,207 @@
+\begin{thebibliography}{26}
+\providecommand{\natexlab}[1]{#1}
+
+\bibitem[{Austin et~al.(2021)Austin, Odena, Nye, Bosma, Michalewski, Dohan,
+  Jiang, Cai, Terry, Le, and Sutton}]{austin2021mbpp}
+Jacob Austin, Augustus Odena, Maxwell Nye, Maarten Bosma, Henryk Michalewski,
+  David Dohan, Ellen Jiang, Carrie Cai, Michael Terry, Quoc Le, and Charles
+  Sutton. 2021.
+\newblock Program synthesis with large language models.
+\newblock \emph{arXiv preprint arXiv:2108.07732}.
+
+\bibitem[{Bae et~al.(2022)Bae, Ng, Lo, Ghassemi, and Grosse}]{bae2022influence}
+Juhan Bae, Nathan Ng, Alston Lo, Marzyeh Ghassemi, and Roger Grosse. 2022.
+\newblock \href {https://arxiv.org/abs/2209.05364} {If influence functions are
+  the answer, then what is the question?}
+\newblock In \emph{Advances in Neural Information Processing Systems}.
+
+\bibitem[{Basu et~al.(2021)Basu, Pope, and Feizi}]{basu2021fragile}
+Samyadeep Basu, Phillip Pope, and Soheil Feizi. 2021.
+\newblock \href {https://arxiv.org/abs/2006.14651} {Influence functions in deep
+  learning are fragile}.
+\newblock In \emph{International Conference on Learning Representations}.
+
+\bibitem[{Biderman et~al.(2024)Biderman, Portes, Gonzalez~Ortiz, Paul,
+  Greengard, Jennings, King, Havens, Chiley, Frankle, Blakeney, and
+  Cunningham}]{biderman2024lora}
+Dan Biderman, Jacob Portes, Jose~Javier Gonzalez~Ortiz, Mansheej Paul, Philip
+  Greengard, Connor Jennings, Daniel King, Sam Havens, Vitaliy Chiley, Jonathan
+  Frankle, Cody Blakeney, and John~P. Cunningham. 2024.
+\newblock \href {https://arxiv.org/abs/2405.09673} {{LoRA} learns less and
+  forgets less}.
+\newblock \emph{Transactions on Machine Learning Research}.
+
+\bibitem[{Biderman et~al.(2023)Biderman, Schoelkopf, Anthony, Bradley, O'Brien,
+  Hallahan, Khan, Purohit, Prashanth, Raff, Skowron, Sutawika, and van~der
+  Wal}]{biderman2023pythia}
+Stella Biderman, Hailey Schoelkopf, Quentin Anthony, Herbie Bradley, Kyle
+  O'Brien, Eric Hallahan, Mohammad~Aflah Khan, Shivanshu Purohit, USVSN~Sai
+  Prashanth, Edward Raff, Aviya Skowron, Lintang Sutawika, and Oskar van~der
+  Wal. 2023.
+\newblock \href {https://arxiv.org/abs/2304.01373} {Pythia: A suite for
+  analyzing large language models across training and scaling}.
+\newblock In \emph{Proceedings of the 40th International Conference on Machine
+  Learning}.
+
+\bibitem[{Charikar et~al.(2002)Charikar, Chen, and
+  Farach-Colton}]{charikar2002countsketch}
+Moses Charikar, Kevin Chen, and Martin Farach-Colton. 2002.
+\newblock Finding frequent items in data streams.
+\newblock In \emph{Automata, Languages and Programming (ICALP)}.
+
+\bibitem[{Chen et~al.(2021)}]{chen2021codex}
+Mark Chen et~al. 2021.
+\newblock Evaluating large language models trained on code.
+\newblock \emph{arXiv preprint arXiv:2107.03374}.
+
+\bibitem[{Clark et~al.(2018)Clark, Cowhey, Etzioni, Khot, Sabharwal, Schoenick,
+  and Tafjord}]{clark2018arc}
+Peter Clark, Isaac Cowhey, Oren Etzioni, Tushar Khot, Ashish Sabharwal, Carissa
+  Schoenick, and Oyvind Tafjord. 2018.
+\newblock Think you have solved question answering? try {ARC}, the {AI2}
+  reasoning challenge.
+\newblock \emph{arXiv preprint arXiv:1803.05457}.
+
+\bibitem[{Cobbe et~al.(2021)Cobbe, Kosaraju, Bavarian, Chen, Jun, Kaiser,
+  Plappert, Tworek, Hilton, Nakano, Hesse, and Schulman}]{cobbe2021gsm8k}
+Karl Cobbe, Vineet Kosaraju, Mohammad Bavarian, Mark Chen, Heewoo Jun, Lukasz
+  Kaiser, Matthias Plappert, Jerry Tworek, Jacob Hilton, Reiichiro Nakano,
+  Christopher Hesse, and John Schulman. 2021.
+\newblock Training verifiers to solve math word problems.
+\newblock \emph{arXiv preprint arXiv:2110.14168}.
+
+\bibitem[{Fifty et~al.(2021)Fifty, Amid, Zhao, Yu, Anil, and
+  Finn}]{fifty2021tag}
+Christopher Fifty, Ehsan Amid, Zhe Zhao, Tianhe Yu, Rohan Anil, and Chelsea
+  Finn. 2021.
+\newblock \href {https://arxiv.org/abs/2109.04617} {Efficiently identifying
+  task groupings for multi-task learning}.
+\newblock In \emph{Advances in Neural Information Processing Systems}.
+
+\bibitem[{Jin et~al.(2019)Jin, Dhingra, Liu, Cohen, and Lu}]{jin2019pubmedqa}
+Qiao Jin, Bhuwan Dhingra, Zhengping Liu, William Cohen, and Xinghua Lu. 2019.
+\newblock \href {https://arxiv.org/abs/1909.06146} {{PubMedQA}: A dataset for
+  biomedical research question answering}.
+\newblock In \emph{Proceedings of the 2019 Conference on Empirical Methods in
+  Natural Language Processing}.
+
+\bibitem[{Kingma and Ba(2015)}]{kingma2015adam}
+Diederik~P. Kingma and Jimmy Ba. 2015.
+\newblock \href {https://arxiv.org/abs/1412.6980} {Adam: A method for
+  stochastic optimization}.
+\newblock In \emph{International Conference on Learning Representations}.
+
+\bibitem[{Koh and Liang(2017)}]{koh2017influence}
+Pang~Wei Koh and Percy Liang. 2017.
+\newblock \href {https://arxiv.org/abs/1703.04730} {Understanding black-box
+  predictions via influence functions}.
+\newblock In \emph{Proceedings of the 34th International Conference on Machine
+  Learning}.
+
+\bibitem[{Kumar et~al.(2022)Kumar, Raghunathan, Jones, Ma, and
+  Liang}]{kumar2022finetuning}
+Ananya Kumar, Aditi Raghunathan, Robbie Jones, Tengyu Ma, and Percy Liang.
+  2022.
+\newblock \href {https://arxiv.org/abs/2202.10054} {Fine-tuning can distort
+  pretrained features and underperform out-of-distribution}.
+\newblock In \emph{International Conference on Learning Representations}.
+
+\bibitem[{Ling et~al.(2017)Ling, Yogatama, Dyer, and Blunsom}]{ling2017aqua}
+Wang Ling, Dani Yogatama, Chris Dyer, and Phil Blunsom. 2017.
+\newblock \href {https://arxiv.org/abs/1705.04146} {Program induction by
+  rationale generation: Learning to solve and explain algebraic word problems}.
+\newblock In \emph{Proceedings of the 55th Annual Meeting of the Association
+  for Computational Linguistics}.
+
+\bibitem[{Loshchilov and Hutter(2019)}]{loshchilov2019adamw}
+Ilya Loshchilov and Frank Hutter. 2019.
+\newblock \href {https://arxiv.org/abs/1711.05101} {Decoupled weight decay
+  regularization}.
+\newblock In \emph{International Conference on Learning Representations}.
+
+\bibitem[{Malladi et~al.(2023)Malladi, Wettig, Yu, Chen, and
+  Arora}]{malladi2023kernel}
+Sadhika Malladi, Alexander Wettig, Dingli Yu, Danqi Chen, and Sanjeev Arora.
+  2023.
+\newblock \href {https://arxiv.org/abs/2210.05643} {A kernel-based view of
+  language model fine-tuning}.
+\newblock In \emph{Proceedings of the 40th International Conference on Machine
+  Learning}.
+
+\bibitem[{Pal et~al.(2022)Pal, Umapathi, and Sankarasubbu}]{pal2022medmcqa}
+Ankit Pal, Logesh~Kumar Umapathi, and Malaikannan Sankarasubbu. 2022.
+\newblock \href {https://arxiv.org/abs/2203.14371} {{MedMCQA}: A large-scale
+  multi-subject multi-choice dataset for medical domain question answering}.
+\newblock In \emph{Proceedings of the Conference on Health, Inference, and
+  Learning}.
+
+\bibitem[{Paperno et~al.(2016)Paperno, Kruszewski, Lazaridou, Pham, Bernardi,
+  Pezzelle, Baroni, Boleda, and Fern{\'a}ndez}]{paperno2016lambada}
+Denis Paperno, Germ{\'a}n Kruszewski, Angeliki Lazaridou, Ngoc~Quan Pham,
+  Raffaella Bernardi, Sandro Pezzelle, Marco Baroni, Gemma Boleda, and Raquel
+  Fern{\'a}ndez. 2016.
+\newblock \href {https://arxiv.org/abs/1606.06031} {The {LAMBADA} dataset: Word
+  prediction requiring a broad discourse context}.
+\newblock In \emph{Proceedings of the 54th Annual Meeting of the Association
+  for Computational Linguistics}.
+
+\bibitem[{Park et~al.(2023)Park, Georgiev, Ilyas, Leclerc, and
+  Madry}]{park2023trak}
+Sung~Min Park, Kristian Georgiev, Andrew Ilyas, Guillaume Leclerc, and
+  Aleksander Madry. 2023.
+\newblock \href {https://arxiv.org/abs/2303.14186} {{TRAK}: Attributing model
+  behavior at scale}.
+\newblock In \emph{Proceedings of the 40th International Conference on Machine
+  Learning}.
+
+\bibitem[{Pruksachatkun et~al.(2020)Pruksachatkun, Phang, Liu, Htut, Zhang,
+  Pang, Vania, Kann, and Bowman}]{pruksachatkun2020intermediate}
+Yada Pruksachatkun, Jason Phang, Haokun Liu, Phu~Mon Htut, Xiaoyi Zhang,
+  Richard~Yuanzhe Pang, Clara Vania, Katharina Kann, and Samuel~R. Bowman.
+  2020.
+\newblock \href {https://arxiv.org/abs/2005.00628} {Intermediate-task transfer
+  learning with pretrained language models: When and why does it work?}
+\newblock In \emph{Proceedings of the 58th Annual Meeting of the Association
+  for Computational Linguistics}.
+
+\bibitem[{Pruthi et~al.(2020)Pruthi, Liu, Kale, and
+  Sundararajan}]{pruthi2020tracin}
+Garima Pruthi, Frederick Liu, Satyen Kale, and Mukund Sundararajan. 2020.
+\newblock \href {https://arxiv.org/abs/2002.08484} {Estimating training data
+  influence by tracing gradient descent}.
+\newblock In \emph{Advances in Neural Information Processing Systems}.
+
+\bibitem[{Vu et~al.(2020)Vu, Wang, Munkhdalai, Sordoni, Trischler,
+  Mattarella-Micke, Maji, and Iyyer}]{vu2020exploring}
+Tu~Vu, Tong Wang, Tsendsuren Munkhdalai, Alessandro Sordoni, Adam Trischler,
+  Andrew Mattarella-Micke, Subhransu Maji, and Mohit Iyyer. 2020.
+\newblock \href {https://arxiv.org/abs/2005.00770} {Exploring and predicting
+  transferability across {NLP} tasks}.
+\newblock In \emph{Proceedings of the 2020 Conference on Empirical Methods in
+  Natural Language Processing}.
+
+\bibitem[{Welbl et~al.(2017)Welbl, Liu, and Gardner}]{welbl2017sciq}
+Johannes Welbl, Nelson~F. Liu, and Matt Gardner. 2017.
+\newblock \href {https://arxiv.org/abs/1707.06209} {Crowdsourcing multiple
+  choice science questions}.
+\newblock In \emph{Proceedings of the 3rd Workshop on Noisy User-generated
+  Text}.
+
+\bibitem[{Xia et~al.(2024)Xia, Malladi, Gururangan, Arora, and
+  Chen}]{xia2024less}
+Mengzhou Xia, Sadhika Malladi, Suchin Gururangan, Sanjeev Arora, and Danqi
+  Chen. 2024.
+\newblock \href {https://arxiv.org/abs/2402.04333} {{LESS}: Selecting
+  influential data for targeted instruction tuning}.
+\newblock In \emph{Proceedings of the 41st International Conference on Machine
+  Learning}.
+
+\bibitem[{Zellers et~al.(2019)Zellers, Holtzman, Bisk, Farhadi, and
+  Choi}]{zellers2019hellaswag}
+Rowan Zellers, Ari Holtzman, Yonatan Bisk, Ali Farhadi, and Yejin Choi. 2019.
+\newblock \href {https://arxiv.org/abs/1905.07830} {{HellaSwag}: Can a machine
+  really finish your sentence?}
+\newblock In \emph{Proceedings of the 57th Annual Meeting of the Association
+  for Computational Linguistics}.
+
+\end{thebibliography}

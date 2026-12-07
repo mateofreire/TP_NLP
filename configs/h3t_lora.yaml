@@ -1,0 +1,98 @@
+nombre: h3t_lora
+descripcion: >
+  H3 entre tareas entrenando con LoRA (rango 16, alpha 32, todas las capas lineales, tasa
+  1e-4) en vez de todos los parámetros. Ver EXPERIMENTOS.md ("Entrenar con LoRA").
+modelo: EleutherAI/pythia-160m@step143000
+datos: data/h3t (scripts/prepare_h3t.py) y data/h3_50m
+semilla: [0, 1]
+hiperparametros:
+  tasa: 1.0e-4
+  lora_rango: 16
+  lora_alpha: 32
+  lote_efectivo: 64
+  calentamiento_tokens: 200000
+  secuencias: 6582
+tolerancia: 0.05
+etapas:
+  - nombre: original
+    comando: python scripts/gate.py --original --data-dir data/h3t --out results/h3t_lora
+    gpu: true
+    minutos: 4
+    salidas: [results/h3t_lora/runs/original.npz]
+    claves: ["task:"]
+  - nombre: sciq_s0
+    comando: python scripts/gate.py --task sciq --lr 1e-04 --lora 16 --n-seqs 6582 --seed 0 --data-dir data/h3t --out results/h3t_lora
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t_lora/runs/sciq_s0.npz]
+    claves: ["task:"]
+  - nombre: sciq_s1
+    comando: python scripts/gate.py --task sciq --lr 1e-04 --lora 16 --n-seqs 6582 --seed 1 --data-dir data/h3t --out results/h3t_lora
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t_lora/runs/sciq_s1.npz]
+    claves: ["task:"]
+  - nombre: pubmedqa_s0
+    comando: python scripts/gate.py --task pubmedqa --lr 1e-04 --lora 16 --n-seqs 6582 --seed 0 --data-dir data/h3t --out results/h3t_lora
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t_lora/runs/pubmedqa_s0.npz]
+    claves: ["task:"]
+  - nombre: pubmedqa_s1
+    comando: python scripts/gate.py --task pubmedqa --lr 1e-04 --lora 16 --n-seqs 6582 --seed 1 --data-dir data/h3t --out results/h3t_lora
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t_lora/runs/pubmedqa_s1.npz]
+    claves: ["task:"]
+  - nombre: medmcqa_s0
+    comando: python scripts/gate.py --task medmcqa --lr 1e-04 --lora 16 --n-seqs 6582 --seed 0 --data-dir data/h3t --out results/h3t_lora
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t_lora/runs/medmcqa_s0.npz]
+    claves: ["task:"]
+  - nombre: medmcqa_s1
+    comando: python scripts/gate.py --task medmcqa --lr 1e-04 --lora 16 --n-seqs 6582 --seed 1 --data-dir data/h3t --out results/h3t_lora
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t_lora/runs/medmcqa_s1.npz]
+    claves: ["task:"]
+  - nombre: gsm8k_s0
+    comando: python scripts/gate.py --task gsm8k --lr 1e-04 --lora 16 --n-seqs 6582 --seed 0 --data-dir data/h3t --out results/h3t_lora
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t_lora/runs/gsm8k_s0.npz]
+    claves: ["task:"]
+  - nombre: gsm8k_s1
+    comando: python scripts/gate.py --task gsm8k --lr 1e-04 --lora 16 --n-seqs 6582 --seed 1 --data-dir data/h3t --out results/h3t_lora
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t_lora/runs/gsm8k_s1.npz]
+    claves: ["task:"]
+  - nombre: aqua_rat_s0
+    comando: python scripts/gate.py --task aqua_rat --lr 1e-04 --lora 16 --n-seqs 6582 --seed 0 --data-dir data/h3t --out results/h3t_lora
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t_lora/runs/aqua_rat_s0.npz]
+    claves: ["task:"]
+  - nombre: aqua_rat_s1
+    comando: python scripts/gate.py --task aqua_rat --lr 1e-04 --lora 16 --n-seqs 6582 --seed 1 --data-dir data/h3t --out results/h3t_lora
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t_lora/runs/aqua_rat_s1.npz]
+    claves: ["task:"]
+  - nombre: hellaswag_s0
+    comando: python scripts/gate.py --task hellaswag --lr 1e-04 --lora 16 --n-seqs 6582 --seed 0 --data-dir data/h3t --out results/h3t_lora
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t_lora/runs/hellaswag_s0.npz]
+    claves: ["task:"]
+  - nombre: hellaswag_s1
+    comando: python scripts/gate.py --task hellaswag --lr 1e-04 --lora 16 --n-seqs 6582 --seed 1 --data-dir data/h3t --out results/h3t_lora
+    gpu: true
+    minutos: 9
+    salidas: [results/h3t_lora/runs/hellaswag_s1.npz]
+    claves: ["task:"]
+  - nombre: analisis
+    comando: python scripts/analyze_h3t.py --out results/h3t_lora
+    salidas: [results/h3t_lora/resumen.json, results/h3t_lora/efecto.csv]
+    minutos: 3

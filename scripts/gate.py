@@ -83,11 +83,18 @@ def run(a):
         return
     torch.manual_seed(a.seed)
     model = load()
+    if a.lora:       # LoRA en todas las capas lineales; se fusiona antes de evaluar
+        from peft import LoraConfig, get_peft_model
+        model = get_peft_model(model, LoraConfig(r=a.lora, lora_alpha=2 * a.lora, lora_dropout=0.0,
+                                                 target_modules=["query_key_value", "dense", "dense_h_to_4h", "dense_4h_to_h"]))
     t0 = time.time()
     losses, curve, speed = train(model, seqs, pools, device, a.lr,
                                  warmup_steps=max(1, round(a.warmup_tokens / tps)), micro_batch=MICRO,
                                  accum=a.accum, heldout=held, eval_every=max(1, round(131_072 / tps)),
-                                 answer_only=a.answer_only)
+                                 answer_only=a.answer_only, sgd=a.sgd,
+                                 adam_eps=a.adam_eps, coseno=a.coseno)
+    if a.lora:
+        model = model.merge_and_unload().eval()
     res = evaluate_all(model, tok, device, a.gsm8k)
     np.savez(OUT / "runs" / f"{name}.npz", **res, train_loss=losses)
     (OUT / "runs" / f"{name}.json").write_text(json.dumps({**vars(a), "curva": curve, "tokens/s": speed}, indent=1))
@@ -142,6 +149,10 @@ if __name__ == "__main__":
     ap.add_argument("--answer-only", action="store_true", help="pérdida solo en los tokens de la respuesta")
     ap.add_argument("--model", default=MODEL, help="p. ej. EleutherAI/pythia-410m (misma revisión step143000)")
     ap.add_argument("--micro", type=int, default=MICRO, help="micro-lote; lote efectivo = micro × accum")
+    ap.add_argument("--lora", type=int, default=0, help="rango de LoRA (0 = ajustar todos los parámetros)")
+    ap.add_argument("--sgd", action="store_true", help="SGD sin momento ni recorte en vez de AdamW")
+    ap.add_argument("--adam-eps", type=float, default=1e-8, help="ε de AdamW")
+    ap.add_argument("--coseno", action="store_true", help="tasa que baja a cero con coseno tras el calentamiento")
     ap.add_argument("--original", action="store_true")
     ap.add_argument("--analizar", action="store_true")
     a = ap.parse_args()
