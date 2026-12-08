@@ -1,0 +1,69 @@
+{
+ "n preguntas": 2123,
+ "original": 0.44465379180405085,
+ "por tarea": {
+  "sciq": {
+   "aciertos s0": 0.4644371172868582,
+   "aciertos s1": 0.4625529910504004,
+   "aciertos medios": 0.4634950541686293,
+   "ganancia (puntos)": 1.8841262364578448
+  },
+  "pubmedqa": {
+   "aciertos s0": 0.44606688648139425,
+   "aciertos s1": 0.4432406971267075,
+   "aciertos medios": 0.44465379180405085,
+   "ganancia (puntos)": 0.0
+  },
+  "medmcqa": {
+   "aciertos s0": 0.45642958078191237,
+   "aciertos s1": 0.4578426754592558,
+   "aciertos medios": 0.4571361281205841,
+   "ganancia (puntos)": 1.2482336316533227
+  },
+  "gsm8k": {
+   "aciertos s0": 0.43193593970796046,
+   "aciertos s1": 0.4276966556759303,
+   "aciertos medios": 0.4298162976919454,
+   "ganancia (puntos)": -1.4837494112105443
+  },
+  "aqua_rat": {
+   "aciertos s0": 0.4229863400847857,
+   "aciertos s1": 0.42016015073009894,
+   "aciertos medios": 0.42157324540744234,
+   "ganancia (puntos)": -2.3080546396608503
+  },
+  "hellaswag": {
+   "aciertos s0": 0.44653791804050874,
+   "aciertos s1": 0.44512482336316533,
+   "aciertos medios": 0.44583137070183704,
+   "ganancia (puntos)": 0.11775788977861912
+  }
+ },
+ "promedio de las no elegidas": 0.43980216674517186,
+ "elegida contra original": [
+  {
+   "p": 0.008265424779617187,
+   "gana en": 142,
+   "pierde en": 100
+  },
+  {
+   "p": 0.016288919773947235,
+   "gana en": 138,
+   "pierde en": 100
+  }
+ ],
+ "elegida contra peor": [
+  {
+   "p": 0.358024635594584,
+   "gana en": 160,
+   "pierde en": 143
+  },
+  {
+   "p": 0.594678057148871,
+   "gana en": 148,
+   "pierde en": 138
+  }
+ ],
+ "spearman prediccion - ganancia": 0.028571428571428574,
+ "veredicto": "mejora pero la elección no se distingue"
+}

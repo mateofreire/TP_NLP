@@ -2071,3 +2071,65 @@ predicción es la distancia que recorre el modelo: el coseno recorre menos. No s
 de "entrenar menos": una tasa constante más baja probablemente daría lo mismo. Mirado después,
 con la flecha de ε = 1e-3 (ver la sección anterior) la predicción sube a 0,56 (0,60 sin
 PubMedQA).
+
+## Elegir datos: prueba con ARC-Easy completo (declarado el 2026-12-07, antes de correr)
+
+Motivo: el modelo de muestra mejoró ARC-Easy de 44,8% a 48,8%, pero con 250 preguntas no es
+significativo (p = 0,064) y no hay contra qué comparar la elección. Es la demostración para
+el proyecto de ingeniero: hace falta mostrar que elegir con la predicción le gana a elegir
+mal o al azar.
+
+**Diseño.** Las 6 tareas de entrenamiento, cada una con 2 semillas, entrenadas igual que en
+"Tasa intermedia 1e-6" (160M, tasa 1e-6 constante, 6582 secuencias). Se evalúan aciertos en
+ARC-Easy completo: las 2376 preguntas del test menos la mitad A (250, se usó para calcular la
+predicción que elige) y menos las 3 que son ejemplo resuelto del prompt, en total 2123
+(`scripts/prepare_arc_completo.py`, `task_sets_arc_completo/`). Mismo prompt y misma forma de
+contar aciertos que siempre. Config `configs/arc_completo.yaml`, salida
+`results/arc_completo/`.
+
+La predicción de Adam (la de siempre y la de ε = 1e-3 coinciden en el orden de los
+extremos) ordena la columna ARC-Easy así: SciQ (la **elegida**), GSM8K, PubMedQA, AQuA-RAT,
+HellaSwag, MedMCQA (la **peor**). "Al azar" = el promedio de las 5 no elegidas.
+
+**Criterio** (aciertos promediando las 2 semillas; McNemar exacto pregunta a pregunta con
+semilla 0 y con semilla 1 por separado):
+1. **Mejora:** la elegida le gana al original con p < 0,05 en las dos semillas.
+2. **La elección importa:** la elegida le gana a la peor con p < 0,05 en las dos semillas, y
+   supera al promedio de las 5 no elegidas.
+Si se cumplen las dos, **la demostración funciona**; si solo la 1, **mejora pero la elección
+no se distingue**; si no se cumple la 1, **no alcanza**. Secundario: Spearman entre la
+predicción y la ganancia en aciertos de las 6 tareas (6 puntos, solo descriptivo).
+
+## Elegir datos: prueba con ARC-Easy completo — resultado (2026-12-08)
+
+**Veredicto: mejora pero la elección no se distingue.** Corrió en Kaggle
+(`chinotastic/tp-nlp-arc-completo-run`, versión 2; la 1 quedó horas en cola sin GPU).
+Análisis en `scripts/analyze_arc_completo.py`, números en `results/arc_completo/resumen.json`.
+
+Original: 44,5% de aciertos en las 2123 preguntas.
+
+| Tarea (orden de la predicción) | Predicción | Semilla 0 | Semilla 1 | Ganancia media |
+|---|---|---|---|---|
+| SciQ (elegida) | 48975 | 46,4% | 46,3% | +1,9 puntos |
+| GSM8K | 8336 | 43,2% | 42,8% | −1,5 |
+| PubMedQA | 8251 | 44,6% | 44,3% | 0,0 |
+| AQuA-RAT | 3728 | 42,3% | 42,0% | −2,3 |
+| HellaSwag | 632 | 44,7% | 44,5% | +0,1 |
+| MedMCQA (peor) | −6808 | 45,6% | 45,8% | +1,2 |
+
+1. **Mejora: se cumple.** SciQ le gana al original en las dos semillas (McNemar p = 0,008 y
+   p = 0,016; gana 142 y 138 preguntas, pierde 100 y 100).
+2. **La elección importa: no se cumple.** SciQ supera al promedio de las no elegidas (46,3%
+   contra 44,0%), pero contra MedMCQA la diferencia no es significativa (p = 0,36 y 0,59).
+   MedMCQA, la que la predicción ponía última, también mejora ARC-Easy.
+
+Spearman entre predicción y ganancia en las 6 tareas: 0,03. En aciertos, la predicción acierta
+el primer lugar y nada más del orden.
+
+Lectura: la tarea elegida mejora ARC-Easy de forma real y repetible entre semillas, pero chica
+(+1,9 puntos; el +4 del modelo de muestra sobre 250 preguntas era en parte ruido). Que la
+predicción ordene bien la pérdida (0,79 con ε = 1e-3) no se traslada a ordenar aciertos:
+coincide con lo que ya se veía en "Elegir datos con la predicción", donde en aciertos la
+diferencia era chica. Para el proyecto de ingeniero sirve como demostración de que la
+herramienta propone algo que funciona, pero no como prueba de que elegir con ella le gane a
+otras opciones razonables.

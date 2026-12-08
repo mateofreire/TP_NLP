@@ -32,11 +32,14 @@ def mcnemar_p(a, b):
     return float(binomtest(n01, n01 + n10, 0.5).pvalue), n01, n10
 
 
-def evaluate_all(model, tok, device, gsm8k):
+def evaluate_all(model, tok, device, gsm8k, eval_dir=""):
     from src.aciertos import evaluate_hits
     from src.h3_train import evaluate
     from src.tareas_v3 import TASK_DIR_V3
     from src.tasks import TASKS, load_task
+    if eval_dir:     # otro conjunto de evaluación: todas las preguntas de cada .jsonl, sin texto de dominios
+        sets = {p.stem: load_task(p.stem, task_dir=eval_dir) for p in sorted(Path(eval_dir).glob("*.jsonl"))}
+        return {**evaluate(model, tok, device, sets, {}, MAX_LEN), **evaluate_hits(model, tok, device, sets)}
     sets = {t: load_task(t, half="B", task_dir=TASK_DIR_V3) for t in TASKS}
     dom = {d: np.load(f"data/h3_50m/{d}_eval.npy").astype(np.int64) for d in ["arxiv", "pubmed", "math", "python"]}
     return {**evaluate(model, tok, device, sets, dom, MAX_LEN), **evaluate_hits(model, tok, device, sets, gsm8k=gsm8k)}
@@ -53,7 +56,7 @@ def run(a):
     (OUT / "runs").mkdir(parents=True, exist_ok=True)
     if a.original:
         t0 = time.time()
-        np.savez(OUT / "runs" / "original.npz", **evaluate_all(load(), tok, device, a.gsm8k))
+        np.savez(OUT / "runs" / "original.npz", **evaluate_all(load(), tok, device, a.gsm8k, a.eval_dir))
         print(f"original listo en {(time.time() - t0) / 60:.1f} min", flush=True)
         return
     pool = np.load(DATA / f"{a.task}_train.npy")
@@ -95,7 +98,7 @@ def run(a):
                                  adam_eps=a.adam_eps, coseno=a.coseno)
     if a.lora:
         model = model.merge_and_unload().eval()
-    res = evaluate_all(model, tok, device, a.gsm8k)
+    res = evaluate_all(model, tok, device, a.gsm8k, a.eval_dir)
     np.savez(OUT / "runs" / f"{name}.npz", **res, train_loss=losses)
     (OUT / "runs" / f"{name}.json").write_text(json.dumps({**vars(a), "curva": curve, "tokens/s": speed}, indent=1))
     if a.save_weights:
@@ -153,6 +156,7 @@ if __name__ == "__main__":
     ap.add_argument("--sgd", action="store_true", help="SGD sin momento ni recorte en vez de AdamW")
     ap.add_argument("--adam-eps", type=float, default=1e-8, help="ε de AdamW")
     ap.add_argument("--coseno", action="store_true", help="tasa que baja a cero con coseno tras el calentamiento")
+    ap.add_argument("--eval-dir", default="", help="evaluar con todas las preguntas de los .jsonl de esta carpeta")
     ap.add_argument("--original", action="store_true")
     ap.add_argument("--analizar", action="store_true")
     a = ap.parse_args()

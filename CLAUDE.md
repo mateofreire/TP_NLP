@@ -42,6 +42,7 @@ al entrenar? Todo está en español.
 | ε de Adam (flecha m/(√v + ε)) | **La flecha con ε = 1e-3 predice mejor siempre**: 0,79 contra 0,63 (1e-7), 0,47 contra 0,34 (1e-6), 0,70 contra 0,52 (SGD). No por copiar el ε del entrenamiento: gana también entrenando con ε = 1e-8 | "Hiperparámetro ε de Adam — resultado" |
 | Tasa que baja a cero (coseno, tope 1e-6) | No concluyente (falla PubMedQA). Adam 0,42 contra 0,34 constante, aprendiendo menos (SciQ 84,0%) | "Tasa que baja a cero — resultado" |
 | Modelo de muestra (ARC-Easy) | La predicción elige SciQ (la mejor real); ARC-Easy 44,8% → 48,8% (p = 0,064), SciQ 80,8% → 87,6% | "Modelo de muestra — resultado" |
+| Elegir datos: ARC-Easy completo | Mejora pero la elección no se distingue: SciQ sube ARC-Easy 44,5% → 46,3% (p < 0,02 en las 2 semillas), pero MedMCQA (la peor según la predicción) también sube (+1,2) y Spearman en aciertos es 0,03 | "Elegir datos: prueba con ARC-Easy completo — resultado" |
 | Mezclar 50% de texto general | Cumple el criterio (tasa 1e-5 sin olvido de texto general); las otras tareas empeoran 1/3–1/2 de lo que empeoraban, no cero | "Mezcla de texto general — resultado" |
 
 Conclusión actual: la geometría de gradientes predice la transferencia entre tareas solo con

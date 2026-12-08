@@ -1,0 +1,95 @@
+nombre: arc_completo
+descripcion: >
+  Elegir datos con la predicción: las 6 tareas (2 semillas, tasa 1e-6) evaluadas en ARC-Easy
+  completo (2123 preguntas). Ver EXPERIMENTOS.md ("Elegir datos: prueba con ARC-Easy completo").
+modelo: EleutherAI/pythia-160m@step143000
+datos: data/h3t (scripts/prepare_h3t.py) y task_sets_arc_completo (scripts/prepare_arc_completo.py)
+semilla: [0, 1]
+hiperparametros:
+  tasa: 1.0e-6
+  lote_efectivo: 64
+  calentamiento_tokens: 200000
+  secuencias: 6582
+tolerancia: 0.05
+etapas:
+  - nombre: original
+    comando: python scripts/gate.py --original --eval-dir task_sets_arc_completo --data-dir data/h3t --out results/arc_completo
+    gpu: true
+    minutos: 6
+    salidas: [results/arc_completo/runs/original.npz]
+    claves: ["acc:arc_easy"]
+  - nombre: sciq_s0
+    comando: python scripts/gate.py --task sciq --lr 1e-06 --n-seqs 6582 --seed 0 --eval-dir task_sets_arc_completo --data-dir data/h3t --out results/arc_completo
+    gpu: true
+    minutos: 12
+    salidas: [results/arc_completo/runs/sciq_s0.npz]
+    claves: ["acc:arc_easy"]
+  - nombre: sciq_s1
+    comando: python scripts/gate.py --task sciq --lr 1e-06 --n-seqs 6582 --seed 1 --eval-dir task_sets_arc_completo --data-dir data/h3t --out results/arc_completo
+    gpu: true
+    minutos: 12
+    salidas: [results/arc_completo/runs/sciq_s1.npz]
+    claves: ["acc:arc_easy"]
+  - nombre: pubmedqa_s0
+    comando: python scripts/gate.py --task pubmedqa --lr 1e-06 --n-seqs 6582 --seed 0 --eval-dir task_sets_arc_completo --data-dir data/h3t --out results/arc_completo
+    gpu: true
+    minutos: 12
+    salidas: [results/arc_completo/runs/pubmedqa_s0.npz]
+    claves: ["acc:arc_easy"]
+  - nombre: pubmedqa_s1
+    comando: python scripts/gate.py --task pubmedqa --lr 1e-06 --n-seqs 6582 --seed 1 --eval-dir task_sets_arc_completo --data-dir data/h3t --out results/arc_completo
+    gpu: true
+    minutos: 12
+    salidas: [results/arc_completo/runs/pubmedqa_s1.npz]
+    claves: ["acc:arc_easy"]
+  - nombre: medmcqa_s0
+    comando: python scripts/gate.py --task medmcqa --lr 1e-06 --n-seqs 6582 --seed 0 --eval-dir task_sets_arc_completo --data-dir data/h3t --out results/arc_completo
+    gpu: true
+    minutos: 12
+    salidas: [results/arc_completo/runs/medmcqa_s0.npz]
+    claves: ["acc:arc_easy"]
+  - nombre: medmcqa_s1
+    comando: python scripts/gate.py --task medmcqa --lr 1e-06 --n-seqs 6582 --seed 1 --eval-dir task_sets_arc_completo --data-dir data/h3t --out results/arc_completo
+    gpu: true
+    minutos: 12
+    salidas: [results/arc_completo/runs/medmcqa_s1.npz]
+    claves: ["acc:arc_easy"]
+  - nombre: gsm8k_s0
+    comando: python scripts/gate.py --task gsm8k --lr 1e-06 --n-seqs 6582 --seed 0 --eval-dir task_sets_arc_completo --data-dir data/h3t --out results/arc_completo
+    gpu: true
+    minutos: 12
+    salidas: [results/arc_completo/runs/gsm8k_s0.npz]
+    claves: ["acc:arc_easy"]
+  - nombre: gsm8k_s1
+    comando: python scripts/gate.py --task gsm8k --lr 1e-06 --n-seqs 6582 --seed 1 --eval-dir task_sets_arc_completo --data-dir data/h3t --out results/arc_completo
+    gpu: true
+    minutos: 12
+    salidas: [results/arc_completo/runs/gsm8k_s1.npz]
+    claves: ["acc:arc_easy"]
+  - nombre: aqua_rat_s0
+    comando: python scripts/gate.py --task aqua_rat --lr 1e-06 --n-seqs 6582 --seed 0 --eval-dir task_sets_arc_completo --data-dir data/h3t --out results/arc_completo
+    gpu: true
+    minutos: 12
+    salidas: [results/arc_completo/runs/aqua_rat_s0.npz]
+    claves: ["acc:arc_easy"]
+  - nombre: aqua_rat_s1
+    comando: python scripts/gate.py --task aqua_rat --lr 1e-06 --n-seqs 6582 --seed 1 --eval-dir task_sets_arc_completo --data-dir data/h3t --out results/arc_completo
+    gpu: true
+    minutos: 12
+    salidas: [results/arc_completo/runs/aqua_rat_s1.npz]
+    claves: ["acc:arc_easy"]
+  - nombre: hellaswag_s0
+    comando: python scripts/gate.py --task hellaswag --lr 1e-06 --n-seqs 6582 --seed 0 --eval-dir task_sets_arc_completo --data-dir data/h3t --out results/arc_completo
+    gpu: true
+    minutos: 12
+    salidas: [results/arc_completo/runs/hellaswag_s0.npz]
+    claves: ["acc:arc_easy"]
+  - nombre: hellaswag_s1
+    comando: python scripts/gate.py --task hellaswag --lr 1e-06 --n-seqs 6582 --seed 1 --eval-dir task_sets_arc_completo --data-dir data/h3t --out results/arc_completo
+    gpu: true
+    minutos: 12
+    salidas: [results/arc_completo/runs/hellaswag_s1.npz]
+    claves: ["acc:arc_easy"]
+  - nombre: analisis
+    comando: python scripts/analyze_arc_completo.py
+    salidas: [results/arc_completo/resumen.json]

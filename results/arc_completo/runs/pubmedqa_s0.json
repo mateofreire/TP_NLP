@@ -1,0 +1,191 @@
+{
+ "task": "pubmedqa",
+ "lr": 1e-06,
+ "accum": 8,
+ "warmup_tokens": 200000,
+ "epochs": 1,
+ "seed": 0,
+ "gsm8k": false,
+ "save_weights": "",
+ "n_seqs": 6582,
+ "data_dir": "data/h3t",
+ "out": "results/arc_completo",
+ "name": "",
+ "mix_text": 0.0,
+ "text_file": "",
+ "answer_only": false,
+ "model": "EleutherAI/pythia-160m",
+ "micro": 8,
+ "lora": 0,
+ "sgd": false,
+ "adam_eps": 1e-08,
+ "coseno": false,
+ "eval_dir": "task_sets_arc_completo",
+ "original": false,
+ "analizar": false,
+ "curva": [
+  {
+   "paso": 0,
+   "tokens": 0,
+   "pubmedqa": 2.6521489439365213,
+   "mezcla": 2.9611288565618885
+  },
+  {
+   "paso": 4,
+   "tokens": 131072,
+   "pubmedqa": 2.647980120933219,
+   "mezcla": 2.9599126253669277
+  },
+  {
+   "paso": 8,
+   "tokens": 262144,
+   "pubmedqa": 2.614808261221869,
+   "mezcla": 2.956670495199364
+  },
+  {
+   "paso": 12,
+   "tokens": 393216,
+   "pubmedqa": 2.583658535653131,
+   "mezcla": 2.953755312805773
+  },
+  {
+   "paso": 16,
+   "tokens": 524288,
+   "pubmedqa": 2.57001209714408,
+   "mezcla": 2.955531815680039
+  },
+  {
+   "paso": 20,
+   "tokens": 655360,
+   "pubmedqa": 2.5570732077880383,
+   "mezcla": 2.955636886925147
+  },
+  {
+   "paso": 24,
+   "tokens": 786432,
+   "pubmedqa": 2.5471945710004893,
+   "mezcla": 2.9557339698507827
+  },
+  {
+   "paso": 28,
+   "tokens": 917504,
+   "pubmedqa": 2.539352143468689,
+   "mezcla": 2.957034345951566
+  },
+  {
+   "paso": 32,
+   "tokens": 1048576,
+   "pubmedqa": 2.5319649545927105,
+   "mezcla": 2.9577456026021283
+  },
+  {
+   "paso": 36,
+   "tokens": 1179648,
+   "pubmedqa": 2.522693592526908,
+   "mezcla": 2.9565826332405822
+  },
+  {
+   "paso": 40,
+   "tokens": 1310720,
+   "pubmedqa": 2.5153289544092465,
+   "mezcla": 2.957537915851272
+  },
+  {
+   "paso": 44,
+   "tokens": 1441792,
+   "pubmedqa": 2.5108636558219177,
+   "mezcla": 2.9569647157075587
+  },
+  {
+   "paso": 48,
+   "tokens": 1572864,
+   "pubmedqa": 2.5062299623134785,
+   "mezcla": 2.957196806965509
+  },
+  {
+   "paso": 52,
+   "tokens": 1703936,
+   "pubmedqa": 2.501460257155088,
+   "mezcla": 2.9554720370596868
+  },
+  {
+   "paso": 56,
+   "tokens": 1835008,
+   "pubmedqa": 2.4972554580479454,
+   "mezcla": 2.956271834102862
+  },
+  {
+   "paso": 60,
+   "tokens": 1966080,
+   "pubmedqa": 2.4932683502018103,
+   "mezcla": 2.9567475882155088
+  },
+  {
+   "paso": 64,
+   "tokens": 2097152,
+   "pubmedqa": 2.488017578125,
+   "mezcla": 2.958359078782412
+  },
+  {
+   "paso": 68,
+   "tokens": 2228224,
+   "pubmedqa": 2.483490236286081,
+   "mezcla": 2.959633339958415
+  },
+  {
+   "paso": 72,
+   "tokens": 2359296,
+   "pubmedqa": 2.4806855239420256,
+   "mezcla": 2.960952482876712
+  },
+  {
+   "paso": 76,
+   "tokens": 2490368,
+   "pubmedqa": 2.4779663420376714,
+   "mezcla": 2.9628118693431995
+  },
+  {
+   "paso": 80,
+   "tokens": 2621440,
+   "pubmedqa": 2.4755010568279108,
+   "mezcla": 2.963191085188356
+  },
+  {
+   "paso": 84,
+   "tokens": 2752512,
+   "pubmedqa": 2.472820115658635,
+   "mezcla": 2.9632780202727496
+  },
+  {
+   "paso": 88,
+   "tokens": 2883584,
+   "pubmedqa": 2.47128529767001,
+   "mezcla": 2.9637536597205236
+  },
+  {
+   "paso": 92,
+   "tokens": 3014656,
+   "pubmedqa": 2.470151204745597,
+   "mezcla": 2.9624921454562134
+  },
+  {
+   "paso": 96,
+   "tokens": 3145728,
+   "pubmedqa": 2.468013679519325,
+   "mezcla": 2.963085268621575
+  },
+  {
+   "paso": 100,
+   "tokens": 3276800,
+   "pubmedqa": 2.466674785576688,
+   "mezcla": 2.963622865322285
+  },
+  {
+   "paso": 102,
+   "tokens": 3342336,
+   "pubmedqa": 2.4660747156311156,
+   "mezcla": 2.964017580036081
+  }
+ ],
+ "tokens/s": 9374.442159606935
+}
