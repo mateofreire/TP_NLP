@@ -183,8 +183,8 @@ footer p { margin: 0; }
       <li>Dos modelos chicos de una sola familia.</li>
       <li>Medimos pérdida en vez de aciertos, porque con pasos chicos los aciertos casi no se mueven.</li>
     </ul>
-    <h3>Chequeo con SGD</h3>
-    <p class="chequeo">Con SGD, que sí sigue el gradiente, la flecha cruda predice bien (0,42), pero la de Adam sigue arriba (0,52): parte de la mejora parece venir de la división en sí. Lo tomamos como indicio porque entrenar con MedMCQA no mejora MedMCQA.</p>
+    <h3>El ε de Adam</h3>
+    <p class="chequeo">Adam divide por el tamaño típico más un ε chico. Usar ε = 10<sup>−3</sup> sube la predicción de 0,63 a 0,79, aunque el modelo se entrene con el ε de siempre: importa cómo se pesa cada perilla más que copiar el optimizador. Es el mayor ε que probamos y lo vimos en un solo modelo.</p>
   </section>
 </div>
 

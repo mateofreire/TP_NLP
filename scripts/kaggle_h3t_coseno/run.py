@@ -8,7 +8,7 @@ import glob, os, shutil, subprocess
 CONFIG = "configs/h3t_coseno.yaml"
 NO_CACHE = False
 GPU0 = ["original", "sciq_s0", "sciq_s1", "pubmedqa_s0", "pubmedqa_s1", "medmcqa_s0", "medmcqa_s1"]
-GPU1 = ["gsm8k_s0", "gsm8k_s1", "aqua_rat_s0", "aqua_rat_s1", "hellaswag_s0", "hellaswag_s1", "demo_original", "demo"]
+GPU1 = ["gsm8k_s0", "gsm8k_s1", "aqua_rat_s0", "aqua_rat_s1", "hellaswag_s0", "hellaswag_s1"]
 
 REPO = "/kaggle/working/repo"
 

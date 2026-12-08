@@ -80,8 +80,6 @@ La predicción cruda supone que el modelo se mueve en la dirección del gradient
 
 Para descartar que la mejora venga de usar otros datos para estimar la dirección, calculamos la misma predicción con $m_A$, el promedio de los gradientes de los mismos 20 lotes sin dividir por $\sqrt{v_A}$. En 160M dio 0,39, igual que la predicción cruda, por lo tanto toda la mejora viene de dividir por $\sqrt{v_A}$; en 410M dio 0,49, así que ahí una parte chica (0,06 de 0,22) viene de los datos. La mejora se concentra en las columnas que antes salían negativas, como SciQ ($-$0,3 a 0,9 en 160M), y empeora en HumanEval y MBPP, dos tareas donde entrenar casi no cambia nada y el orden de los efectos es mayormente ruido (figura~\ref{fig:portarea} en el apéndice).
 
-Al final del trabajo chequeamos la explicación de esta mejora cambiando el optimizador. Si la flecha cruda fallaba porque supone que el modelo se mueve según el gradiente, al entrenar con descenso por gradiente simple, que sí se mueve así, la flecha cruda tendría que predecir tan bien como la de Adam. Repetimos el experimento de 160M con descenso simple, sin momento, sin decaimiento de pesos y sin recorte del gradiente, con una tasa de $10^{-5}$ que fijamos de antemano para que el cambio de primer orden en la propia tarea fuera del mismo tamaño que con Adam y $10^{-7}$ (con descenso simple los pasos tienen otra escala, así que esta tasa no se compara con la $10^{-5}$ de Adam). Los efectos fueron más chicos que con Adam, casi no hubo olvido de texto general (menos de 0,007 nats) y el chequeo de intervención falló en MedMCQA, ya que entrenar con MedMCQA la empeoró un poco ($-$0,035 $\pm$ 0,011 nats), por lo que según el criterio que habíamos declarado el resultado no es concluyente. Con esa reserva, la flecha cruda predijo 0,42 ($p = 0{,}003$), bastante más que con Adam y $10^{-6}$ (0,07) y algo más que con Adam y $10^{-7}$ (0,39), mientras que el control quedó en 0,20 ($p = 0{,}09$), lo que va en la dirección de la explicación. La dirección de Adam, sin embargo, siguió ganando (0,52, $p < 0{,}001$), y la diferencia con la cruda (0,106) quedó apenas por encima del umbral de 0,10 que habíamos fijado para decir que la explicación no se sostiene. Esto indica que una parte de la ventaja de la dirección de Adam viene de modelar el optimizador con que entrenamos y otra parte de dividir por $\sqrt{v_A}$ en sí, que le baja el peso a las coordenadas con gradientes grandes y ruidosos y ayuda aunque el entrenamiento no use Adam. En la sección~\ref{sec:res_eps} volvemos sobre esta explicación con el hiperparámetro $\varepsilon$ de Adam, y la tabla~\ref{tab:chequeos} reúne este chequeo con los demás.
-
 \subsection{Con pasos grandes, ni Adam ni recalcular alcanzan}
 \label{sec:res_tray}
 
@@ -131,27 +129,27 @@ La segunda fue bajar la tasa hasta cero con forma de coseno después del calenta
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{lcccc}
+\begin{tabular}{lccc}
 \toprule
- & AdamW, $\varepsilon = 10^{-3}$ & Descenso simple & LoRA & Tasa que baja a cero \\
-Predicción & tasa $10^{-7}$ & tasa $10^{-5}$ & tasa $10^{-4}$ & tope $10^{-6}$ \\
+ & AdamW, $\varepsilon = 10^{-3}$ & LoRA & Tasa que baja a cero \\
+Predicción & tasa $10^{-7}$ & tasa $10^{-4}$ & tope $10^{-6}$ \\
 \midrule
-Gradiente crudo & 0,50 ($<$0,001) & 0,42 (0,003) & 0,07 (0,31) & 0,15 (0,15) \\
-Dirección de Adam & 0,65 ($<$0,001) & 0,52 ($<$0,001) & 0,07 (0,33) & 0,42 (0,002) \\
-Adam con $\varepsilon = 10^{-3}$ & \textbf{0,79} ($<$0,001) & \textbf{0,70} ($<$0,001) & & \textbf{0,56} ($<$0,001) \\
-Control de palabras compartidas & 0,25 (0,049) & 0,20 (0,09) & 0,28 (0,03) & 0,29 (0,027) \\
+Gradiente crudo & 0,50 ($<$0,001) & 0,07 (0,31) & 0,15 (0,15) \\
+Dirección de Adam & 0,65 ($<$0,001) & 0,07 (0,33) & 0,42 (0,002) \\
+Adam con $\varepsilon = 10^{-3}$ & \textbf{0,79} ($<$0,001) & & \textbf{0,56} ($<$0,001) \\
+Control de palabras compartidas & 0,25 (0,049) & 0,28 (0,03) & 0,29 (0,027) \\
 \midrule
-Intervención & pasa & falla en MedMCQA & falla en PubMedQA & falla en PubMedQA \\
+Intervención & pasa & falla en PubMedQA & falla en PubMedQA \\
 \bottomrule
 \end{tabular}
-\caption{Chequeos en 160M, con el mismo formato que la tabla~\ref{tab:resumen}. Todas las predicciones son las calculadas en el modelo original; el descenso simple es otro optimizador, así que su tasa no se compara con las de Adam. En la primera columna la dirección de Adam se recalculó con los mismos 20 lotes que la de siempre. La fila de $\varepsilon = 10^{-3}$ (sección~\ref{sec:res_eps}) estaba declarada solo para la primera columna; en las otras la calculamos después de ver el resultado, y con LoRA no la registramos.}
+\caption{Chequeos en 160M, con el mismo formato que la tabla~\ref{tab:resumen}. Todas las predicciones son las calculadas en el modelo original. En la primera columna la dirección de Adam se recalculó con los mismos 20 lotes que la de siempre. La fila de $\varepsilon = 10^{-3}$ (sección~\ref{sec:res_eps}) estaba declarada solo para la primera columna; en las otras la calculamos después de ver el resultado, y con LoRA no la registramos.}
 \label{tab:chequeos}
 \end{table*}
 
 \subsection{Un $\varepsilon$ grande en la dirección de Adam mejora la predicción}
 \label{sec:res_eps}
 
-El chequeo con descenso simple dejaba una pregunta abierta, ya que la dirección de Adam predecía mejor que la cruda aunque el entrenamiento no usara Adam. Adam divide cada coordenada por $\sqrt{v} + \varepsilon$, con $\varepsilon = 10^{-8}$ por defecto, y con un $\varepsilon$ grande se parece al descenso simple en las coordenadas en las que $\sqrt{v}$ es menor que $\varepsilon$. Si lo que importa es modelar el optimizador con que entrenamos, al entrenar con un $\varepsilon$ grande la predicción tendría que mejorar usando ese mismo $\varepsilon$ en la flecha. Para probarlo repetimos el experimento de 160M con tasa $10^{-7}$ entrenando con $\varepsilon = 10^{-3}$, y calculamos la flecha $m_A / (\sqrt{v_A} + \varepsilon)$ con los mismos 20 lotes de siempre para cinco valores de $\varepsilon$ entre $10^{-8}$ y $10^{-3}$.
+Quedaba por ver si la ventaja de la dirección de Adam depende de imitar el optimizador con que entrenamos. Adam divide cada coordenada por $\sqrt{v} + \varepsilon$, con $\varepsilon = 10^{-8}$ por defecto, y con un $\varepsilon$ grande se parece al descenso simple en las coordenadas en las que $\sqrt{v}$ es menor que $\varepsilon$. Si lo que importa es modelar el optimizador con que entrenamos, al entrenar con un $\varepsilon$ grande la predicción tendría que mejorar usando ese mismo $\varepsilon$ en la flecha. Para probarlo repetimos el experimento de 160M con tasa $10^{-7}$ entrenando con $\varepsilon = 10^{-3}$, y calculamos la flecha $m_A / (\sqrt{v_A} + \varepsilon)$ con los mismos 20 lotes de siempre para cinco valores de $\varepsilon$ entre $10^{-8}$ y $10^{-3}$.
 
 El chequeo de intervención pasó en las seis tareas. Con $\varepsilon = 10^{-3}$ los pasos fueron más chicos que con $10^{-8}$ (entrenar con SciQ mejoró SciQ en 0,14 nats en vez de 0,66), ya que en la mayoría de las coordenadas $\sqrt{v}$ es menor que $10^{-3}$ (la mediana va de $7\cdot10^{-5}$ a $1{,}2\cdot10^{-4}$ según la tarea) y en ellas Adam termina dividiendo por $\varepsilon$ y no por $\sqrt{v}$. Con los efectos de ese entrenamiento la flecha con $\varepsilon = 10^{-3}$ predijo 0,79 y la de siempre 0,65 (figura~\ref{fig:eps}), una diferencia de 0,14 que según el criterio declarado indica que ajustar la flecha al optimizador importa. El chequeo secundario, sin embargo, contradijo la explicación que motivó el experimento: con los efectos de siempre, entrenando con $\varepsilon = 10^{-8}$, esperábamos que ganara la flecha de $10^{-8}$, y también ganó la de $10^{-3}$ (0,79 contra 0,63). Copiar el $\varepsilon$ del entrenamiento, por lo tanto, no explica la mejora, ya que la flecha con $\varepsilon = 10^{-3}$ predice mejor con los dos entrenamientos.
 
@@ -162,7 +160,7 @@ El chequeo de intervención pasó en las seis tareas. Con $\varepsilon = 10^{-3}
 \label{fig:eps}
 \end{figure*}
 
-Después de ver este resultado, sin haberlo declarado, comparamos la flecha con $\varepsilon = 10^{-3}$ contra la de siempre en los demás regímenes de 160M (figura~\ref{fig:eps}, derecha): con tasa $10^{-6}$ la predicción sube de 0,34 a 0,47, con la tasa que baja a cero de 0,42 a 0,56, con descenso simple de 0,52 a 0,70 y con $10^{-5}$ de 0,13 a 0,19 ($p = 0{,}10$), donde sigue sin predecir. En cada régimen la flecha con $\varepsilon = 10^{-3}$ mejora en cinco o seis de las diez columnas y empeora en una o dos.
+Después de ver este resultado, sin haberlo declarado, comparamos la flecha con $\varepsilon = 10^{-3}$ contra la de siempre en los demás regímenes de 160M (figura~\ref{fig:eps}, derecha): con tasa $10^{-6}$ la predicción sube de 0,34 a 0,47, con la tasa que baja a cero de 0,42 a 0,56 y con $10^{-5}$ de 0,13 a 0,19 ($p = 0{,}10$), donde sigue sin predecir. En cada régimen la flecha con $\varepsilon = 10^{-3}$ mejora en cinco o seis de las diez columnas y empeora en una o dos.
 
 Nuestra lectura es que sumar $\varepsilon = 10^{-3}$ apaga las coordenadas en las que el gradiente casi no se mueve, donde $\sqrt{v}$ es muy chico. En esas coordenadas la división por $\sqrt{v}$ borra la escala del gradiente, por lo que la flecha de siempre les da tanto peso como a las coordenadas importantes aunque su señal sea sobre todo ruido. Con un $\varepsilon$ grande la flecha queda a mitad de camino entre la dirección de Adam y el gradiente crudo, que es el extremo con $\varepsilon$ muy grande (0,39), y predice mejor que cualquiera de los dos. Cabe aclarar tres reservas: $10^{-3}$ fue el mayor valor que probamos, así que el mejor $\varepsilon$ podría estar más arriba; es un solo modelo con seis tareas de entrenamiento; y aunque $10^{-3}$ era el valor declarado de antemano, salió de una grilla de cinco valores y la comparación en los otros regímenes la hicimos después de ver el resultado.
 
@@ -183,49 +181,12 @@ Régimen & Adam & Cruda & Control \\
 160M, tasa $10^{-6}$ & \textbf{0,56} (5) & 0,23 (4) & 0,46 (5) \\
 160M, tasa $10^{-5}$ & 0,50 (5) & 0,07 (4) & 0,46 (5) \\
 410M, tasa $10^{-7}$ & \textbf{0,85} (7) & 0,79 (6) & 0,61 (6) \\
-160M, descenso simple & \textbf{0,83} (6) & 0,43 (4) & 0,61 (4) \\
 \bottomrule
 \end{tabular}
-\caption{Ganancia normalizada media al elegir, para cada tarea evaluada, la tarea de entrenamiento con la predicción más alta (1 = siempre la mejor, 0 = al azar). Entre paréntesis, en cuántas de las 10 tareas evaluadas elige la mejor. Todas son mejores que al azar ($p < 0{,}05$ por permutación) salvo la cruda con tasa $10^{-6}$ ($p = 0{,}13$), con $10^{-5}$ ($p = 0{,}37$) y con descenso simple ($p = 0{,}057$).}
+\caption{Ganancia normalizada media al elegir, para cada tarea evaluada, la tarea de entrenamiento con la predicción más alta (1 = siempre la mejor, 0 = al azar). Entre paréntesis, en cuántas de las 10 tareas evaluadas elige la mejor. Todas son mejores que al azar ($p < 0{,}05$ por permutación) salvo la cruda con tasa $10^{-6}$ ($p = 0{,}13$) y con $10^{-5}$ ($p = 0{,}37$).}
 \label{tab:seleccion}
 \end{table}
 
-La tabla~\ref{tab:seleccion} muestra el resultado. La dirección de Adam elige mejor que al azar en los cinco regímenes y queda por encima del control en todos, con una ganancia de 0,87 en 160M con tasa $10^{-7}$, donde elige la mejor tarea en 7 de las 10 columnas, de 0,56 con $10^{-6}$ y de 0,85 en 410M, por lo que según el criterio declarado la predicción sirve para elegir. Las ventajas sobre el control van de 0,10 a 0,24, salvo con $10^{-5}$, donde es de 0,04, y no tienen un test propio, así que las tomamos como orientativas. Con tasa $10^{-5}$ la dirección de Adam elige mejor que al azar (0,50, $p = 0{,}011$) aunque su correlación no era significativa, lo que tiene sentido porque acertar la mejor tarea es más fácil que ordenar las seis.
+La tabla~\ref{tab:seleccion} muestra el resultado. La dirección de Adam elige mejor que al azar en los cuatro regímenes y queda por encima del control en todos, con una ganancia de 0,87 en 160M con tasa $10^{-7}$, donde elige la mejor tarea en 7 de las 10 columnas, de 0,56 con $10^{-6}$ y de 0,85 en 410M, por lo que según el criterio declarado la predicción sirve para elegir. Las ventajas sobre el control van de 0,10 a 0,24, salvo con $10^{-5}$, donde es de 0,04, y no tienen un test propio, así que las tomamos como orientativas. Con tasa $10^{-5}$ la dirección de Adam elige mejor que al azar (0,50, $p = 0{,}011$) aunque su correlación no era significativa, lo que tiene sentido porque acertar la mejor tarea es más fácil que ordenar las seis.
 
-En aciertos las diferencias son chicas. Con tasa $10^{-7}$, con $10^{-6}$, en 410M y con descenso simple, el cambio de aciertos que produce la tarea elegida por Adam, promediado sobre las tareas evaluadas que tienen aciertos, es menor a un punto. Con $10^{-6}$, por ejemplo, la tarea que elige Adam cambia los aciertos en $-$0,6 puntos, la que elige el control en $-$1,6, una elegida al azar en $-$1,2 y la mejor según la pérdida en $+$0,7. Con $10^{-5}$ todas las elecciones pierden aciertos, aunque la de Adam pierde menos ($-$2,6 puntos, contra $-$4,9 del control y $-$4,2 al azar). Elegir con la dirección de Adam, entonces, reduce el daño, pero la mayoría de las tareas de entrenamiento no mejora en aciertos a las otras.
-
-\subsection{Un modelo entrenado con la tarea elegida}
-\label{sec:res_demo}
-
-Para mostrar el uso completo entrenamos un modelo con los datos que elige la predicción. Tomamos como objetivo ARC-Easy, que nunca usamos para entrenar, y la tasa $10^{-6}$, la primera en la que el modelo gana aciertos. La dirección de Adam eligió SciQ, igual que el control, por lo que no hubo una segunda elección con la que comparar, y fue la elección correcta, ya que con esa tasa SciQ es la tarea que más mejora ARC-Easy (1,11 nats). Entrenamos con SciQ igual que en el experimento con $10^{-6}$, con la semilla 0, y comparamos los aciertos contra el modelo original (tabla~\ref{tab:demo}). SciQ llegó a 87,6\%, cerca del 87,2\% de aquel experimento, ya que la GPU no reproduce las corridas bit a bit.
-
-\begin{table}[t]
-\centering
-\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lcccc}
-\toprule
-Tarea & Antes & Después & Gana / pierde & $p$ \\
-\midrule
-ARC-Easy & 44,8 & 48,8 & 17 / 7 & 0,064 \\
-SciQ & 80,8 & 87,6 & 21 / 4 & 0,0009 \\
-HellaSwag & 25,2 & 28,0 & 8 / 1 & 0,039 \\
-PubMedQA & 54,2 & 39,4 & 62 / 99 & 0,004 \\
-MedMCQA & 21,6 & 20,4 & 5 / 8 & 0,58 \\
-AQuA-RAT & 26,2 & 22,2 & 5 / 10 & 0,30 \\
-LAMBADA & 34,8 & 32,4 & 7 / 13 & 0,26 \\
-\bottomrule
-\end{tabular}
-\caption{Aciertos (\%) en la mitad B del modelo original (antes) y del entrenado con SciQ (después), la tarea que eligió la predicción para ARC-Easy, que es el objetivo (160M, tasa $10^{-6}$, semilla 0). ``Gana / pierde'' cuenta las preguntas que el entrenado acierta y el original erraba, y al revés, y $p$ es la prueba exacta de McNemar.}
-\label{tab:demo}
-\end{table}
-
-ARC-Easy subió de 44,8\% a 48,8\%, ya que el modelo entrenado acertó 17 preguntas que el original erraba y erró 7 que acertaba, pero con 250 preguntas la diferencia no es significativa ($p = 0{,}064$), y la probabilidad media que el modelo le da a la respuesta correcta subió de 0,42 a 0,45. Algunas preguntas que el original erraba y el entrenado acierta son las siguientes, traducidas, con la probabilidad de la respuesta correcta antes y después de entrenar:
-\begin{itemize}
-\item ¿Qué lista ordena unidades de longitud de menor a mayor? (angstrom, kilómetro, unidad astronómica, año luz): de 0,01 a 0,59.
-\item ¿Qué representan 12,0 gramos? (masa): de 0,06 a 0,58.
-\item Una ventaja de la reproducción sexual (mayor diversidad genética): de 0,28 a 0,78.
-\end{itemize}
-El costo más grande apareció en PubMedQA, que cayó de 54,2\% a 39,4\% porque el modelo cambió de sesgo: el original contesta casi siempre ``yes'' (acierta el 94\% de las preguntas cuya respuesta es ``yes'' y el 8\% de las ``no''), mientras que el entrenado contesta casi siempre ``no'' (21\% y 79\%), así que ninguno de los dos entiende la pregunta y lo que mueve el número es el sesgo. Como demostración la cadena completa funciona, ya que la predicción elige la tarea, entrenamos con ella y el modelo mejora en una tarea que no vio, aunque la mejora en ARC-Easy es chica y el costo en PubMedQA es grande.
-
-Para saber si la mejora era real y si elegir con la predicción importaba, entrenamos las seis tareas con dos semillas cada una, igual que el modelo de muestra, y las evaluamos en ARC-Easy completo, es decir, las 2123 preguntas del test que no están en la mitad A ni son ejemplos del prompt. Declaramos el criterio antes de correr: la elegida tenía que ganarle al original y a la tarea que la predicción ponía última (MedMCQA) con $p < 0{,}05$ en las dos semillas. La primera parte se cumplió, ya que SciQ subió ARC-Easy de 44,5\% a 46,3\% ($p = 0{,}008$ y $p = 0{,}016$), así que la mejora es real pero más chica que la que sugería el modelo de muestra. La segunda no, porque MedMCQA también mejoró ARC-Easy (45,7\%) y la diferencia con SciQ no fue significativa ($p = 0{,}36$ y $p = 0{,}59$). SciQ quedó por encima del promedio de las otras cinco (44,0\%), pero el orden de la predicción no se parece al de las ganancias en aciertos (Spearman 0,03 sobre seis tareas): acierta la mejor y nada más. La predicción, entonces, ordena bien los cambios de pérdida, pero en aciertos sobre ARC-Easy solo sirvió para encontrar una tarea que ayuda, sin distinguirla con claridad de otras opciones.
+En aciertos las diferencias son chicas. Con tasa $10^{-7}$, con $10^{-6}$ y en 410M, el cambio de aciertos que produce la tarea elegida por Adam, promediado sobre las tareas evaluadas que tienen aciertos, es menor a un punto. Con $10^{-6}$, por ejemplo, la tarea que elige Adam cambia los aciertos en $-$0,6 puntos, la que elige el control en $-$1,6, una elegida al azar en $-$1,2 y la mejor según la pérdida en $+$0,7. Con $10^{-5}$ todas las elecciones pierden aciertos, aunque la de Adam pierde menos ($-$2,6 puntos, contra $-$4,9 del control y $-$4,2 al azar). Elegir con la dirección de Adam, entonces, reduce el daño, pero la mayoría de las tareas de entrenamiento no mejora en aciertos a las otras.

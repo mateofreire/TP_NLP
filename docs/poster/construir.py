@@ -46,7 +46,6 @@ DOC = {
     "adam_1e5": 0.13, "cruda_1e5": -0.05, "ngr_1e5": 0.33,
     "olvido_1e7": 0.002, "olvido_1e6": 0.063, "olvido_1e5": 0.432,
     "aciertos_1e7": 80.4, "aciertos_1e5": 90.0, "aciertos_orig": 80.8,
-    "sgd_cruda": 0.42, "sgd_adam": 0.52,
     "sel_160": 0.87, "sel_410": 0.85, "eps_160": 0.79,
 }
 
@@ -94,11 +93,6 @@ def cargar():
     d["aciertos_1e7"] = chequear("aciertos_1e7", 100 * cord.loc["sciq_lr1e-07", "aciertos entrenado"], 1)
     d["aciertos_1e5"] = chequear("aciertos_1e5", 100 * cord.loc["sciq_lr1e-05", "aciertos entrenado"], 1)
     d["aciertos_orig"] = chequear("aciertos_orig", 100 * cord.loc["sciq_lr1e-05", "aciertos original"], 1)
-    # SGD (chequeo chico): el texto dice que falla la intervención en MedMCQA, así que se exige que siga fallando
-    sgd = json.loads((R / "h3t_sgd/resumen_sgd.json").read_text())
-    assert not sgd["intervencion_ok"] and sgd["intervencion"]["medmcqa"]["mejora"] < 0
-    d["sgd_cruda"] = chequear("sgd_cruda", sgd["todas"]["cruda"]["rho medio"])
-    d["sgd_adam"] = chequear("sgd_adam", sgd["todas"]["adam"]["rho medio"])
     # elegir datos: el texto dice "elige la mejor en 7 de 10" y "siempre arriba de los ngramas"
     sel = json.loads((R / "seleccion/resumen.json").read_text())
     assert sel["160M 1e-7"]["adam"]["elige la mejor"] == "7/10"

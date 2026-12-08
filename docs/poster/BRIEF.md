@@ -1,6 +1,6 @@
 # Póster del TP: contexto para la sesión de diseño
 
-Los números marcados PENDIENTE (LoRA y SGD) pueden llegar después; el póster se arma sin
+Los números marcados PENDIENTE (LoRA) pueden llegar después; el póster se arma sin
 ellos y se agregan si aportan. El informe se está actualizando en paralelo en otra sesión: no
 editar `informe/`, `EXPERIMENTOS.md`, `scripts/` ni `figuras/`. Todo lo del póster va en
 `docs/poster/` (figuras propias incluidas, generadas desde `results/` con un script propio en
@@ -49,7 +49,7 @@ donde SciQ ya sube de 80,8% a 87,2%), 0,13 (1e-5).
 4. **Resultado central.** Adam 0,63–0,69 contra cruda 0,39–0,43 y n-gramas 0,31–0,39.
 5. **Dónde se rompe.** Escalera de tasas 1e-7 → 1e-6 → 1e-5. Recalcular con pasos grandes da
    entre 0,28 y 0,43 según la corrida (inestable).
-6. **Chequeos.** SGD (PENDIENTE), LoRA (PENDIENTE, exploratorio), réplica con otros lotes.
+6. **Chequeos.** ε de Adam, LoRA (PENDIENTE, exploratorio), réplica con otros lotes.
 7. **Límites.** 6 tareas de entrenamiento por columna, dos modelos chicos, pérdida en vez de
    aciertos como medida principal.
 

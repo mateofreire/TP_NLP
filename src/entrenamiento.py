@@ -60,21 +60,17 @@ def heldout_loss(model, chunks, device, batch_size=16):
 
 def train(model, seqs, pools, device, lr, warmup_steps, micro_batch=8, accum=1,
           weight_decay=0.01, clip=1.0, heldout=None, eval_every=25, log_every=50,
-          answer_only=False, on_step=None, sgd=False, adam_eps=1e-8, coseno=False):
+          answer_only=False, on_step=None, adam_eps=1e-8, coseno=False):
     """Entrena sobre `seqs` (lista de (dominio, índice) en `pools`).
 
     answer_only: la pérdida cuenta solo los tokens de la respuesta (ver answer_labels).
     on_step: si se da, se llama on_step(paso) después de cada paso del optimizador.
-    sgd: SGD sin momento, sin weight decay y sin recorte, en vez de AdamW.
     adam_eps: el ε de AdamW. coseno: después del calentamiento la tasa baja a cero con forma de coseno.
     heldout: {nombre: array de secuencias} para la curva. Devuelve
     (pérdida de entrenamiento por paso del optimizador, curva, tokens/s), donde curva es
     una lista de {"paso", "tokens", nombre: pérdida}.
     """
-    if sgd:
-        opt, clip = torch.optim.SGD(model.parameters(), lr=lr, momentum=0.0, weight_decay=0.0), None
-    else:
-        opt = torch.optim.AdamW(model.parameters(), lr=lr, betas=(0.9, 0.95), eps=adam_eps, weight_decay=weight_decay)
+    opt = torch.optim.AdamW(model.parameters(), lr=lr, betas=(0.9, 0.95), eps=adam_eps, weight_decay=weight_decay)
     use_amp = device.startswith("cuda")
     scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
     per_step = micro_batch * accum

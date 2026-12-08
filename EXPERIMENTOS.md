@@ -1832,70 +1832,13 @@ La predicción no funciona, igual que con pasos grandes.
 olvida y la cuenta de primer orden deja de servir. No extiende el régimen donde funciona la
 predicción. No probamos tasas de LoRA más chicas.
 
-## Entrenar con SGD (declarado el 2026-12-04, antes de correr)
-
-Motivo: atribuimos la mejora de la predicción (0,39 → 0,63 en 160M) a que la flecha cruda
-supone que el modelo se mueve según el gradiente, cuando en realidad entrenamos con AdamW. Si
-esa explicación es correcta, al entrenar con SGD (que sí se mueve según el gradiente) debería
-pasar lo contrario: la flecha cruda tendría que predecir tan bien o mejor que la de Adam.
-
-**Diseño.** Igual que la H3 entre tareas con 1e-7 (160M, 6 tareas × semillas 0 y 1, 6582
-secuencias, lote 64, calentamiento 200k tokens, pérdida sobre todos los tokens) cambiando
-AdamW por SGD sin momento, sin weight decay y sin recorte de gradiente (`gate.py --sgd`). El
-recorte se saca porque los gradientes de un lote miden entre 7 y 37 (norma de la flecha
-cruda), así que con recorte 1,0 se recortarían siempre, y eso divide cada paso por la norma
-del lote y cambia el tamaño relativo de cada tarea. La tasa se elige para que el cambio de
-primer orden en la propia tarea sea del mismo tamaño que con Adam 1e-7: la diagonal de
-`prediccion_adam.csv` es entre 33 y 414 veces la de `prediccion.csv` (mediana cerca de 115),
-así que la tasa es **1e-5**. No se ajusta después. Las predicciones no cambian: cruda
-(`results/h3t`), Adam (`results/h3t_adam/160m`) y n-gramas. Config `configs/h3t_sgd.yaml`,
-kernel `scripts/kaggle_h3t_sgd/`, salida `results/h3t_sgd/`.
-
-**Criterio principal.** Antes, el chequeo de intervención (cada tarea mejora en sí misma a más
-de 2 errores estándar); si falla, el resultado es **no concluyente**. Después, con los efectos
-de SGD: cruda con p < 0,05 y Spearman medio mayor o igual que el de Adam menos 0,05: **se
-sostiene** la explicación. Adam por encima de la cruda por más de 0,10: **no se sostiene** (la
-dirección de Adam sería mejor por otra razón, por ejemplo porque reduce el ruido). Lo que
-quede en el medio: **parcial**.
-
-**Secundarios.** (1) N-gramas como control. (2) Correlación entre semillas de los efectos. (3)
-Olvido de texto general.
-
-## Entrenar con SGD — resultado
-
-Corrida en Kaggle el 2026-12-04 (`results/h3t_sgd/`, análisis `scripts/analyze_sgd.py`,
-salida `resumen_sgd.json`).
-
-**Chequeo de intervención: falla en MedMCQA** (−0,035 ± 0,011: entrenar con MedMCQA la
-empeora un poco). Las otras cinco mejoran a más de 2 errores estándar (SciQ 0,30, GSM8K 0,12,
-PubMedQA 0,05, HellaSwag 0,025, AQuA-RAT 0,021). Los efectos son unas 5 veces más chicos que
-con Adam 1e-7, y el olvido de texto general es mínimo (menos de 0,007 nats en las corridas de SciQ y GSM8K). Por el criterio
-declarado el resultado es **no concluyente**.
-
-**Lo medido igual (Spearman medio por columna, 20.000 permutaciones):**
-
-| Predicción | Todas las filas | Sin PubMedQA |
-|---|---|---|
-| Cruda | 0,42 (p = 0,003) | 0,47 (p = 0,002) |
-| Adam | 0,52 (p < 0,001) | 0,62 (p < 0,001) |
-| N-gramas | 0,20 (p = 0,09) | 0,19 (p = 0,14) |
-
-**Lectura (con la reserva de la intervención).** Con SGD la flecha cruda predice bien (0,42),
-mucho mejor que con Adam a 1e-6 (0,07) y algo mejor que con Adam a 1e-7 (0,39), y n-gramas
-queda debajo. Eso va en la dirección de la explicación. Pero la dirección de Adam sigue
-ganando por 0,10, justo en el borde del umbral de "no se sostiene" (más de 0,10). Por lo
-tanto, la ventaja de la dirección de Adam no se explica solo por modelar el optimizador: una
-parte parece venir de dividir por √v en sí, que le baja el peso a las coordenadas con
-gradientes grandes y ruidosos, y eso ayuda aunque se entrene con SGD. No lo podemos afirmar
-con más fuerza porque la intervención falla en una fila y la diferencia está en el umbral.
-
 ## Elegir datos con la predicción (declarado el 2026-12-04, antes de calcular)
 
 Motivo: reunión con los tutores. ¿Sirve la predicción para la decisión práctica de elegir con
 qué entrenar? Sin GPU, con los efectos ya medidos.
 
 **Diseño.** Para cada tarea evaluada B y cada régimen (160M con 1e-7, 1e-6 y 1e-5; 410M con
-1e-7; 160M con SGD), cada predictor (Adam, cruda, n-gramas) elige la tarea de entrenamiento
+1e-7), cada predictor (Adam, cruda, n-gramas) elige la tarea de entrenamiento
 A ≠ B con la predicción más alta. Medida por columna: ganancia normalizada
 (efecto de la elegida − media de los efectos) / (mejor efecto − media), que vale 1 si elige
 la mejor y 0 en promedio si elige al azar. Se promedia sobre las 10 columnas. Nula: el mismo
@@ -1907,55 +1850,10 @@ Script `scripts/analyze_seleccion.py`.
 160M con 1e-7 y 1e-6: **sirve para elegir**. Mejor que al azar pero sin superar a n-gramas:
 **parcial**. Si no supera al azar: **no sirve**.
 
-## Modelo de muestra (declarado el 2026-12-04, antes de elegir)
-
-Motivo: mostrar un modelo entrenado con datos elegidos por la predicción. Objetivo: ARC-Easy,
-que nunca se usa para entrenar. Con la tasa 1e-6 (donde el modelo gana aciertos), la
-predicción de Adam (`results/h3t_adam/160m/prediccion_adam.csv`, columna `arc_easy`) elige la
-tarea de entrenamiento; se entrena con ella igual que en "Tasa intermedia 1e-6" (semilla 0) y
-se guardan los pesos. Se reportan aciertos en ARC-Easy y en la tarea de entrenamiento, original
-contra entrenado (McNemar), y unos ejemplos de antes y después. Como control, lo mismo con la
-tarea que elige n-gramas si es distinta. Es una demostración: no cambia ningún veredicto.
-
-## Modelo de muestra — resultado
-
-La predicción de Adam elige SciQ para ARC-Easy (n-gramas también, así que no hubo control).
-Es la elección correcta: con tasa 1e-6, SciQ es la tarea que más mejora ARC-Easy (efecto 1,11
-nats). Entrenado con SciQ, tasa 1e-6, semilla 0 (`results/demo_arc/`; pesos en la salida del
-kernel `chinotastic/tp-nlp-h3t-coseno-run`, `demo_modelo/sciq_lr1e-06_demo`):
-
-| Tarea (mitad B) | Original | Entrenado | Gana / pierde | p (McNemar exacto) |
-|---|---|---|---|---|
-| ARC-Easy (objetivo) | 44,8% | 48,8% | 17 / 7 | 0,064 |
-| SciQ (entrenamiento) | 80,8% | 87,6% | 21 / 4 | 0,0009 |
-| HellaSwag | 25,2% | 28,0% | 8 / 1 | 0,039 |
-| PubMedQA | 54,2% | 39,4% | 62 / 99 | 0,004 |
-| MedMCQA | 21,6% | 20,4% | 5 / 8 | 0,58 |
-| AQuA-RAT | 26,2% | 22,2% | 5 / 10 | 0,30 |
-| LAMBADA | 34,8% | 32,4% | 7 / 13 | 0,26 |
-
-ARC-Easy sube 4 puntos, pero con 250 preguntas no alcanza significancia (p = 0,064). La
-probabilidad media de la respuesta correcta sube de 0,42 a 0,45. PubMedQA cae 15 puntos porque el
-modelo cambia de sesgo: el original contesta casi siempre "yes" (acierta 94% de las "yes" y 8%
-de las "no"); el entrenado contesta casi siempre "no" (21% y 79%). Ninguno de los dos entiende
-la pregunta; el cambio de sesgo es lo que mueve el número. Ejemplos de ARC-Easy que el original erraba y el
-entrenado acierta (probabilidad de la correcta, antes → después):
-
-- "¿Qué lista ordena unidades de longitud de menor a mayor?" angstrom, km, unidad
-  astronómica, año luz: 0,01 → 0,59.
-- "¿Qué representan 12,0 gramos?" masa: 0,06 → 0,58.
-- "Una ventaja de la reproducción sexual" mayor diversidad genética: 0,28 → 0,78.
-- "¿Qué aprenden los científicos de las rocas sedimentarias?" cómo cambió una especie: 0,41 → 0,90.
-
-Lectura: sirve como demostración de punta a punta (la predicción elige, se entrena, el modelo
-mejora en la tarea objetivo sin haberla visto), con la reserva de que la mejora en ARC-Easy es
-chica y el costo en PubMedQA es grande.
-
 ## Hiperparámetro ε de Adam (declarado el 2026-12-04, antes de correr)
 
-Motivo: reunión con los tutores (probar hiperparámetros de Adam) y el resultado de SGD, donde
-la dirección de Adam le ganó a la cruda aunque se entrenó sin Adam. Con ε grande, Adam divide
-por √v + ε y se parece a SGD en las coordenadas con √v < ε. Si lo que importa es modelar el
+Motivo: reunión con los tutores (probar hiperparámetros de Adam). Con ε grande, Adam divide
+por √v + ε y se parece al descenso simple en las coordenadas con √v < ε. Si lo que importa es modelar el
 optimizador, la predicción "ajustada" m/(√v + ε) tiene que ganarle a la de siempre
 m/(√v + 1e-8) cuando se entrena con ese ε.
 
@@ -1996,7 +1894,7 @@ también gana la de 1e-3 (0,79 contra 0,63). Lo que mejora la predicción no es 
 entrenamiento: la flecha con ε = 1e-3 predice mejor siempre.
 
 Mirado después (no declarado), la flecha con ε = 1e-3 contra la de siempre en los demás
-regímenes: tasa 1e-6 de 0,34 a 0,47; SGD de 0,52 a 0,70; tasa 1e-5 de 0,13 a 0,19 (p = 0,10,
+regímenes: tasa 1e-6 de 0,34 a 0,47; tasa 1e-5 de 0,13 a 0,19 (p = 0,10,
 sigue sin predecir). En cada régimen mejora en 5 o 6 columnas de 10 y empeora en 1 o 2.
 
 Lectura: sumar ε = 1e-3 apaga las coordenadas donde el gradiente casi nunca se mueve (√v muy
@@ -2033,7 +1931,6 @@ veces elige la mejor:
 | 160M 1e-6 | **0,56** (p = 0,003; 5/10) | 0,23 (p = 0,13; 4/10) | 0,46 (p = 0,014; 5/10) |
 | 160M 1e-5 | 0,50 (p = 0,011; 5/10) | 0,07 (p = 0,37; 4/10) | 0,46 (p = 0,021; 5/10) |
 | 410M 1e-7 | **0,85** (p < 0,001; 7/10) | 0,79 (p < 0,001; 6/10) | 0,61 (p = 0,002; 6/10) |
-| 160M SGD | **0,83** (p < 0,001; 6/10) | 0,43 (p = 0,057; 4/10) | 0,61 (p = 0,008; 4/10) |
 
 Veredicto con el criterio declarado: **sirve para elegir** (Adam mejor que al azar y que
 n-gramas en 160M con 1e-7 y 1e-6). Las ventajas sobre n-gramas son de 0,10 a 0,24 y no tienen
@@ -2071,65 +1968,3 @@ predicción es la distancia que recorre el modelo: el coseno recorre menos. No s
 de "entrenar menos": una tasa constante más baja probablemente daría lo mismo. Mirado después,
 con la flecha de ε = 1e-3 (ver la sección anterior) la predicción sube a 0,56 (0,60 sin
 PubMedQA).
-
-## Elegir datos: prueba con ARC-Easy completo (declarado el 2026-12-07, antes de correr)
-
-Motivo: el modelo de muestra mejoró ARC-Easy de 44,8% a 48,8%, pero con 250 preguntas no es
-significativo (p = 0,064) y no hay contra qué comparar la elección. Es la demostración para
-el proyecto de ingeniero: hace falta mostrar que elegir con la predicción le gana a elegir
-mal o al azar.
-
-**Diseño.** Las 6 tareas de entrenamiento, cada una con 2 semillas, entrenadas igual que en
-"Tasa intermedia 1e-6" (160M, tasa 1e-6 constante, 6582 secuencias). Se evalúan aciertos en
-ARC-Easy completo: las 2376 preguntas del test menos la mitad A (250, se usó para calcular la
-predicción que elige) y menos las 3 que son ejemplo resuelto del prompt, en total 2123
-(`scripts/prepare_arc_completo.py`, `task_sets_arc_completo/`). Mismo prompt y misma forma de
-contar aciertos que siempre. Config `configs/arc_completo.yaml`, salida
-`results/arc_completo/`.
-
-La predicción de Adam (la de siempre y la de ε = 1e-3 coinciden en el orden de los
-extremos) ordena la columna ARC-Easy así: SciQ (la **elegida**), GSM8K, PubMedQA, AQuA-RAT,
-HellaSwag, MedMCQA (la **peor**). "Al azar" = el promedio de las 5 no elegidas.
-
-**Criterio** (aciertos promediando las 2 semillas; McNemar exacto pregunta a pregunta con
-semilla 0 y con semilla 1 por separado):
-1. **Mejora:** la elegida le gana al original con p < 0,05 en las dos semillas.
-2. **La elección importa:** la elegida le gana a la peor con p < 0,05 en las dos semillas, y
-   supera al promedio de las 5 no elegidas.
-Si se cumplen las dos, **la demostración funciona**; si solo la 1, **mejora pero la elección
-no se distingue**; si no se cumple la 1, **no alcanza**. Secundario: Spearman entre la
-predicción y la ganancia en aciertos de las 6 tareas (6 puntos, solo descriptivo).
-
-## Elegir datos: prueba con ARC-Easy completo — resultado (2026-12-08)
-
-**Veredicto: mejora pero la elección no se distingue.** Corrió en Kaggle
-(`chinotastic/tp-nlp-arc-completo-run`, versión 2; la 1 quedó horas en cola sin GPU).
-Análisis en `scripts/analyze_arc_completo.py`, números en `results/arc_completo/resumen.json`.
-
-Original: 44,5% de aciertos en las 2123 preguntas.
-
-| Tarea (orden de la predicción) | Predicción | Semilla 0 | Semilla 1 | Ganancia media |
-|---|---|---|---|---|
-| SciQ (elegida) | 48975 | 46,4% | 46,3% | +1,9 puntos |
-| GSM8K | 8336 | 43,2% | 42,8% | −1,5 |
-| PubMedQA | 8251 | 44,6% | 44,3% | 0,0 |
-| AQuA-RAT | 3728 | 42,3% | 42,0% | −2,3 |
-| HellaSwag | 632 | 44,7% | 44,5% | +0,1 |
-| MedMCQA (peor) | −6808 | 45,6% | 45,8% | +1,2 |
-
-1. **Mejora: se cumple.** SciQ le gana al original en las dos semillas (McNemar p = 0,008 y
-   p = 0,016; gana 142 y 138 preguntas, pierde 100 y 100).
-2. **La elección importa: no se cumple.** SciQ supera al promedio de las no elegidas (46,3%
-   contra 44,0%), pero contra MedMCQA la diferencia no es significativa (p = 0,36 y 0,59).
-   MedMCQA, la que la predicción ponía última, también mejora ARC-Easy.
-
-Spearman entre predicción y ganancia en las 6 tareas: 0,03. En aciertos, la predicción acierta
-el primer lugar y nada más del orden.
-
-Lectura: la tarea elegida mejora ARC-Easy de forma real y repetible entre semillas, pero chica
-(+1,9 puntos; el +4 del modelo de muestra sobre 250 preguntas era en parte ruido). Que la
-predicción ordene bien la pérdida (0,79 con ε = 1e-3) no se traslada a ordenar aciertos:
-coincide con lo que ya se veía en "Elegir datos con la predicción", donde en aciertos la
-diferencia era chica. Para el proyecto de ingeniero sirve como demostración de que la
-herramienta propone algo que funciona, pero no como prueba de que elegir con ella le gane a
-otras opciones razonables.

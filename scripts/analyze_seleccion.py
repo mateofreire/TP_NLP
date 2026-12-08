@@ -27,7 +27,6 @@ REG = {  # régimen: (carpeta de efectos, cruda, adam)
     "160M 1e-6": ("h3t_lr1e-06", "h3t/prediccion.csv", "h3t_adam/160m/prediccion_adam.csv"),
     "160M 1e-5": ("h3t", "h3t/prediccion.csv", "h3t_adam/160m/prediccion_adam.csv"),
     "410M 1e-7": ("h3t_410m", "h3t_410m/prediccion.csv", "h3t_adam/410m/prediccion_adam.csv"),
-    "160M SGD": ("h3t_sgd", "h3t/prediccion.csv", "h3t_adam/160m/prediccion_adam.csv"),
 }
 N_PERM = 20_000
 load = lambda p: pd.read_csv(p, index_col=0).reindex(index=TRAIN, columns=TASKS)

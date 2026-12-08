@@ -351,7 +351,7 @@ def epsilon():
     preds = {e: pd.DataFrame([[float(F[f"adam_eps{e}:{a}"] @ G[f"evaluar:{b}"]) for b in TASKS] for a in TRAIN],
                              index=TRAIN, columns=TASKS) for e in ("1e-08", "0.001")}
     regimes = {"tasa 1e-7": "h3t_lr1e-07", "tasa 1e-6": "h3t_lr1e-06", "tasa 1e-6 con coseno a cero": "h3t_coseno",
-               "descenso simple (otro optimizador)": "h3t_sgd", "tasa 1e-5": "h3t"}
+               "tasa 1e-5": "h3t"}
     ax = axes[1]
     y = np.arange(len(regimes))[::-1]
     for yi, (name, d) in zip(y, regimes.items()):
