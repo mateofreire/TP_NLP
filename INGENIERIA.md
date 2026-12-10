@@ -84,8 +84,71 @@ Todo se verifica con `python scripts/verificar_selector.py` (sin GPU, menos de u
 Conclusión: la parte B funciona y queda validada, con la salvedad de V3 (flechas de la laptop
 casi iguales, no iguales, a las de Kaggle).
 
-## Parte A: antes y después (se declara cuando la parte B esté validada)
+## Parte A: antes y después (declarado el 2026-12-10, antes de mirar las preguntas)
 
-Idea: tomar el par con transferencia predicha alta (candidato: SciQ → ARC-Easy), reentrenar con
-SciQ en Kaggle y comparar, pregunta por pregunta, cómo responde el modelo original y el
-ajustado en ARC-Easy.
+**Qué es.** Seguir la recomendación del selector y ver qué cambia, pregunta por pregunta. Para
+el objetivo ARC-Easy el selector recomienda SciQ. Se usa la tasa 1e-6: con 1e-7 los aciertos casi
+no cambian, así que no habría nada que mostrar, y con 1e-5 la predicción ya no sirve.
+
+**Cambio respecto de la idea inicial: no se reentrena.** La idea era reentrenar con SciQ en
+Kaggle. No hace falta: las corridas del TP científico con tasa 1e-6
+(`results/h3t_lr1e-06/runs/original.npz`, `sciq_s0.npz` y `sciq_s1.npz`) guardan, para cada una
+de las 250 preguntas de la mitad B de ARC-Easy, si el modelo acierta y la probabilidad que le da
+a la respuesta correcta (entre las opciones). Con eso y el texto de `task_sets_v3/arc_easy.jsonl`
+alcanza. Lo único que se sabía de antemano es el promedio: +3,8 puntos en aciertos (media de las
+dos semillas), y que PubMedQA baja 13,7 puntos.
+
+**Pieza.** `scripts/antes_despues.py` arma `docs/antes_despues/index.html`: resumen, un gráfico
+de la probabilidad de la correcta antes contra después (un punto por pregunta), y la lista de
+preguntas que pasan de error a acierto y al revés, con su texto y sus opciones. Muestra también
+PubMedQA como costo, con el mismo gráfico. Los números salen a `results/antes_despues/resumen.json`.
+
+**Criterios** (cada uno, en las dos semillas por separado):
+
+- **A1, más preguntas ganadas que perdidas.** En ARC-Easy, las preguntas que pasan de error a
+  acierto superan a las que pasan de acierto a error. Se informa la prueba de McNemar exacta
+  (dos colas); se dice que la mejora "se distingue del azar" solo si p < 0,05.
+- **A2, el cambio es el mismo con otra semilla.** Las preguntas ganadas con la semilla 0 y con la
+  semilla 1 se solapan más de lo que daría el azar (hipergeométrica, p < 0,05). Si no, el cambio
+  pregunta por pregunta es ruido aunque el promedio suba.
+- **A3, sube la probabilidad de la correcta.** La probabilidad de la respuesta correcta aumenta
+  en más de la mitad de las preguntas (prueba de signos, p < 0,05). Esto es lo más cercano a lo
+  que predice la geometría (baja la pérdida de la respuesta) visto pregunta por pregunta.
+
+Si A1 falla, el antes y después muestra que la recomendación no se nota en las preguntas, y se
+documenta así; la parte B queda por sí sola.
+
+## Parte A: resultado (2026-12-10)
+
+`python scripts/antes_despues.py` → `results/antes_despues/resumen.json` y
+`docs/antes_despues/index.html`. ARC-Easy, 250 preguntas de la mitad B; el original acierta 44,8%.
+
+| | Semilla 0 | Semilla 1 |
+|---|---|---|
+| Aciertos después | 48,4% | 48,8% |
+| Preguntas ganadas / perdidas | 16 / 7 | 16 / 6 |
+| McNemar (dos colas) | p = 0,093 | p = 0,052 |
+| p(correcta) sube / baja | 133 / 117 (p = 0,34) | 135 / 115 (p = 0,23) |
+
+- **A1: se cumple en el sentido declarado, pero la mejora no se distingue del azar** en ninguna
+  semilla por separado (p = 0,09 y 0,05). Con 250 preguntas y unas 20 que cambian, no alcanza.
+- **A2: se cumple, con mucha holgura.** 15 de las 16 preguntas ganadas son las mismas con las dos
+  semillas; por azar se esperarían 1,9 (p < 0,001). Lo que gana el modelo no es ruido del
+  entrenamiento: son preguntas concretas (por ejemplo "Which does 12.0 grams represent?", donde la
+  probabilidad de "mass" pasa de 0,06 a 0,59).
+- **A3: no se cumple.** La probabilidad de la respuesta correcta sube en 133 y 135 de 250
+  preguntas, no muy lejos de la mitad. El promedio sube (+0,028 y +0,024) aunque suban poco más
+  de la mitad de las preguntas. La predicción de la geometría
+  es sobre la pérdida media; pregunta por pregunta el cambio va en las dos direcciones.
+
+**Exploratorio (no declarado): qué le pasa a PubMedQA.** Baja de 54,2% a 40,6% (las dos
+semillas). Mirando por respuesta correcta, el original contesta casi siempre "yes" (acierta 94%
+de las preguntas cuya respuesta es yes y 8% de las que son no), y después de entrenar con SciQ
+pasa a contestar casi siempre "no" (24% y 78%; semilla 1: 22% y 82%). El costo es un cambio de
+respuesta por defecto más que una pérdida de conocimiento médico: el modelo no sabía PubMedQA
+antes, y tampoco después.
+
+Conclusión de la parte A: seguir la recomendación del selector mejora ARC-Easy de forma
+reproducible (las mismas preguntas con dos semillas), pero la mejora es chica (unas 9 preguntas
+netas de 250) y por sí sola no llega a significancia. Coincide con el TP científico: lo que la
+geometría predice es la pérdida, y en aciertos la ganancia de elegir bien es chica.

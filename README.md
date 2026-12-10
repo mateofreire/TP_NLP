@@ -106,10 +106,12 @@ python scripts/ejemplo_arc_easy_train.py data/selector/arc_easy_train.jsonl
 python -m tp_research agregar candidata arc_easy_train data/selector/arc_easy_train.jsonl
 python scripts/selector_pagina.py                           # rearma docs/selector/index.html
 python scripts/verificar_selector.py                        # chequea V1, V2 y la predicción
+python scripts/antes_despues.py                             # parte A: ARC-Easy antes y después de SciQ
 ```
 
-La página `docs/selector/index.html` se abre directo en el navegador. Agregar una tarea corre el
-modelo (CPU, MPS o CUDA): una candidata de unas 2000 preguntas tarda unos 7 minutos en una Mac M4.
+Las páginas `docs/selector/index.html` y `docs/antes_despues/index.html` se abren directo en el
+navegador. Agregar una tarea corre el modelo (CPU, MPS o CUDA): una candidata de unas 2000
+preguntas tarda unos 7 minutos en una Mac M4.
 
 ## Correr en Kaggle
 

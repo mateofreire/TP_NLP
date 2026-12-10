@@ -98,6 +98,8 @@ ganancia en aciertos es de menos de un punto. La falla de MedMCQA en 410M queda 
   `src/selector.py` (selector de datos), comandos `elegir` / `validar` / `agregar`,
   `scripts/selector_pagina.py` → `docs/selector/index.html`, `scripts/verificar_selector.py`.
   Lo agregado por el usuario se guarda en `results/selector/usuario.npz`.
+  Parte A: `scripts/antes_despues.py` → `docs/antes_despues/index.html` (sin GPU, usa las
+  corridas de `results/h3t_lr1e-06/runs/`).
 - `scripts/kaggle_*/`: el kernel de Kaggle de cada experimento (todo lo de GPU corre ahí).
 
 ## Histórico (no usar para trabajo nuevo)
