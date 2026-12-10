@@ -71,6 +71,10 @@ Todo se verifica con `python scripts/verificar_selector.py` (sin GPU, menos de u
   misma en los tres casos (SciQ y GSM8K también). Consecuencia: las flechas nuevas calculadas en
   la laptop sirven para ordenar, pero los números no son intercambiables bit a bit con los de
   Kaggle.
+- Se reproduce con `python scripts/validar_v3.py --calcular` (unos 6 minutos; resultado en
+  `results/selector/v3.json`). Las flechas de evaluación se calculan en CPU (menos de un minuto cada
+  una): en la GPU de la Mac la memoria crece con cada largo de pregunta distinto y las 250 preguntas
+  de SciQ llegan a 28 GiB.
 - **V3, dirección de Adam de SciQ: se cumple.** Los 20 lotes entran en la laptop (2,8 minutos en
   MPS, no hizo falta la variante de 5 lotes). Coseno 0,9986 con ε = 1e-8 y 0,9992 con ε = 1e-3;
   la fila de SciQ ordena los 10 objetivos igual que la guardada (Spearman 1,000).
@@ -146,7 +150,10 @@ semillas). Mirando por respuesta correcta, el original contesta casi siempre "ye
 de las preguntas cuya respuesta es yes y 8% de las que son no), y después de entrenar con SciQ
 pasa a contestar casi siempre "no" (24% y 78%; semilla 1: 22% y 82%). El costo es un cambio de
 respuesta por defecto más que una pérdida de conocimiento médico: el modelo no sabía PubMedQA
-antes, y tampoco después.
+antes, y tampoco después. Y el selector no lo anticipa: con PubMedQA como objetivo pone a SciQ
+primera. Con 1e-7 acertaba, pero con 1e-6 la pérdida de PubMedQA empeora con todas las candidatas y
+con SciQ más que con AQuA-RAT o HellaSwag. Es la intervención de PubMedQA que fallaba en el TP
+científico con 1e-6; esto muestra qué hay detrás.
 
 Conclusión de la parte A: seguir la recomendación del selector mejora ARC-Easy de forma
 reproducible (las mismas preguntas con dos semillas), pero la mejora es chica (unas 9 preguntas

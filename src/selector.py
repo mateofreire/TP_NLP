@@ -128,9 +128,13 @@ def _modelo(device):
 
 def flecha_objetivo(ejemplos, device=None, avisar=print):
     """Gradiente promedio de la pérdida de la respuesta (como scripts/h3t_flechas.py), comprimido.
-    `ejemplos`: lista de dicts con "prompt" y "answer"."""
+    `ejemplos`: lista de dicts con "prompt" y "answer". Por defecto corre en CPU salvo que haya CUDA:
+    en MPS la memoria crece con cada largo de prompt distinto (guarda un grafo por forma) y 250
+    preguntas largas llegan a ~28 GiB; CPU y MPS dan la misma flecha hasta 1e-5."""
+    import torch
+
     from src.sketch import answer_loss
-    device = device or _dispositivo()
+    device = device or ("cuda" if torch.cuda.is_available() else "cpu")
     model, tok, sketch = _modelo(device)
     model.zero_grad(set_to_none=True)
     for i, e in enumerate(ejemplos):
@@ -139,7 +143,8 @@ def flecha_objetivo(ejemplos, device=None, avisar=print):
         if (i + 1) % 50 == 0:
             avisar(f"   {i + 1}/{len(ejemplos)} ejemplos")
     v = sketch()["body"].numpy()
-    _liberar(model, sketch)
+    del model, tok, sketch, loss
+    _vaciar()
     return v
 
 
@@ -187,18 +192,18 @@ def direccion_adam(chunks, n_lotes=N_LOTES, lote=LOTE, micro=8, semilla=0, eps=E
             for p, mm, vv in zip(params, m, v):
                 p.grad = mm / (vv.sqrt() + e)
             out[e] = sketch()["body"].numpy()
-    del m, v
-    _liberar(model, sketch)
+    model.zero_grad(set_to_none=True)
+    del m, v, model, sketch, params, mm, vv, p, ids
+    _vaciar()
     return out
 
 
-def _liberar(model, sketch):
-    """Suelta el modelo y la memoria de la GPU (en MPS la caché no se libera sola)."""
+def _vaciar():
+    """Libera la memoria de la GPU (en MPS la caché no se libera sola). Llamarla después de
+    borrar con `del` las referencias al modelo y al sketch: si no, no hay nada que soltar."""
     import gc
 
     import torch
-    model.zero_grad(set_to_none=True)
-    del model, sketch
     gc.collect()
     if torch.backends.mps.is_available():
         torch.mps.empty_cache()
