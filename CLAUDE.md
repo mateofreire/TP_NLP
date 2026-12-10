@@ -94,6 +94,10 @@ ganancia en aciertos es de menos de un punto. La falla de MedMCQA en 410M queda 
 - `scripts/*cordura*.py`: chequeos de cordura (`--out` elige la carpeta de resultados).
 - `gate.py --answer-only`: pérdida solo en la respuesta (`answer_labels` en `src/entrenamiento.py`).
 - `tp_research/`: el comando único. `configs/`: un archivo por experimento.
+- TP de ingeniería (rama `rama_ingeniería`, criterios en [INGENIERIA.md](INGENIERIA.md)):
+  `src/selector.py` (selector de datos), comandos `elegir` / `validar` / `agregar`,
+  `scripts/selector_pagina.py` → `docs/selector/index.html`, `scripts/verificar_selector.py`.
+  Lo agregado por el usuario se guarda en `results/selector/usuario.npz`.
 - `scripts/kaggle_*/`: el kernel de Kaggle de cada experimento (todo lo de GPU corre ahí).
 
 ## Histórico (no usar para trabajo nuevo)
