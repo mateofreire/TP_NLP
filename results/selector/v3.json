@@ -1,0 +1,55 @@
+{
+ "flechas de evaluación": {
+  "ARC-Easy": {
+   "coseno": 0.9882155656814575,
+   "ε = 1e-08": {
+    "Spearman del ranking": 0.942857142857143,
+    "misma recomendada": true,
+    "ranking igual": false
+   },
+   "ε = 0.001": {
+    "Spearman del ranking": 1.0,
+    "misma recomendada": true,
+    "ranking igual": true
+   }
+  },
+  "SciQ": {
+   "coseno": 0.9884570240974426,
+   "ε = 1e-08": {
+    "Spearman del ranking": 0.8999999999999998,
+    "misma recomendada": true,
+    "ranking igual": false
+   },
+   "ε = 0.001": {
+    "Spearman del ranking": 0.9999999999999999,
+    "misma recomendada": true,
+    "ranking igual": true
+   }
+  },
+  "GSM8K": {
+   "coseno": 0.9909242987632751,
+   "ε = 1e-08": {
+    "Spearman del ranking": 0.8999999999999998,
+    "misma recomendada": true,
+    "ranking igual": false
+   },
+   "ε = 0.001": {
+    "Spearman del ranking": 0.8999999999999998,
+    "misma recomendada": true,
+    "ranking igual": false
+   }
+  }
+ },
+ "dirección de Adam de SciQ": {
+  "ε = 1e-08": {
+   "coseno": 0.9985489845275879,
+   "Spearman de la fila de SciQ (10 objetivos)": 0.9999999999999999
+  },
+  "ε = 0.001": {
+   "coseno": 0.9991861581802368,
+   "Spearman de la fila de SciQ (10 objetivos)": 0.9999999999999999
+  }
+ },
+ "V3 flecha de evaluación (ARC-Easy, coseno ≥ 0,999 y ranking idéntico)": false,
+ "V3 dirección de Adam (coseno ≥ 0,99)": true
+}

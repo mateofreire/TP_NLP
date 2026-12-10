@@ -93,6 +93,27 @@ GPU no es determinista).
 Análisis sin config (sin GPU): `scripts/geometria_vs_ngramas.py`, `scripts/analyze_adam_1e5.py`,
 `scripts/compare_trayectoria_semillas.py`, `scripts/figuras.py`.
 
+## Selector de datos (TP de ingeniería)
+
+Dada una tarea objetivo, ordena las tareas candidatas para entrenar según la predicción de la
+geometría (Pythia-160M) y muestra lo que se midió al entrenar. Criterios y validación en
+[INGENIERIA.md](INGENIERIA.md); la historia, en los notebooks 9 (selector) y 10 (antes y después).
+
+```bash
+python -m tp_research elegir --objetivo arc_easy            # ranking (ε = 1e-3, tasa 1e-7)
+python -m tp_research validar                               # cuánto acierta, por régimen
+python scripts/ejemplo_arc_easy_train.py data/selector/arc_easy_train.jsonl
+python -m tp_research agregar candidata arc_easy_train data/selector/arc_easy_train.jsonl
+python scripts/selector_pagina.py                           # rearma docs/selector/index.html
+python scripts/verificar_selector.py                        # chequea V1, V2 y la predicción
+python scripts/validar_v3.py --calcular                     # V3: flechas de la laptop contra Kaggle
+python scripts/antes_despues.py                             # parte A: ARC-Easy antes y después de SciQ
+```
+
+Las páginas `docs/selector/index.html` y `docs/antes_despues/index.html` se abren directo en el
+navegador. Agregar una tarea corre el modelo (CPU, MPS o CUDA): una candidata de unas 2000
+preguntas tarda unos 7 minutos en una Mac M4.
+
 ## Correr en Kaggle
 
 1. Subir el repo como dataset privado (`kaggle datasets create -p <carpeta> --dir-mode zip`).

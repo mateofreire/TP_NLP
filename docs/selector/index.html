@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selector de datos de entrenamiento</title>
+<style>
+  :root { --surface:#ffffff; --ink:#191919; --ink2:#666666; --rule:#e3e3e0; --grid:#efefec;
+          --pred:#257de0; --efecto:#f47230; --hl:#f4f7fd; }
+  @media (prefers-color-scheme: dark) {
+    :root { --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --rule:#333331; --grid:#262624;
+            --pred:#338ced; --efecto:#e76624; --hl:#1f2530; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--surface); color:var(--ink);
+         font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 28px 20px 40px; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  .sub { color: var(--ink2); margin: 0 0 20px; max-width: 760px; }
+  .controles { display:flex; flex-wrap:wrap; gap:16px; align-items:flex-end; margin-bottom: 18px; }
+  label { display:flex; flex-direction:column; font-size:12px; color:var(--ink2); gap:4px; }
+  select { font: inherit; color: var(--ink); background: var(--surface); border:1px solid var(--rule);
+           border-radius: 6px; padding: 6px 8px; min-width: 150px; }
+  .reco { font-size: 17px; margin: 4px 0 16px; }
+  .reco b { color: var(--ink); }
+  .ok { color: var(--ink2); }
+  .leyenda { display:flex; gap:18px; font-size:13px; color:var(--ink2); margin-bottom:6px; }
+  .leyenda span::before { content:""; display:inline-block; width:10px; height:10px; border-radius:2px;
+                          margin-right:6px; vertical-align:-1px; background:var(--c); }
+  svg { display:block; width:100%; height:auto; overflow:visible; }
+  svg text { fill: var(--ink); font-size: 13px; }
+  svg .t2 { fill: var(--ink2); font-size: 12px; }
+  .fila:hover .fondo { fill: var(--hl); }
+  #tip { position:fixed; pointer-events:none; background:var(--surface); color:var(--ink);
+         border:1px solid var(--rule); border-radius:6px; padding:8px 10px; font-size:13px;
+         box-shadow:0 2px 8px rgba(0,0,0,.12); display:none; max-width:280px; }
+  .nota { color: var(--ink2); font-size: 13px; margin-top: 14px; max-width: 800px; }
+  details { margin-top: 14px; font-size: 14px; }
+  table { border-collapse: collapse; margin-top: 8px; }
+  th, td { padding: 4px 12px 4px 0; text-align: right; border-bottom: 1px solid var(--rule); }
+  th:first-child, td:first-child { text-align: left; }
+  .val { margin-top: 22px; border-top: 1px solid var(--rule); padding-top: 14px; }
+  .val h2 { font-size: 15px; margin: 0 0 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Selector de datos de entrenamiento</h1>
+  <p class="sub">Para mejorar una tarea objetivo, ¿con qué tarea conviene entrenar? Cada candidata se ordena
+  por el producto interno entre la dirección en que Adam movería a Pythia-160M al entrenar con ella y el
+  gradiente de las respuestas del objetivo, calculado antes de entrenar. Al lado está lo que pasó al entrenar
+  de verdad con cada una.</p>
+  <div class="controles">
+    <label>Tarea objetivo <select id="obj"></select></label>
+    <label>Dirección de Adam <select id="eps">
+      <option value="1e-3">ε = 1e-3 (por defecto)</option><option value="1e-8">ε = 1e-8</option></select></label>
+    <label>Efecto medido con tasa <select id="reg">
+      <option value="1e-7">1e-7 (pasos chicos)</option><option value="1e-6">1e-6</option>
+      <option value="1e-5">1e-5 (pasos grandes)</option></select></label>
+  </div>
+  <p class="reco" id="reco"></p>
+  <div class="leyenda"><span style="--c:var(--pred)">predicción (relativa a la más alta)</span>
+    <span style="--c:var(--efecto)">efecto medido (nats; positivo = ayudó)</span>
+    <em style="font-style:normal">★ la que más ayudó</em></div>
+  <svg id="graf" role="img" aria-label="Candidatas ordenadas por predicción, con el efecto medido"></svg>
+  <p class="nota">La predicción no tiene unidades útiles: importa el orden. El efecto es la pérdida de las
+  respuestas del objetivo con el modelo original menos la del modelo entrenado, promediada sobre dos semillas.
+  Con tasa 1e-7 el modelo casi no cambia de aciertos: lo que se predice es cuánto sube la probabilidad de las
+  respuestas correctas. Con pasos grandes la predicción hecha en el modelo original deja de funcionar.</p>
+  <details><summary>Ver como tabla</summary><table id="tabla"></table></details>
+  <div class="val"><h2>¿Cuánto acierta?</h2><p id="val" class="nota" style="margin-top:0"></p></div>
+</main>
+<div id="tip"></div>
+<script>
+const D = {"pred": {"1e-3": {"sciq": {"sciq": 66562.109375, "pubmedqa": 15669.861328125, "medmcqa": 4267.9560546875, "gsm8k": 7199.404296875, "aqua_rat": 11078.5966796875, "hellaswag": 5893.638671875, "arc_easy_train": 52139.84375}, "arc_easy": {"sciq": 23385.16015625, "pubmedqa": 6641.693359375, "medmcqa": -5594.01318359375, "gsm8k": 133.8099365234375, "aqua_rat": 3937.17626953125, "hellaswag": 3549.58935546875, "arc_easy_train": 28207.9453125}, "pubmedqa": {"sciq": 14545.7314453125, "pubmedqa": 15865.2939453125, "medmcqa": 453.6104736328125, "gsm8k": 4954.615234375, "aqua_rat": 11131.666015625, "hellaswag": -1512.327392578125, "arc_easy_train": 9793.94921875}, "medmcqa": {"sciq": -1262.9931640625, "pubmedqa": 1346.08984375, "medmcqa": 1975.875732421875, "gsm8k": -172.67044067382812, "aqua_rat": -760.593994140625, "hellaswag": 3270.4365234375, "arc_easy_train": 379.1397705078125}, "gsm8k": {"sciq": 1401.1197509765625, "pubmedqa": 1299.7750244140625, "medmcqa": 660.5836181640625, "gsm8k": 16373.0234375, "aqua_rat": 7003.943359375, "hellaswag": -133.6729736328125, "arc_easy_train": -48.147857666015625}, "aqua_rat": {"sciq": -144.40048217773438, "pubmedqa": 67.72413635253906, "medmcqa": -933.5192260742188, "gsm8k": 5498.19873046875, "aqua_rat": 7306.0, "hellaswag": -648.9774169921875, "arc_easy_train": -968.8999633789062}, "humaneval": {"sciq": 842.933349609375, "pubmedqa": 246.84201049804688, "medmcqa": -128.08848571777344, "gsm8k": 481.3395080566406, "aqua_rat": 1235.4041748046875, "hellaswag": 239.10302734375, "arc_easy_train": 711.75048828125}, "mbpp": {"sciq": 622.095947265625, "pubmedqa": 578.025146484375, "medmcqa": 399.0440979003906, "gsm8k": 902.5697021484375, "aqua_rat": 1819.8193359375, "hellaswag": 1124.8795166015625, "arc_easy_train": 1090.6861572265625}, "hellaswag": {"sciq": 1378.7628173828125, "pubmedqa": 819.2725830078125, "medmcqa": 299.0196533203125, "gsm8k": 1510.254150390625, "aqua_rat": 1192.6728515625, "hellaswag": 3919.05078125, "arc_easy_train": 934.312744140625}, "lambada": {"sciq": 6401.86865234375, "pubmedqa": 6182.1025390625, "medmcqa": -5165.0712890625, "gsm8k": 17958.078125, "aqua_rat": 9653.076171875, "hellaswag": 11330.02734375, "arc_easy_train": 1478.30224609375}}, "1e-8": {"sciq": {"sciq": 167333.25, "pubmedqa": 40999.80859375, "medmcqa": 14715.908203125, "gsm8k": 22910.921875, "aqua_rat": 25236.3515625, "hellaswag": 15294.6455078125, "arc_easy_train": 103163.734375}, "arc_easy": {"sciq": 48975.3515625, "pubmedqa": 8251.00390625, "medmcqa": -6807.77783203125, "gsm8k": 8335.8115234375, "aqua_rat": 3728.13330078125, "hellaswag": 631.67431640625, "arc_easy_train": 48697.34765625}, "pubmedqa": {"sciq": 44805.953125, "pubmedqa": 50368.0390625, "medmcqa": 9437.2099609375, "gsm8k": 32704.103515625, "aqua_rat": 25189.8359375, "hellaswag": 8515.958984375, "arc_easy_train": 29708.14453125}, "medmcqa": {"sciq": -5357.7646484375, "pubmedqa": 700.7469482421875, "medmcqa": 1310.353515625, "gsm8k": -3362.76171875, "aqua_rat": -7552.28369140625, "hellaswag": 5342.0400390625, "arc_easy_train": -5203.521484375}, "gsm8k": {"sciq": -1425.856201171875, "pubmedqa": -1732.6302490234375, "medmcqa": -4483.5498046875, "gsm8k": 28997.26953125, "aqua_rat": 12104.904296875, "hellaswag": -4112.0693359375, "arc_easy_train": -7852.21630859375}, "aqua_rat": {"sciq": -1579.3638916015625, "pubmedqa": -2478.49365234375, "medmcqa": -4203.5771484375, "gsm8k": 9992.30078125, "aqua_rat": 12900.474609375, "hellaswag": -1000.6455078125, "arc_easy_train": -5899.1875}, "humaneval": {"sciq": 2315.18505859375, "pubmedqa": -89.46206665039062, "medmcqa": -471.426513671875, "gsm8k": 112.41802978515625, "aqua_rat": 1832.216796875, "hellaswag": 1171.997802734375, "arc_easy_train": 1866.6258544921875}, "mbpp": {"sciq": 1126.1925048828125, "pubmedqa": -777.73046875, "medmcqa": 4.052978515625, "gsm8k": 1030.9154052734375, "aqua_rat": 3242.9404296875, "hellaswag": 896.1578369140625, "arc_easy_train": 1277.39501953125}, "hellaswag": {"sciq": 2343.315673828125, "pubmedqa": 1011.9009399414062, "medmcqa": -352.24822998046875, "gsm8k": 2577.88671875, "aqua_rat": 1145.1419677734375, "hellaswag": 7562.04345703125, "arc_easy_train": 858.0528564453125}, "lambada": {"sciq": 5460.41015625, "pubmedqa": 1188.53466796875, "medmcqa": -28743.357421875, "gsm8k": 36118.84375, "aqua_rat": 12956.623046875, "hellaswag": 32294.43359375, "arc_easy_train": 4861.12158203125}}}, "efecto": {"1e-7": {"sciq": {"sciq": 0.6560292109847069, "pubmedqa": 0.2949449070096016, "medmcqa": -0.009366904616355896, "gsm8k": 0.007011858463287354, "aqua_rat": 0.10719899320602418, "hellaswag": 0.059717379212379455}, "arc_easy": {"sciq": 0.573746164560318, "pubmedqa": 0.19597746539115907, "medmcqa": -0.024704609394073488, "gsm8k": -0.05732686901092529, "aqua_rat": 0.03632958936691284, "hellaswag": 0.039018370866775516}, "pubmedqa": {"sciq": 0.11978755801557059, "pubmedqa": 0.06953737747118655, "medmcqa": 0.031799454586094164, "gsm8k": -0.08522227696745271, "aqua_rat": 0.045060728987058006, "hellaswag": -0.02153920361315869}, "medmcqa": {"sciq": -0.018238931655883788, "pubmedqa": 0.022324474334716796, "medmcqa": 0.0467909619808197, "gsm8k": -0.023621521711349486, "aqua_rat": -0.03592054796218872, "hellaswag": 0.01808404302597046}, "gsm8k": {"sciq": 0.0053739194869995115, "pubmedqa": 0.0022106804847717284, "medmcqa": 0.0021273577213287353, "gsm8k": 0.19780905318260192, "aqua_rat": 0.06111981201171875, "hellaswag": 0.0019847962856292724}, "aqua_rat": {"sciq": -0.028427288172737, "pubmedqa": -0.009075586757962667, "medmcqa": -0.061444626914130315, "gsm8k": 0.04225606766958085, "aqua_rat": 0.07930841710832384, "hellaswag": -0.003074473331844996}, "humaneval": {"sciq": 0.004334813937908266, "pubmedqa": 0.0055892207637065795, "medmcqa": 0.0003518703870657014, "gsm8k": 0.008923744464792856, "aqua_rat": 0.012418458011092209, "hellaswag": 0.00020053728324611011}, "mbpp": {"sciq": 0.0030374385137608984, "pubmedqa": 0.012054186772535192, "medmcqa": -0.009185762647638984, "gsm8k": 0.003880946075215059, "aqua_rat": 0.015578824249818364, "hellaswag": 0.00621715044592791}, "hellaswag": {"sciq": 0.01620469629764557, "pubmedqa": 0.0068308404684066775, "medmcqa": -0.0033687489032745363, "gsm8k": 0.015892134666442872, "aqua_rat": 0.010480399489402771, "hellaswag": 0.04829336547851563}, "lambada": {"sciq": 0.1123360114209354, "pubmedqa": 0.06826682915724815, "medmcqa": 0.006745303194969893, "gsm8k": 0.21707344084233046, "aqua_rat": 0.11052328790351748, "hellaswag": 0.10971459580771625}}, "1e-6": {"sciq": {"sciq": 1.6589195756688715, "pubmedqa": 0.5692005921006202, "medmcqa": -0.5374984300136566, "gsm8k": -0.18566494500637054, "aqua_rat": -0.3189694337844849, "hellaswag": 0.21600584173202514}, "arc_easy": {"sciq": 1.106112513422966, "pubmedqa": 0.4387462329864502, "medmcqa": -0.24350937724113464, "gsm8k": -0.3251064817905426, "aqua_rat": -0.04433130073547363, "hellaswag": 0.07849977135658265}, "pubmedqa": {"sciq": -0.5583650572711684, "pubmedqa": -0.11387142920529986, "medmcqa": -1.0670180982016177, "gsm8k": -1.2509802364441285, "aqua_rat": -0.3164941683471442, "hellaswag": -0.021862634154687446}, "medmcqa": {"sciq": -0.11923132085800171, "pubmedqa": -0.002895575284957886, "medmcqa": 0.3327710852622986, "gsm8k": -0.3242244424819946, "aqua_rat": -0.34027183961868285, "hellaswag": -0.01960471034049988}, "gsm8k": {"sciq": -0.16090948724746704, "pubmedqa": -0.05090261578559876, "medmcqa": -0.16161980056762695, "gsm8k": 0.5254410138130188, "aqua_rat": 0.12036843252182007, "hellaswag": -0.097255779504776}, "aqua_rat": {"sciq": -0.24254361031547425, "pubmedqa": -0.1092327478386107, "medmcqa": -0.2091263769164918, "gsm8k": 0.023433911421942333, "aqua_rat": 0.3920458309234135, "hellaswag": -0.14095496942126562}, "humaneval": {"sciq": -0.01963087516586955, "pubmedqa": 0.005600656678036946, "medmcqa": -0.03725578472381685, "gsm8k": -0.024181171343093964, "aqua_rat": -0.015306129688169898, "hellaswag": -0.0335050345194049}, "mbpp": {"sciq": -0.015115802778917201, "pubmedqa": 0.0397763897709668, "medmcqa": -0.028366135881546347, "gsm8k": -0.04225633106129692, "aqua_rat": -0.015819944799902605, "hellaswag": -0.012371990132459345}, "hellaswag": {"sciq": -0.0014214437007904052, "pubmedqa": -0.004262997388839722, "medmcqa": -0.059514692664146426, "gsm8k": -0.04123569655418396, "aqua_rat": -0.03977387607097626, "hellaswag": 0.17465416753292085}, "lambada": {"sciq": 0.042046923715621236, "pubmedqa": 0.024003755258396268, "medmcqa": -0.18596875063795595, "gsm8k": 0.3115468213148415, "aqua_rat": 0.14919658422097565, "hellaswag": -0.02140233706124127}}, "1e-5": {"sciq": {"sciq": 2.406042461464298, "pubmedqa": 0.03842538225650787, "medmcqa": -2.0247996953725815, "gsm8k": -3.2157150251865385, "aqua_rat": -1.9153740742206573, "hellaswag": -0.021274633944034577}, "arc_easy": {"sciq": 0.9956643353700638, "pubmedqa": 0.09471598243713379, "medmcqa": -0.5774374346733093, "gsm8k": -2.363350399494171, "aqua_rat": -0.7408464024066925, "hellaswag": 0.05532756614685059}, "pubmedqa": {"sciq": -3.101362120195565, "pubmedqa": -0.4773364788796528, "medmcqa": -4.826164721245746, "gsm8k": -9.041000682426743, "aqua_rat": -2.982679643784182, "hellaswag": -0.1642769054176817}, "medmcqa": {"sciq": -1.1568543498516082, "pubmedqa": -0.32633300018310546, "medmcqa": 0.6400340936183929, "gsm8k": -1.57736092543602, "aqua_rat": -1.5581384401321412, "hellaswag": -0.349443026304245}, "gsm8k": {"sciq": -0.8836108710765839, "pubmedqa": -0.3495279207229614, "medmcqa": -0.790024683713913, "gsm8k": 0.8842762022018432, "aqua_rat": 0.14343669104576112, "hellaswag": -0.6279541137218475}, "aqua_rat": {"sciq": -0.7766634585365416, "pubmedqa": -0.42740800740226864, "medmcqa": -0.6032131229128156, "gsm8k": -0.13204226891199747, "aqua_rat": 0.7234627453107683, "hellaswag": -0.5971803788154845}, "humaneval": {"sciq": -0.36417279192587226, "pubmedqa": -0.2621607068108349, "medmcqa": -0.3784886264219517, "gsm8k": -0.5495299609695993, "aqua_rat": -0.5315383182066243, "hellaswag": -0.5068190257723738}, "mbpp": {"sciq": -0.3396774917681587, "pubmedqa": -0.1857131831148729, "medmcqa": -0.31385025318293647, "gsm8k": -0.6121354383580825, "aqua_rat": -0.5381214806740297, "hellaswag": -0.42004023707486726}, "hellaswag": {"sciq": -0.20744683504104613, "pubmedqa": -0.2240638710260391, "medmcqa": -0.33303938925266263, "gsm8k": -0.40153042232990266, "aqua_rat": -0.3661439195871353, "hellaswag": 0.28203009033203125}, "lambada": {"sciq": -1.0887847085781395, "pubmedqa": -0.7852814498916268, "medmcqa": -1.5844883866440505, "gsm8k": -0.2777889024922624, "aqua_rat": -0.6866378447748721, "hellaswag": -0.8675955961681903}}}, "validacion": {"1e-3": {"1e-7": {"ganancia": 0.9813026854785921, "mejor": "8/10"}, "1e-6": {"ganancia": 0.5738632459074623, "mejor": "5/10"}, "1e-5": {"ganancia": 0.40263296320072917, "mejor": "5/10"}}, "1e-8": {"1e-7": {"ganancia": 0.867694170595653, "mejor": "7/10"}, "1e-6": {"ganancia": 0.5574279163325393, "mejor": "5/10"}, "1e-5": {"ganancia": 0.5011078732349417, "mejor": "5/10"}}}, "nombres": {"sciq": "SciQ", "arc_easy": "ARC-Easy", "pubmedqa": "PubMedQA", "medmcqa": "MedMCQA", "gsm8k": "GSM8K", "aqua_rat": "AQuA-RAT", "humaneval": "HumanEval", "mbpp": "MBPP", "hellaswag": "HellaSwag", "lambada": "LAMBADA"}, "objetivos": ["sciq", "arc_easy", "pubmedqa", "medmcqa", "gsm8k", "aqua_rat", "humaneval", "mbpp", "hellaswag", "lambada"], "medidas": ["sciq", "pubmedqa", "medmcqa", "gsm8k", "aqua_rat", "hellaswag"]};
+const nom = t => D.nombres[t] || t;
+const etiqueta = t => D.nombres[t] ? D.nombres[t] : `${t} (agregada)`;
+const fmt = (x, d=3) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(d).replace(".", ",");
+const $ = id => document.getElementById(id);
+for (const b of D.objetivos) $("obj").add(new Option(nom(b), b));
+$("obj").value = "arc_easy";
+
+function dibujar() {
+  const b = $("obj").value, eps = $("eps").value, reg = $("reg").value;
+  const P = D.pred[eps][b], E = (D.efecto[reg][b] || {});
+  const cands = Object.keys(P).filter(a => a !== b).sort((x, y) => P[y] - P[x]);
+  const pmax = Math.max(...cands.map(a => Math.abs(P[a])));
+  const medidos = cands.filter(a => E[a] !== undefined && E[a] !== null);
+  const emax = Math.max(1e-9, ...medidos.map(a => Math.abs(E[a])));
+  const mejor = medidos.length ? medidos.reduce((x, y) => E[y] > E[x] ? y : x) : null;
+  const puesto = a => 1 + medidos.filter(c => E[c] > E[a]).length;
+
+  // recomendación
+  const top = cands[0];
+  let txt = `Recomendación: entrenar con <b>${nom(top)}</b>.`;
+  if (E[top] !== undefined && E[top] !== null)
+    txt += top === mejor ? ` <span class="ok">Medido con tasa ${reg}, fue la que más ayudó.</span>`
+                         : ` <span class="ok">Medido con tasa ${reg}, fue la ${puesto(top)}.ª de ${medidos.length}; la que más ayudó fue ${nom(mejor)}.</span>`;
+  else {
+    txt += ` <span class="ok">No hay efecto medido para comparar.</span>`;
+    const topm = cands.find(a => E[a] !== undefined && E[a] !== null);
+    if (topm) txt += ` <span class="ok">Entre las candidatas medidas elegiría ${nom(topm)}, ` +
+      (topm === mejor ? "que fue la que más ayudó." : `que fue la ${puesto(topm)}.ª de ${medidos.length}.`) + `</span>`;
+  }
+  $("reco").innerHTML = txt;
+
+  // gráfico: dos paneles alineados por fila
+  const W = 880, filaH = 34, top0 = 28, L = 200, gap = 40, panel = (W - L - gap) / 2;
+  const H = top0 + filaH * cands.length + 8;
+  const x1 = v => L + panel / 2 + (v / pmax) * (panel / 2 - 34);
+  const x2 = v => L + panel + gap + panel / 2 + (v / emax) * (panel / 2 - 44);
+  let s = `<text class="t2" x="${L + panel / 2}" y="14" text-anchor="middle">Predicción</text>`;
+  s += `<text class="t2" x="${L + panel + gap + panel / 2}" y="14" text-anchor="middle">Efecto medido, tasa ${reg}</text>`;
+  s += `<line x1="${x1(0)}" x2="${x1(0)}" y1="${top0 - 6}" y2="${H - 4}" stroke="var(--ink2)" stroke-width="1"/>`;
+  s += `<line x1="${x2(0)}" x2="${x2(0)}" y1="${top0 - 6}" y2="${H - 4}" stroke="var(--ink2)" stroke-width="1"/>`;
+  cands.forEach((a, i) => {
+    const y = top0 + i * filaH, cy = y + filaH / 2, bh = 14;
+    const p = P[a] / pmax, e = E[a];
+    s += `<g class="fila" data-a="${a}"><rect class="fondo" x="0" y="${y}" width="${W}" height="${filaH}" fill="transparent"/>`;
+    s += `<text class="t2" x="0" y="${cy + 4}">${i + 1}</text><text x="20" y="${cy + 4}">${etiqueta(a)}</text>`;
+    const a1 = Math.min(x1(0), x1(P[a])), w1 = Math.max(1.5, Math.abs(x1(P[a]) - x1(0)));
+    s += `<rect x="${a1}" y="${cy - bh / 2}" width="${w1}" height="${bh}" rx="3" fill="var(--pred)"/>`;
+    s += `<text class="t2" x="${P[a] >= 0 ? a1 + w1 + 5 : a1 - 5}" y="${cy + 4}" text-anchor="${P[a] >= 0 ? "start" : "end"}">${fmt(p, 2)}</text>`;
+    if (e === undefined || e === null) {
+      s += `<text class="t2" x="${x2(0) + 8}" y="${cy + 4}">sin medir</text>`;
+    } else {
+      const a2 = Math.min(x2(0), x2(e)), w2 = Math.max(1.5, Math.abs(x2(e) - x2(0)));
+      s += `<rect x="${a2}" y="${cy - bh / 2}" width="${w2}" height="${bh}" rx="3" fill="var(--efecto)"/>`;
+      s += `<text class="t2" x="${e >= 0 ? a2 + w2 + 5 : a2 - 5}" y="${cy + 4}" text-anchor="${e >= 0 ? "start" : "end"}">${fmt(e)}${a === mejor ? " ★" : ""}</text>`;
+    }
+    s += `</g>`;
+  });
+  const g = $("graf");
+  g.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  g.innerHTML = s;
+  g.querySelectorAll(".fila").forEach(el => {
+    const a = el.dataset.a, e = E[a];
+    el.onmousemove = ev => {
+      const t = $("tip");
+      t.innerHTML = `<b>${etiqueta(a)}</b> para ${nom(b)}<br>puesto predicho: ${cands.indexOf(a) + 1} de ${cands.length}<br>` +
+        (e === undefined || e === null ? "sin efecto medido" :
+         `efecto medido: ${fmt(e)} nats (puesto ${puesto(a)} de ${medidos.length})`);
+      t.style.display = "block"; t.style.left = (ev.clientX + 14) + "px"; t.style.top = (ev.clientY + 14) + "px";
+    };
+    el.onmouseleave = () => $("tip").style.display = "none";
+  });
+
+  // tabla
+  let tb = `<tr><th>Candidata</th><th>Puesto predicho</th><th>Predicción relativa</th><th>Efecto medido (nats)</th><th>Puesto medido</th></tr>`;
+  cands.forEach((a, i) => {
+    const e = E[a], m = e === undefined || e === null;
+    tb += `<tr><td>${etiqueta(a)}</td><td>${i + 1}</td><td>${fmt(P[a] / pmax, 2)}</td><td>${m ? "" : fmt(e)}</td><td>${m ? "" : puesto(a)}</td></tr>`;
+  });
+  $("tabla").innerHTML = tb;
+
+  // validación
+  const V = D.validacion[eps];
+  $("val").innerHTML = `Con ε = ${eps}, eligiendo para cada una de las 10 tareas evaluadas la candidata con la predicción más alta: ` +
+    ["1e-7", "1e-6", "1e-5"].map(r => `con tasa ${r} elige la mejor en ${V[r].mejor} y logra ${V[r].ganancia.toFixed(2).replace(".", ",")} de la ganancia posible`).join("; ") +
+    ` (1 = siempre la mejor, 0 = al azar). Detalle en INGENIERIA.md.`;
+}
+["obj", "eps", "reg"].forEach(id => $(id).onchange = dibujar);
+dibujar();
+</script>
+</body>
+</html>

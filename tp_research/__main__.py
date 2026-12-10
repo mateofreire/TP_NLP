@@ -6,6 +6,12 @@ Uso:
     python -m tp_research run configs/gate.yaml --no-cache    # recalcula todo
     python -m tp_research run configs/gate.yaml --etapas original sciq
 
+Selector de datos (TP de ingeniería, ver INGENIERIA.md):
+    python -m tp_research elegir --objetivo arc_easy [--eps 1e-3] [--regimen 1e-7]
+    python -m tp_research validar [--eps 1e-3]
+    python -m tp_research agregar objetivo <nombre> <archivo.jsonl>     # "prompt" y "answer"
+    python -m tp_research agregar candidata <nombre> <archivo.jsonl>    # "texto" (o "prompt" + "answer")
+
 Cada experimento es un archivo en configs/ con sus etapas, en orden. Cada etapa es un
 comando del repo y la lista de archivos que produce:
   * Sin --no-cache, una etapa cuyas salidas ya existen no se corre ("cache"). Las salidas
@@ -126,6 +132,51 @@ def lista():
         print(f"{p.relative_to(ROOT)}: {c['nombre']} — {len(c['etapas'])} etapas, ~{gpu} min de GPU")
 
 
+def _nombre(t):
+    from src.selector import NOMBRES
+    return NOMBRES.get(t, t)
+
+
+def elegir(objetivo, eps, regimen):
+    from src import selector as S
+    t = S.ranking(objetivo, eps=eps, regimen=regimen)
+    print(f"Objetivo: {_nombre(objetivo)}. Predicción con la dirección de Adam (ε = {eps:g}), Pythia-160M.")
+    print(f"Efecto medido: entrenando con tasa {regimen} (pérdida del original − del entrenado, en nats).\n")
+    print(f"{'':3}{'candidata':18}{'predicción':>12}{'efecto medido':>16}{'puesto medido':>15}")
+    for i, (a, r) in enumerate(t.iterrows(), 1):
+        ef = r.get("efecto medido (nats)")
+        pm = r.get("puesto medido")
+        ef_s = "" if ef is None or ef != ef else f"{ef:+.3f}"
+        pm_s = "" if pm is None or pm != pm else f"{int(pm)}"
+        print(f"{i:<3}{_nombre(a):18}{r['predicción']:>12.4g}{ef_s:>16}{pm_s:>15}")
+    top = t.index[0]
+    print(f"\nRecomendación: entrenar con {_nombre(top)}.", end=" ")
+    if "puesto medido" in t and t.loc[top, "puesto medido"] == t.loc[top, "puesto medido"]:
+        pm = int(t.loc[top, "puesto medido"])
+        print("Fue la que más ayudó." if pm == 1 else f"Medida, fue la {pm}.ª que más ayudó.")
+    else:
+        print("(sin efecto medido para comparar)")
+
+
+def validar(eps):
+    from src import selector as S
+    print(f"Validación del selector (ε = {eps:g}): para cada tarea evaluada se elige la candidata con la")
+    print("predicción más alta. Ganancia 1 = siempre la mejor, 0 = lo esperado al azar.\n")
+    for reg, r in S.validar(eps).items():
+        print(f"  tasa {reg}: ganancia {r['ganancia media']:.2f}, elige la mejor en {r['elige la mejor']}, "
+              f"p = {r['p']:.4f}")
+
+
+def agregar(tipo, nombre, archivo, lotes):
+    from src import selector as S
+    if tipo == "objetivo":
+        n = S.agregar_objetivo(nombre, archivo)
+        print(f"Objetivo {nombre!r} agregado ({n} ejemplos) en {S.USUARIO.relative_to(ROOT)}.")
+    else:
+        info = S.agregar_candidata(nombre, archivo, n_lotes=lotes)
+        print(f"Candidata {nombre!r} agregada en {S.USUARIO.relative_to(ROOT)}: {info}.")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(prog="python -m tp_research")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -135,5 +186,26 @@ if __name__ == "__main__":
     r.add_argument("--etapas", nargs="*", default=None)
     r.add_argument("--forzar", action="store_true", help="correr etapas de GPU sin GPU")
     sub.add_parser("lista")
+    e = sub.add_parser("elegir", help="ordenar candidatas para una tarea objetivo")
+    e.add_argument("--objetivo", required=True)
+    e.add_argument("--eps", type=float, default=1e-3, choices=[1e-8, 1e-3])
+    e.add_argument("--regimen", default="1e-7", choices=["1e-7", "1e-6", "1e-5"])
+    v = sub.add_parser("validar", help="cuánto acierta el selector contra lo medido")
+    v.add_argument("--eps", type=float, default=1e-3, choices=[1e-8, 1e-3])
+    g = sub.add_parser("agregar", help="agregar una tarea candidata u objetivo desde un .jsonl")
+    g.add_argument("tipo", choices=["candidata", "objetivo"])
+    g.add_argument("nombre")
+    g.add_argument("archivo")
+    g.add_argument("--lotes", type=int, default=20, help="lotes de 64 secuencias para estimar Adam")
     a = ap.parse_args()
-    run(a.config, a.no_cache, a.etapas, a.forzar) if a.cmd == "run" else lista()
+    sys.path.insert(0, str(ROOT))
+    if a.cmd == "run":
+        run(a.config, a.no_cache, a.etapas, a.forzar)
+    elif a.cmd == "lista":
+        lista()
+    elif a.cmd == "elegir":
+        elegir(a.objetivo, a.eps, a.regimen)
+    elif a.cmd == "validar":
+        validar(a.eps)
+    else:
+        agregar(a.tipo, a.nombre, a.archivo, a.lotes)

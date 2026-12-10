@@ -101,6 +101,12 @@ def cargar():
     assert all(v["adam"]["ganancia media"] > v["n-gramas"]["ganancia media"] for k, v in sel.items() if k != "veredicto")
     d["sel_160"] = chequear("sel_160", sel["160M 1e-7"]["adam"]["ganancia media"])
     d["sel_410"] = chequear("sel_410", sel["410M 1e-7"]["adam"]["ganancia media"])
+    # TP de ingeniería (antes y después): el texto dice "gana 16 y pierde 6 o 7, 15 de las 16 iguales"
+    ad = json.loads((R / "antes_despues/resumen.json").read_text())
+    arc = ad["arc_easy"]
+    assert [arc[f"semilla {s}"]["ganadas"] for s in (0, 1)] == [16, 16]
+    assert sorted(arc[f"semilla {s}"]["perdidas"] for s in (0, 1)) == [6, 7]
+    assert arc["ganadas en ambas semillas"] == 15
     # flecha m/(sqrt(v) + 1e-3) contra los efectos de siempre (AdamW con eps 1e-8, tasa 1e-7)
     eps = json.loads((R / "h3t_eps/resumen_eps.json").read_text())
     d["eps_160"] = chequear("eps_160", eps["entrenado con eps 1e-8"]["eps 0.001"]["rho medio"])

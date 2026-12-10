@@ -175,16 +175,16 @@ footer p { margin: 0; }
     <ul class="lista">
       <li>Con pasos chicos, la dirección de Adam ordena bien qué tarea ayuda más a cada otra, en dos tamaños de modelo y descontando el parecido de vocabulario.</li>
       <li>La mejora viene sobre todo de dividir el empuje de cada perilla por su tamaño típico, como hace Adam.</li>
-      <li>Sirve para elegir con qué entrenar: tomando la tarea de predicción más alta, Adam elige la mejor en 7 de 10 y logra 0,87 de la ganancia máxima sobre el azar (0,85 en 410M), siempre arriba de los <i>n</i>gramas, aunque en aciertos la diferencia es chica.</li>
+      <li>Sirve para elegir con qué entrenar: Adam elige la mejor en 7 de 10 y logra 0,87 de la ganancia máxima sobre el azar (0,85 en 410M), siempre arriba de los <i>n</i>gramas. En aciertos gana poco: en el TP de ingeniería, siguiendo su recomendación para ARC-Easy (SciQ, 10<sup>−6</sup>), el modelo gana 16 preguntas y pierde 6 o 7, y 15 de las 16 se repiten con otra semilla.</li>
     </ul>
     <h3>Límites</h3>
     <ul class="lista">
       <li>5 o 6 tareas de entrenamiento por columna, así que cada correlación es ruidosa.</li>
       <li>Dos modelos chicos de una sola familia.</li>
-      <li>Medimos pérdida en vez de aciertos, porque con pasos chicos los aciertos casi no se mueven.</li>
+      <li>Medimos pérdida: los aciertos casi no se mueven con 10<sup>−7</sup>.</li>
     </ul>
     <h3>El ε de Adam</h3>
-    <p class="chequeo">Adam divide por el tamaño típico más un ε chico. Usar ε = 10<sup>−3</sup> sube la predicción de 0,63 a 0,79, aunque el modelo se entrene con el ε de siempre: importa cómo se pesa cada perilla más que copiar el optimizador. Es el mayor ε que probamos y lo vimos en un solo modelo.</p>
+    <p class="chequeo">Sumar ε = 10<sup>−3</sup> al tamaño típico por el que divide Adam sube la predicción de 0,63 a 0,79, aunque el modelo se entrene con el ε de siempre: importa cómo se pesa cada perilla más que copiar el optimizador. Lo vimos en un solo modelo.</p>
   </section>
 </div>
 

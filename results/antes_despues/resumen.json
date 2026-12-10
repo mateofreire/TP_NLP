@@ -1,0 +1,85 @@
+{
+ "arc_easy": {
+  "n": 250,
+  "aciertos original": 0.448,
+  "semilla 0": {
+   "aciertos entrenado": 0.484,
+   "ganadas": 16,
+   "perdidas": 7,
+   "McNemar p": 0.0931396484375,
+   "p(correcta) sube": 133,
+   "p(correcta) baja": 117,
+   "signos p": 0.3427986668401339,
+   "cambio medio de p(correcta)": 0.02818147157870566
+  },
+  "semilla 1": {
+   "aciertos entrenado": 0.488,
+   "ganadas": 16,
+   "perdidas": 6,
+   "McNemar p": 0.052478790283203125,
+   "p(correcta) sube": 135,
+   "p(correcta) baja": 115,
+   "signos p": 0.22942485679621374,
+   "cambio medio de p(correcta)": 0.024431294855563737
+  },
+  "ganadas en ambas semillas": 15,
+  "esperado por azar": 1.855072463768116,
+  "solapamiento p": 5.8330235859697146e-18,
+  "criterios": {
+   "A1 semilla 0": true,
+   "A1 se distingue del azar, semilla 0": false,
+   "A3 semilla 0": false,
+   "A1 semilla 1": true,
+   "A1 se distingue del azar, semilla 1": false,
+   "A3 semilla 1": false,
+   "A2": true
+  }
+ },
+ "pubmedqa": {
+  "n": 249,
+  "aciertos original": 0.5421686746987951,
+  "semilla 0": {
+   "aciertos entrenado": 0.40562248995983935,
+   "ganadas": 61,
+   "perdidas": 95,
+   "McNemar p": 0.008032780505172086,
+   "p(correcta) sube": 95,
+   "p(correcta) baja": 154,
+   "signos p": 0.00022311211696048297,
+   "cambio medio de p(correcta)": -0.06910977819316694
+  },
+  "semilla 1": {
+   "aciertos entrenado": 0.40562248995983935,
+   "ganadas": 64,
+   "perdidas": 98,
+   "McNemar p": 0.009309685871403362,
+   "p(correcta) sube": 98,
+   "p(correcta) baja": 151,
+   "signos p": 0.0009449863971977239,
+   "cambio medio de p(correcta)": -0.07347259750698364
+  },
+  "ganadas en ambas semillas": 61,
+  "esperado por azar": 34.24561403508772,
+  "solapamiento p": 3.5542499633419456e-29,
+  "aciertos por respuesta correcta (exploratorio)": {
+   "yes": {
+    "n": 136,
+    "original": 0.9411764705882353,
+    "semilla 0": 0.2426470588235294,
+    "semilla 1": 0.22058823529411764
+   },
+   "no": {
+    "n": 87,
+    "original": 0.08045977011494253,
+    "semilla 0": 0.7816091954022989,
+    "semilla 1": 0.8160919540229885
+   },
+   "maybe": {
+    "n": 26,
+    "original": 0.0,
+    "semilla 0": 0.0,
+    "semilla 1": 0.0
+   }
+  }
+ }
+}
