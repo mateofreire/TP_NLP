@@ -148,7 +148,7 @@ documenta así; la parte B queda por sí sola.
 **Exploratorio (no declarado): qué le pasa a PubMedQA.** Baja de 54,2% a 40,6% (las dos
 semillas). Mirando por respuesta correcta, el original contesta casi siempre "yes" (acierta 94%
 de las preguntas cuya respuesta es yes y 8% de las que son no), y después de entrenar con SciQ
-pasa a contestar casi siempre "no" (24% y 78%; semilla 1: 22% y 82%). El costo es un cambio de
+pasa a contestar sobre todo "no" (24% y 78%; semilla 1: 22% y 82%). El costo es un cambio de
 respuesta por defecto más que una pérdida de conocimiento médico: el modelo no sabía PubMedQA
 antes, y tampoco después. Y el selector no lo anticipa: con PubMedQA como objetivo pone a SciQ
 primera. Con 1e-7 acertaba, pero con 1e-6 la pérdida de PubMedQA empeora con todas las candidatas y
