@@ -10,9 +10,12 @@ fecha, cada decisión tomada antes de correr y cada resultado.
 entre la dirección que sigue Adam al entrenar con una tarea A (m/√v) y el gradiente de la
 respuesta de otra tarea B predice el orden de cuánto ayuda A a B: Spearman medio por tarea
 evaluada **0,63 en Pythia-160M y 0,65 en Pythia-410M**, contra 0,31–0,39 de una línea de base
-por palabras compartidas (n-gramas). Con pasos grandes (tasa 1e-5) la predicción hecha en el
-modelo original no alcanza; recalculada a lo largo de un entrenamiento sube a 0,32–0,43, en el
-límite de los n-gramas.
+por palabras compartidas (n-gramas), y se mantiene al estimar Adam con otros lotes (0,65 y
+0,69). La predicción se degrada de a poco al subir la tasa: con 1e-6, la primera tasa en la que
+el modelo gana aciertos, da 0,34 (apenas arriba de n-gramas, 0,28), y con 1e-5 cae a 0,13;
+recalcularla a lo largo de un entrenamiento da entre 0,28 y 0,43 según la corrida, alrededor
+de n-gramas. Sumar ε = 1e-3 a la división de Adam sube la predicción a 0,79 (160M, 1e-7), y
+usada para elegir con qué tarea entrenar acierta la mejor en 7 de 10 casos.
 
 ## 0. Reglas generales
 
@@ -56,6 +59,7 @@ límite de los n-gramas.
 | 3. Cordura | ¿El daño a otras tareas es un bug o es olvido? ¿Qué tasa usar? | §5; notebook 5 |
 | 4. H3 entre tareas | ¿La geometría del modelo original predice cuánto ayuda practicar A a la tarea B? | §6–7; notebook 6 |
 | 5. Adam y trayectoria | ¿Mejora la predicción con la dirección que sigue Adam? ¿Y con pasos grandes? | §8–9; notebook 7 |
+| 6. Hasta dónde llega | ¿Depende de los lotes de Adam? ¿Qué pasa con 1e-6, LoRA y una tasa que baja a cero? ¿Por qué funciona Adam (ε)? ¿Sirve para elegir datos? | §10; notebook 8 |
 
 ## 2. Datos
 
@@ -293,10 +297,37 @@ debajo de n-gramas (0,33 y 0,30). **No predice.**
 **Criterio:** en cada conjunto de efectos, p < 0,05 y ρ por encima de n-gramas.
 **Resultado: parcial.** Semilla 0: 0,32 sin mezcla (empata con n-gramas 0,33) y 0,43 con mezcla
 (p = 0,002). Réplica con semilla 1 (`scripts/compare_trayectoria_semillas.py`): 0,28 y 0,32;
-se replica por poco con mezcla. Cada punto solo es muy irregular y el ruido de estimar Adam
-con 20 lotes (~0,07 en ρ) es del mismo tamaño que las diferencias con 1e-5.
+se replica por poco con mezcla. Cada punto solo es muy irregular, y con 1e-5 el ruido de
+estimar Adam con 20 lotes (0,06–0,08 en ρ) es del mismo tamaño que las diferencias.
 
-## 10. Resultados esperados y obtenidos
+**Semilla 0 repetida y flecha cruda recalculada** (`configs/h3t_trayectoria_crudas.yaml` →
+`results/h3t_trayectoria_crudas/`; análisis `scripts/analyze_trayectoria_crudas.py`). Se vuelve a
+correr la semilla 0 guardando también m (sin dividir por √v) en cada punto. **Criterio:** Adam
+recalculada menos cruda recalculada > 0,10 con y sin mezcla: la mejora es de Adam; < 0,10 en los
+dos: es de recalcular; un caso de cada lado: mixto. **Resultado: mixto** (+0,22 sin mezcla,
+−0,05 con mezcla). Además, la misma corrida repetida dio 0,30 y 0,28 en vez de 0,32 y 0,43: la GPU
+no reproduce bit a bit y eso alcanza para mover el resultado 0,15. De las tres corridas con
+mezcla (0,43, 0,32, 0,28) solo la primera supera a n-gramas con claridad: **con pasos grandes
+la trayectoria común no da un resultado estable.**
+
+## 10. Fase 6: hasta dónde llega el resultado
+
+Todo en 160M salvo donde se indica, con el diseño de §6.1 y las predicciones calculadas en el
+modelo original. Criterios declarados en EXPERIMENTOS.md el 2026-12-04, antes de correr.
+
+| Config / script | Pregunta | Criterio declarado | Resultado |
+|---|---|---|---|
+| `h3t_adam_s1.yaml` (160M y 410M) | ¿Depende de los 20 lotes de Adam? | con lotes de semilla 1, ρ > crudo y > n-gramas con p < 0,05 en los dos modelos | **se replica**: 0,65 y 0,69 (antes 0,63 y 0,65); Spearman 0,98 entre predicciones |
+| `h3t_lr1e-06.yaml` | ¿Predice con una tasa en la que el modelo gana aciertos? | intervención ok; Adam p < 0,05 y > n-gramas | **se sostiene con reservas**: Adam 0,34 (p = 0,013) > n-gramas 0,28; SciQ 80,8% → 87,2%; falla la intervención de PubMedQA |
+| `h3t_lora.yaml` (exploratorio) | ¿LoRA aprende sin alejarse? | se mira aprender, olvidar y ρ | **paso grande**: SciQ 90,8%, olvida 0,11–0,15 nats; Adam 0,07 < n-gramas 0,28 |
+| `h3t_coseno.yaml` | ¿Bajar la tasa a cero conserva la predicción? | Adam p < 0,05 y > 0,34 por más de 0,05 | **no concluyente** (falla PubMedQA): Adam 0,42, SciQ 84,0% |
+| `h3t_eps.yaml` | ¿Importa imitar el ε del optimizador? | con efectos de ε = 1e-3, flecha ε = 1e-3 > flecha ε = 1e-8 por más de 0,05 | **importa el ε, no copiarlo**: 0,79 contra 0,65, y también 0,79 contra 0,63 entrenando con ε = 1e-8 |
+| `scripts/analyze_seleccion.py` (sin GPU) | ¿Sirve para elegir con qué tarea entrenar? | en 160M con 1e-7 y 1e-6, Adam mejor que el azar y que n-gramas | **sirve**: ganancia 0,87 (7/10 la mejor), 0,56 con 1e-6, 0,85 en 410M; en aciertos, menos de un punto |
+
+Mirado después de ver el resultado (no declarado): la flecha con ε = 1e-3 mejora también en los
+otros regímenes (1e-6: 0,34 → 0,47; tasa a cero: 0,42 → 0,56; 1e-5: 0,13 → 0,19).
+
+## 11. Resultados esperados y obtenidos
 
 | Pregunta | Esperado (declarado antes) | Obtenido |
 |---|---|---|
@@ -314,14 +345,23 @@ con 20 lotes (~0,07 en ρ) es del mismo tamaño que las diferencias con 1e-5.
 | **Adam** | ρ > crudo en los dos modelos | **0,63 / 0,65: mejora** |
 | Adam con 1e-5 | p < 0,05 y > n-gramas | 0,13 / 0,22: no |
 | Trayectoria con 1e-5 | p < 0,05 y > n-gramas | 0,32–0,43: parcial, se replica por poco |
+| Trayectoria: Adam o recalcular | diferencia > 0,10 en los dos regímenes | +0,22 / −0,05: mixto; la repetición da 0,30 / 0,28 |
+| Adam con otros lotes | ρ > crudo y > n-gramas | 0,65 / 0,69: se replica |
+| Tasa 1e-6 | intervención ok, Adam > n-gramas | 0,34 > 0,28, falla PubMedQA: se sostiene con reservas |
+| LoRA (exploratorio) | — | 0,07: se comporta como un paso grande |
+| Tasa que baja a cero | Adam > 0,34 + 0,05 | 0,42, falla PubMedQA: no concluyente |
+| ε de Adam | flecha ε = 1e-3 > ε = 1e-8 + 0,05 | 0,79 / 0,65 (y 0,79 / 0,63 con ε = 1e-8): importa |
+| Elegir datos | mejor que azar y n-gramas | 0,87 / 0,56 contra 0,70 / 0,46: sirve |
 
 **Conclusión.** La geometría de gradientes predice la transferencia entre tareas en el
-régimen donde la aproximación de primer orden es válida (pasos chicos), siempre que se use
-la dirección del optimizador real (Adam) y no la del descenso simple. Con pasos grandes hay
-que actualizarla durante el entrenamiento, y con 6 tareas de entrenamiento eso queda en el
-límite de lo detectable.
+régimen donde la aproximación de primer orden es válida (pasos chicos), siempre que la
+dirección de A se calcule como la recorre Adam, y el resultado no depende de los lotes con que
+se estima. La predicción se degrada de a poco a medida que el modelo se aleja del original: con
+1e-6 todavía supera a n-gramas por poco, y con 1e-5 ni Adam ni recalcular sobre una trayectoria
+común lo hacen de forma estable. Lo que importa de Adam es cómo repondera las coordenadas (ε =
+1e-3 sube la predicción a 0,79). Sirve para elegir datos, aunque la ganancia en aciertos es chica.
 
-## 11. Trampas conocidas
+## 12. Trampas conocidas
 
 Cada fila costó un experimento. Quien rehaga el trabajo debería evitarlas desde el principio.
 
@@ -334,11 +374,13 @@ Cada fila costó un experimento. Quien rehaga el trabajo debería evitarlas desd
 | Práctica de PubMedQA `pqa_artificial` | 93% "yes": entrenar con PubMedQA empeora PubMedQA | reportarlo; un split balanceado evitaría la falla |
 | Tasa 1e-5 con datos de una sola tarea | olvido: las otras tareas y el texto general empeoran | 1e-7 para medir transferencia sin olvido |
 | Predecir con el gradiente crudo | ρ ≈ 0,4 | usar la dirección de Adam, m/√v |
-| Estimar Adam con 20 lotes | ρ se mueve ~0,07 con otra semilla | no interpretar diferencias de ese tamaño |
+| Estimar Adam con 20 lotes | con 1e-5, ρ se mueve 0,06–0,08 con otros lotes (con 1e-7, 0,02–0,03) | con pasos grandes, no interpretar diferencias de ese tamaño |
+| Una sola corrida con pasos grandes | repetir la trayectoria con la misma semilla movió ρ de 0,43 a 0,28 | varias corridas antes de concluir |
+| Datos de entrenamiento desbalanceados | PubMedQA falla la intervención en 1e-6, 1e-5, LoRA y tasa a cero | revisar las etiquetas de la práctica antes de entrenar |
 | Reentrenar en GPU | no reproduce bit a bit (92,0% → 89,6%) | tolerancia de 0,05 nats; varias semillas |
 | Pocas filas por columna (5–6) | cada Spearman individual es ruido | decidir con el promedio y la nula por permutación |
 
-## 12. Contingencias de cómputo
+## 13. Contingencias de cómputo
 
 | Qué falla | Cómo se detecta | Qué se hace |
 |---|---|---|
@@ -349,14 +391,18 @@ Cada fila costó un experimento. Quien rehaga el trabajo debería evitarlas desd
 | La API de arXiv corta (error 429) | log de `fetch_*` | usar el snapshot de Kaggle (`scripts/kaggle_h3_50m/arxiv`) |
 | La descarga de resultados se corta | falta un archivo (pasó con `410m/flechas_adam.npz`) | repetir `kaggle kernels output`; las tablas P alcanzan para el análisis |
 
-## 13. Entregables
+## 14. Entregables
 
 - `EXPERIMENTOS.md`: declaraciones y resultados, con fecha.
 - `notebooks/`, numerados en orden de lectura: `1_h1_representatividad`, `2_h2_alineacion`,
   `3_h3_subdominios` (fase 1); `4_cambio_de_enfoque`, `5_cordura`, `6_entre_tareas`,
-  `7_adam_y_trayectoria` (fases 2–5). Leen `results/` y corren sin GPU.
+  `7_adam_y_trayectoria`, `8_hasta_donde_llega` (fases 2–6). Leen `results/` y corren sin GPU.
 - `figuras/`: figuras para el informe (`uv run python scripts/figuras.py`).
-  `7_conclusion.png` resume el trabajo: cada predicción en cada régimen, con intervalos del
-  95% y la banda de lo que da el azar.
+  `7_conclusion.png` resume el trabajo: cada predicción en cada régimen (1e-7, 1e-6 y 1e-5),
+  con intervalos del 95% y la banda de lo que da el azar. Es la figura 1 del informe y la del
+  final del notebook 8.
+- `informe/`: el informe (LaTeX, formato ACL; `informe/informe.pdf`).
+- `docs/poster/`: el póster A0 (`poster.pdf`; se arma con `docs/poster/construir.py`, que
+  verifica cada número contra `results/`).
 - `results/`: tablas, resúmenes y pérdidas por ejemplo de cada experimento.
 - `LITERATURA.md`: trabajos relacionados y caminos sin probar.

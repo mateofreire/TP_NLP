@@ -33,8 +33,8 @@ Control de palabras compartidas & 0,31 (0,018) & 0,39 (0,003) & 0,28 (0,03) & 0,
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.85\textwidth]{5_resumen.png}
-\caption{Spearman medio de cada predicción en cada régimen, calculada en el modelo original. Con tasa $10^{-7}$ la dirección de Adam supera con margen al control de palabras compartidas, con $10^{-6}$ lo supera por poco y con $10^{-5}$ queda por debajo.}
+\includegraphics[width=0.8\textwidth]{7_conclusion.png}
+\caption{Spearman medio de las predicciones principales en cada régimen, con su intervalo del 95\% por bootstrap de las preguntas evaluadas y, en gris, lo que da el azar (95\% de la nula por permutación). Salvo la trayectoria, todas se calculan en el modelo original; la trayectoria se muestra como sus tres corridas, sin intervalo. Con tasa $10^{-7}$ la dirección de Adam supera con margen al control de palabras compartidas, con $10^{-6}$ lo supera por poco y con $10^{-5}$ queda por debajo.}
 \label{fig:resumen}
 \end{figure*}
 
@@ -71,7 +71,7 @@ Con tasa $10^{-7}$ el chequeo de intervención pasó en las seis tareas (entre 2
 \label{fig:matriz}
 \end{figure*}
 
-El resultado se repitió con Pythia 410M a la misma tasa (0,43, $p = 0{,}002$), aunque no cumplió todo lo que habíamos declarado, porque entrenar con MedMCQA no mejoró MedMCQA ($-$0,6 errores estándar). La propia geometría lo anticipaba: en 410M el producto interno crudo de MedMCQA consigo misma era negativo, es decir que la dirección de entrenamiento apuntaba en contra de la de evaluación. Además el control también subió (0,39), y la ventaja de la geometría sobre él quedó chica. Para separar las dos señales calculamos la correlación parcial de la geometría descontando el control, que dio 0,47 ($p = 0{,}003$) en 160M y 0,30 ($p = 0{,}04$) en 410M, por lo que la geometría ordena algo que el parecido de los textos no explica, pero la diferencia entre las dos correlaciones simples (0,08 y 0,05) tenía intervalos que incluían el cero, así que todavía no podíamos decir que predijera mejor.
+El resultado se repitió con Pythia 410M a la misma tasa (0,43, $p = 0{,}002$), aunque no cumplió todo lo que habíamos declarado, porque entrenar con MedMCQA no mejoró MedMCQA ($-$0,6 errores estándar). El producto interno crudo de MedMCQA consigo misma era negativo en 410M, como si la geometría anticipara la falla, pero con la dirección de Adam (sección~\ref{sec:res_adam}), que es la que mejor predice, ese producto interno es claramente positivo, así que la falla de MedMCQA queda sin explicar. Además el control también subió (0,39), y la ventaja de la geometría sobre él quedó chica. Para separar las dos señales calculamos la correlación parcial de la geometría descontando el control, que dio 0,47 ($p = 0{,}003$) en 160M y 0,30 ($p = 0{,}04$) en 410M, por lo que la geometría ordena algo que el parecido de los textos no explica, pero la diferencia entre las dos correlaciones simples (0,08 y 0,05) tenía intervalos que incluían el cero, así que todavía no podíamos decir que predijera mejor.
 
 \subsection{Corregir por Adam mejora la predicción}
 \label{sec:res_adam}

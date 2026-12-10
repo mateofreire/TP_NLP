@@ -7,7 +7,8 @@ al entrenar? Todo está en español.
 ## Por dónde empezar
 
 1. Esta guía (estado y mapa).
-2. `notebooks/`, numerados en orden de lectura (1–7): la historia completa, sin GPU.
+2. `notebooks/`, numerados en orden de lectura (1–8): la historia completa, sin GPU.
+   El informe (`informe/informe.pdf`) y el póster (`docs/poster/poster.pdf`) cuentan lo mismo.
 3. [EXPERIMENTOS.md](EXPERIMENTOS.md): registro cronológico. Regla del proyecto: **antes de
    correr cada experimento se escribe ahí qué resultado cuenta como éxito**; los
    resultados se agregan después en una sección aparte, sin cambiar el criterio.
@@ -29,12 +30,14 @@ al entrenar? Todo está en español.
 | Cordura del entrenamiento — ¿hay bugs o es olvido? | Sin bug: es olvido, crece con la tasa. Tasa elegida 1e-7 (1e-5 era demasiado alta) | "Chequeos de cordura — resultado" |
 | Pérdida solo en la respuesta (para subir la tasa sin olvido) | No sirve: en SciQ olvida más | "Segunda ronda — resultados", B |
 | H3 entre tareas a 1e-5 con 50% de texto general | No respaldada (ρ = 0,17, p = 0,14; falla la intervención de PubMedQA). Sin PubMedQA 0,35 (p = 0,02), igual que n-gramas | "H3 entre tareas con mezcla — resultado" |
-| Réplica de la H3 entre tareas (1e-7) con Pythia-410M | No se cumple lo declarado: falla la intervención en MedMCQA (entrenar con MedMCQA no la mejora; la geometría lo anticipa con producto interno propio negativo). La correlación se repite: ρ = 0,43 (p = 0,002), pero n-gramas da 0,39 | "Réplica con Pythia-410M — resultado" |
+| Réplica de la H3 entre tareas (1e-7) con Pythia-410M | No se cumple lo declarado: falla la intervención en MedMCQA (entrenar con MedMCQA no la mejora; la flecha cruda tiene producto interno propio negativo, pero la de Adam lo tiene positivo, así que queda sin explicar). La correlación se repite: ρ = 0,43 (p = 0,002), pero n-gramas da 0,39 | "Réplica con Pythia-410M — resultado" |
 | Geometría contra n-gramas (H3 entre tareas, 1e-7) | La geometría aporta información propia: parcial descontando n-gramas 0,47 (p = 0,003) en 160M y 0,30 (p = 0,04) en 410M. Pero no predice claramente mejor: la diferencia de correlaciones (0,05–0,08) no se distingue de cero | "Geometría contra n-gramas — resultado" |
 | Predicción adaptada a Adam (flecha de A = m/√v, como LESS) | **Mejora**: ρ = 0,63 (160M) y 0,65 (410M), contra 0,39 y 0,43; IC de la diferencia lejos de cero; parcial descontando n-gramas 0,72 y 0,69. El control sin dividir por √v no mejora en 160M | "Predicción adaptada a Adam — resultado" |
 | Flechas de Adam con tasa 1e-5 (sin y con mezcla) | No predice: 0,13 (p = 0,20) y 0,22 (p = 0,08), debajo de n-gramas (0,33 y 0,30). Mejora algo sobre la cruda, pero con pasos grandes domina que el modelo se aleja | "Flechas de Adam con pasos grandes — resultado" |
 | Flechas sobre una trayectoria común (tasa 1e-5) | Parcial: con mezcla predice (0,43, p = 0,002, n-gramas 0,30); sin mezcla 0,32, empata con n-gramas (0,33). Mejora +0,19–0,21 sobre Adam en el original. Cada punto solo es muy irregular | "Flechas sobre una trayectoria común — resultado" |
-| Réplica de la trayectoria común (semilla 1) | Se replica por poco: con mezcla 0,32 (p = 0,017) contra n-gramas 0,30; sin mezcla 0,28, debajo. Suma de las dos semillas 0,34 y 0,42. Cambiar solo los lotes de Adam mueve ρ en el original 0,06–0,08 | "Réplica de la trayectoria común con otra semilla — resultado" |
+| Réplica de la trayectoria común (semilla 1) | Se replica por poco: con mezcla 0,32 (p = 0,017) contra n-gramas 0,30; sin mezcla 0,28, debajo. Suma de las dos semillas 0,34 y 0,42. Con 1e-5, cambiar solo los lotes de Adam mueve ρ en el original 0,06–0,08 | "Réplica de la trayectoria común con otra semilla — resultado" |
+| Réplica de Adam con otros lotes (1e-7) | **Se replica**: 0,65 (160M) y 0,69 (410M), contra 0,63 y 0,65; Spearman 0,98 entre las predicciones. Con 1e-7 el ruido de los lotes es 0,02–0,03 | "Réplica de la predicción de Adam con otros lotes — resultado" |
+| Flechas crudas sobre la trayectoria (semilla 0 repetida) | Mixto: Adam − cruda +0,22 sin mezcla, −0,05 con mezcla. La repetición dio 0,30 y 0,28 (antes 0,32 y 0,43): la GPU no reproduce bit a bit; el 0,43 fue en buena parte suerte | "Flechas crudas sobre la trayectoria común — resultado" |
 | Tasa intermedia 1e-6 | Se sostiene con reservas: Adam 0,34 (p = 0,013) > n-gramas 0,28; SciQ 80,8% → 87,2%. Falla la intervención de PubMedQA | "Tasa intermedia 1e-6 — resultado" |
 | Entrenar con LoRA | Se comporta como un paso grande: aprende y olvida; Adam 0,07 < n-gramas 0,28 | "Entrenar con LoRA — resultado" |
 | Elegir datos con la predicción | Sirve para elegir: Adam logra 0,87 de la mejora posible (1e-7, elige la mejor 7/10), arriba de n-gramas en todos los regímenes. En aciertos la diferencia es chica | "Elegir datos con la predicción — resultado" |
@@ -42,22 +45,19 @@ al entrenar? Todo está en español.
 | Tasa que baja a cero (coseno, tope 1e-6) | No concluyente (falla PubMedQA). Adam 0,42 contra 0,34 constante, aprendiendo menos (SciQ 84,0%) | "Tasa que baja a cero — resultado" |
 | Mezclar 50% de texto general | Cumple el criterio (tasa 1e-5 sin olvido de texto general); las otras tareas empeoran 1/3–1/2 de lo que empeoraban, no cero | "Mezcla de texto general — resultado" |
 
-Conclusión actual: la geometría de gradientes predice la transferencia entre tareas solo con
-pasos chicos (tasa 1e-7). Con tasa 1e-5 + mezcla de texto el modelo aprende pero la
-interferencia del formato "Answer:" domina y la predicción no supera a los n-gramas.
-Con 410M (misma tasa) la correlación se repite (0,43) pero no la réplica formal: falla la
-intervención de MedMCQA y la ventaja sobre n-gramas se achica (0,43 contra 0,39).
-Descontando los n-gramas la geometría sigue prediciendo (en los dos modelos): mide algo
-distinto del parecido de vocabulario, aunque no algo más fuerte.
-Con la dirección que sigue Adam (gradiente dividido por la raíz del segundo momento) la
-predicción sube a 0,63–0,65 en los dos modelos y ahora sí le gana con margen a n-gramas:
-el problema era tratar a Adam como descenso simple. Sigue valiendo solo para tasa 1e-7: con
-1e-5 las flechas de Adam tampoco le ganan a n-gramas.
-Recalculando las flechas en 5 puntos de una corrida de referencia (todas las tareas
-mezcladas) la predicción con 1e-5 sube a 0,32–0,43: con mezcla le gana a n-gramas, sin
-mezcla empata. Confirma que el problema era alejarse del original, pero es frágil: con otra
-semilla, con mezcla da 0,32 (apenas sobre n-gramas 0,30), y el ruido de estimar la dirección
-de Adam con 20 lotes es del mismo tamaño que las diferencias con tasa 1e-5.
+Conclusión actual (la misma del informe, el póster y el notebook 8): con pasos chicos (tasa
+1e-7) la geometría de gradientes predice qué tarea ayuda a cuál, siempre que la dirección de A
+se calcule como la recorre Adam (m/√v): 0,63 en 160M y 0,65 en 410M, contra 0,31 y 0,39 de
+n-gramas (parcial descontándolos 0,72 y 0,69), y 0,65 y 0,69 con otros lotes. Lo que se predice
+es el orden de cuánto baja la pérdida de las respuestas; con 1e-7 los aciertos casi no cambian.
+La predicción se degrada de a poco a medida que el modelo se aleja del original: con 1e-6 el
+modelo gana aciertos (SciQ 80,8% → 87,2%) y Adam todavía supera a n-gramas por poco (0,34 contra
+0,28, falla PubMedQA); con 1e-5 cae a 0,13 y ni Adam ni recalcular sobre una trayectoria común
+(tres corridas: 0,28 a 0,43) superan a n-gramas de forma estable. LoRA con su tasa usual olvida
+como un paso grande (0,07). Sumar ε = 1e-3 a la división de Adam sube la predicción a 0,79
+(160M, 1e-7) con cualquier ε de entrenamiento: importa cómo repondera, no copiar el optimizador.
+Para elegir con qué tarea entrenar, Adam acierta la mejor en 7 de 10 casos con 1e-7, pero la
+ganancia en aciertos es de menos de un punto. La falla de MedMCQA en 410M queda sin explicar.
 
 ## Código vigente
 
@@ -80,9 +80,16 @@ de Adam con 20 lotes es del mismo tamaño que las diferencias con tasa 1e-5.
 - `trayectoria.py --semilla`, `analyze_trayectoria.py <carpeta>` y
   `scripts/compare_trayectoria_semillas.py`: réplica con semilla 1.
 - `scripts/figuras.py`: figuras del informe en `figuras/` (sin GPU). `7_conclusion.png` es la
-  figura del resultado principal (la misma del final del notebook 7).
-- `notebooks/1_…` a `7_…`: la historia en orden. 1–3: fase de subdominios; 4–7: enfoque nuevo
-  (cambio de enfoque, cordura, H3 entre tareas, Adam y trayectoria). Solo leen `results/`
+  figura del resultado principal (figura 1 del informe y la del final del notebook 8).
+- `scripts/analyze_adam_s1.py`, `analyze_trayectoria_crudas.py`, `analyze_eps.py`,
+  `analyze_coseno.py`, `analyze_seleccion.py` (sin GPU) y las configs `h3t_adam_s1`,
+  `h3t_trayectoria_crudas`, `h3t_lr1e-06`, `h3t_lora`, `h3t_eps`, `h3t_coseno`: los experimentos
+  de la fase "hasta dónde llega" (notebook 8). `gate.py --coseno` (tasa a cero) y `--lora`.
+- `informe/`: el informe en LaTeX (`latexmk -pdf informe.tex` desde `informe/`; las figuras
+  salen de `figuras/`). `docs/poster/construir.py`: arma el póster desde `results/` y verifica
+  cada número.
+- `notebooks/1_…` a `8_…`: la historia en orden. 1–3: fase de subdominios; 4–8: enfoque nuevo
+  (cambio de enfoque, cordura, H3 entre tareas, Adam y trayectoria, hasta dónde llega). Solo leen `results/`
   (el 3 escribe además `results/h3*/` y `results/h3_comparacion/`).
 - `scripts/*cordura*.py`: chequeos de cordura (`--out` elige la carpeta de resultados).
 - `gate.py --answer-only`: pérdida solo en la respuesta (`answer_labels` en `src/entrenamiento.py`).

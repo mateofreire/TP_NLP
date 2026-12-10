@@ -45,7 +45,7 @@ DOC = {
     "adam_1e6": 0.34, "cruda_1e6": 0.07, "ngr_1e6": 0.28,
     "adam_1e5": 0.13, "cruda_1e5": -0.05, "ngr_1e5": 0.33,
     "olvido_1e7": 0.002, "olvido_1e6": 0.063, "olvido_1e5": 0.432,
-    "aciertos_1e7": 80.4, "aciertos_1e5": 90.0, "aciertos_orig": 80.8,
+    "aciertos_1e7": 80.4, "aciertos_1e6": 86.8, "aciertos_1e5": 90.0, "aciertos_orig": 80.8,
     "sel_160": 0.87, "sel_410": 0.85, "eps_160": 0.79,
 }
 
@@ -91,6 +91,8 @@ def cargar():
     for lr, k in (("1e-07", "1e7"), ("1e-06", "1e6"), ("1e-05", "1e5")):
         d[f"olvido_{k}"] = chequear(f"olvido_{k}", cord.loc[f"sciq_lr{lr}", "texto"], 3)
     d["aciertos_1e7"] = chequear("aciertos_1e7", 100 * cord.loc["sciq_lr1e-07", "aciertos entrenado"], 1)
+    # aciertos y olvido de las tres filas salen de la misma escalera de tasas (SciQ, semilla 0)
+    d["aciertos_1e6"] = chequear("aciertos_1e6", 100 * cord.loc["sciq_lr1e-06", "aciertos entrenado"], 1)
     d["aciertos_1e5"] = chequear("aciertos_1e5", 100 * cord.loc["sciq_lr1e-05", "aciertos entrenado"], 1)
     d["aciertos_orig"] = chequear("aciertos_orig", 100 * cord.loc["sciq_lr1e-05", "aciertos original"], 1)
     # elegir datos: el texto dice "elige la mejor en 7 de 10" y "siempre arriba de los ngramas"
@@ -102,7 +104,6 @@ def cargar():
     # flecha m/(sqrt(v) + 1e-3) contra los efectos de siempre (AdamW con eps 1e-8, tasa 1e-7)
     eps = json.loads((R / "h3t_eps/resumen_eps.json").read_text())
     d["eps_160"] = chequear("eps_160", eps["entrenado con eps 1e-8"]["eps 0.001"]["rho medio"])
-    d["aciertos_1e6"] = 87.2  # corrida de la H3 con 1e-6, dos semillas (EXPERIMENTOS.md, "Tasa intermedia 1e-6")
     d["efecto"] = tabla(R / "h3t_lr1e-07/efecto.csv")
     d["efecto_1e5"] = tabla(R / "h3t/efecto.csv")
     return d

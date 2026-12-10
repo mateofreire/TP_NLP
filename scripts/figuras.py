@@ -10,8 +10,8 @@ Salida en figuras/:
     4_por_tarea.png       Spearman por tarea evaluada: predicción cruda contra Adam
     5_resumen.png         Spearman medio de cada predicción en cada régimen (tasas 1e-7, 1e-6 y 1e-5)
     6_trayectoria.png     tasa 1e-5: flechas recalculadas en cada punto de una corrida de referencia y su suma (2 semillas)
-    7_conclusion.png      resultado principal: cada predicción en cada régimen, con IC 95% (bootstrap de
-                          preguntas evaluadas) y la banda de lo que da el azar (misma figura que el notebook 7)
+    7_conclusion.png      resultado principal: cada predicción en cada régimen (1e-7, 1e-6 y 1e-5), con IC 95%
+                          (bootstrap de preguntas evaluadas) y la banda del azar (misma figura que el notebook 8)
     8_epsilon.png         Spearman medio según el ε de la flecha de Adam, y ε = 1e-3 contra 1e-8 en otros regímenes
 Cada figura también sale en PDF y SVG vectoriales en figuras/vector/ (para el póster).
 """
@@ -236,6 +236,9 @@ def trayectoria():
 
 
 def conclusion(n_boot=1000, seed=0):
+    """Resultado principal: cada predicción en cada régimen (160M y 410M con 1e-7, 160M con 1e-6 y 1e-5),
+    con IC 95% por bootstrap de las preguntas evaluadas y la banda del azar. La trayectoria (solo 1e-5)
+    se muestra como sus tres corridas (semilla 0, semilla 1 y semilla 0 repetida), sin intervalo."""
     from scipy.stats import rankdata, spearmanr
     from scripts.geometria_vs_ngramas import per_example
 
@@ -260,18 +263,17 @@ def conclusion(n_boot=1000, seed=0):
         return np.mean(out, axis=0)
 
     ng = load(R / "h3t/prediccion_ngramas.csv")
-    tray = load(R / "h3t_trayectoria/prediccion_trayectoria.csv") + load(R / "h3t_trayectoria_s1/prediccion_trayectoria.csv")
+    cruda, adam = load(R / "h3t/prediccion.csv"), load(R / "h3t_adam/160m/prediccion_adam.csv")
+    tray = [load(R / f"{c}/prediccion_trayectoria.csv")
+            for c in ("h3t_trayectoria", "h3t_trayectoria_s1", "h3t_trayectoria_crudas")]
+    base = [("n-gramas", ng), ("gradiente crudo", cruda), ("dirección de Adam", adam)]
     regimenes = [
-        ("Pythia-160M · tasa 1e-7", "h3t_lr1e-07", [("n-gramas", ng), ("gradiente crudo", load(R / "h3t/prediccion.csv")),
-                                                    ("dirección de Adam", load(R / "h3t_adam/160m/prediccion_adam.csv"))]),
+        ("Pythia-160M · tasa 1e-7", "h3t_lr1e-07", base),
         ("Pythia-410M · tasa 1e-7", "h3t_410m", [("n-gramas", ng), ("gradiente crudo", load(R / "h3t_410m/prediccion.csv")),
                                                  ("dirección de Adam", load(R / "h3t_adam/410m/prediccion_adam.csv"))]),
-        ("Pythia-160M · tasa 1e-5", "h3t", [("n-gramas", ng), ("gradiente crudo", load(R / "h3t/prediccion.csv")),
-                                            ("dirección de Adam", load(R / "h3t_adam/160m/prediccion_adam.csv")),
-                                            ("Adam en la trayectoria", tray)]),
-        ("Pythia-160M · tasa 1e-5 + texto general", "h3t_mezcla",
-         [("n-gramas", ng), ("gradiente crudo", load(R / "h3t/prediccion.csv")),
-          ("dirección de Adam", load(R / "h3t_adam/160m/prediccion_adam.csv")), ("Adam en la trayectoria", tray)]),
+        ("Pythia-160M · tasa 1e-6 (falla la intervención en PubMedQA)", "h3t_lr1e-06", base),
+        ("Pythia-160M · tasa 1e-5", "h3t", base + [("Adam en la trayectoria", tray)]),
+        ("Pythia-160M · tasa 1e-5 + texto general", "h3t_mezcla", base + [("Adam en la trayectoria", tray)]),
     ]
     color = {"n-gramas": ORANGE, "gradiente crudo": GRAY, "dirección de Adam": BLUE, "Adam en la trayectoria": AQUA}
     rng = np.random.default_rng(seed)
@@ -280,24 +282,36 @@ def conclusion(n_boot=1000, seed=0):
         d, E = per_example(R / carpeta), load(R / carpeta / "efecto.csv")
         idx = {b: rng.integers(0, d[b].shape[1], (n_boot, d[b].shape[1])) for b in TASKS}
         for pn, P in preds:
-            bo = rho_boot(P, d, idx)
-            res[(nombre, pn)] = (rho_medio(P, E), *np.percentile(bo, [2.5, 97.5]))
+            if isinstance(P, list):
+                res[(nombre, pn)] = [rho_medio(Pi, E) for Pi in P]
+            else:
+                res[(nombre, pn)] = (rho_medio(P, E), *np.percentile(rho_boot(P, d, idx), [2.5, 97.5]))
     E0 = load(R / "h3t_lr1e-07/efecto.csv")
     nula = [rho_medio(pd.DataFrame(np.column_stack([rng.permutation(E0.values[:, j]) for j in range(len(TASKS))]),
                                    index=TRAIN, columns=TASKS), E0) for _ in range(2000)]
     azar = np.percentile(nula, [2.5, 97.5])
 
-    fig, ax = plt.subplots(figsize=(10.5, 6.6))
+    fig, ax = plt.subplots(figsize=(10.5, 7.8))
     y, ticks, labels, grupos = 0, [], [], []
     for nombre, _, preds in regimenes:
         y0 = y
-        for pn, _ in preds:
-            r, lo, hi = res[(nombre, pn)]
-            main = pn == "dirección de Adam" and "1e-7" in nombre
-            ax.plot([lo, hi], [y, y], color=color[pn], lw=2.5, solid_capstyle="round", zorder=2)
-            ax.scatter(r, y, s=110 if main else 60, color=color[pn], zorder=3, edgecolor="white", linewidth=1)
-            ax.text(hi + 0.015, y, f"{r:.2f}", va="center", fontsize=9, fontweight="bold" if main else "normal", color=INK)
-            ticks.append(y); labels.append(pn); y -= 1
+        for pn, P in preds:
+            if isinstance(P, list):
+                vals = res[(nombre, pn)]
+                ax.plot([min(vals), max(vals)], [y, y], color=color[pn], lw=6, alpha=0.25, solid_capstyle="round", zorder=1)
+                ax.scatter(vals, [y] * len(vals), s=45, color=color[pn], zorder=3, edgecolor="white", linewidth=1)
+                ax.text(max(vals) + 0.015, y, f"{min(vals):.2f} a {max(vals):.2f}".replace(".", ","), va="center",
+                        fontsize=9, color=INK)
+                labels.append(pn + " (3 corridas)")
+            else:
+                r, lo, hi = res[(nombre, pn)]
+                main = pn == "dirección de Adam" and "1e-7" in nombre
+                ax.plot([lo, hi], [y, y], color=color[pn], lw=2.5, solid_capstyle="round", zorder=2)
+                ax.scatter(r, y, s=110 if main else 60, color=color[pn], zorder=3, edgecolor="white", linewidth=1)
+                ax.text(hi + 0.015, y, f"{r:.2f}".replace(".", ",").replace("-", "−"), va="center", fontsize=9,
+                        fontweight="bold" if main else "normal", color=INK)
+                labels.append(pn)
+            ticks.append(y); y -= 1
         grupos.append((nombre, y0, y + 1)); y -= 0.9
     ax.axvspan(*azar, color=GRID, alpha=0.9, zorder=0)
     ax.text(np.mean(azar), y + 0.75, "lo que da el azar (95%)", ha="center", va="bottom", fontsize=8.5, color=INK2)
@@ -306,18 +320,18 @@ def conclusion(n_boot=1000, seed=0):
     for nombre, ya, _ in grupos:
         ax.text(-0.43, ya + 0.55, nombre, fontsize=10, fontweight="bold", color=INK, va="bottom")
     ax.axhline(grupos[1][2] - 0.6, color=INK2, lw=0.8, ls=":")
-    ax.text(0.99, grupos[0][1] + 0.55, "pasos chicos: la teoría de primer orden vale", ha="right", va="bottom",
+    ax.text(0.99, grupos[0][1] + 0.55, "pasos chicos: la cuenta de primer orden vale", ha="right", va="bottom",
             fontsize=9, color=BLUE, transform=ax.get_yaxis_transform())
-    ax.text(0.99, grupos[2][1] + 0.55, "pasos grandes: el modelo se aleja del punto de partida", ha="right",
+    ax.text(0.99, grupos[3][1] + 0.55, "pasos grandes: el modelo se aleja del punto de partida", ha="right",
             va="bottom", fontsize=9, color=INK2, transform=ax.get_yaxis_transform())
     ax.set_xlim(-0.45, 0.95); ax.set_ylim(y + 0.5, 1.9)
     ax.set_xlabel("ρ medio por tarea evaluada entre predicción y efecto real   (0 = azar, 1 = orden perfecto)")
     fig.suptitle("Con pasos chicos, la dirección de Adam predice qué tarea ayuda a cuál (ρ ≈ 0,64)\n"
-                 "y le gana con margen a contar palabras compartidas; con pasos grandes, no alcanza",
+                 "y le gana con margen a contar palabras compartidas; al subir la tasa se degrada de a poco",
                  x=0.01, y=1.01, ha="left", fontweight="bold", fontsize=12)
-    ax.set_title("Barras: intervalo del 95% por bootstrap de las preguntas evaluadas. "
-                 "Trayectoria: suma de las dos semillas.", loc="left", fontsize=8.5, color=INK2)
-    fig.savefig(OUT / "7_conclusion.png")
+    ax.set_title("Barras: intervalo del 95% por bootstrap de las preguntas evaluadas. Trayectoria: semilla 0, "
+                 "semilla 1 y semilla 0 repetida.", loc="left", fontsize=8.5, color=INK2)
+    save(fig, "7_conclusion")
     plt.close(fig)
 
 

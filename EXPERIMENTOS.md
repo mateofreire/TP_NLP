@@ -1968,3 +1968,28 @@ predicción es la distancia que recorre el modelo: el coseno recorre menos. No s
 de "entrenar menos": una tasa constante más baja probablemente daría lo mismo. Mirado después,
 con la flecha de ε = 1e-3 (ver la sección anterior) la predicción sube a 0,56 (0,60 sin
 PubMedQA).
+
+## Revisión de consistencia entre informe, póster y notebooks (2026-12-10)
+
+Sin experimentos nuevos ni cambios de criterio; solo se alinea cómo se cuentan los resultados ya
+registrados.
+
+- **MedMCQA en 410M.** La lectura de "Réplica con Pythia-410M — resultado" decía que la
+  geometría anticipaba la falla porque el producto interno crudo de MedMCQA consigo misma es
+  negativo. Con la dirección de Adam ("Predicción adaptada a Adam — resultado") ese producto
+  interno es claramente positivo, así que la predicción que mejor funciona no anticipa la falla,
+  que queda sin explicar. Corregido en el informe, el notebook 6 y CLAUDE.md.
+- **Notebooks.** Nuevo `notebooks/8_hasta_donde_llega.ipynb` con los experimentos declarados el
+  2026-12-04 (réplica de Adam con otros lotes, tasa 1e-6, LoRA, tasa que baja a cero, ε de Adam,
+  elegir datos) y el resumen final; recalcula la tabla 1 del informe desde `results/` y verifica
+  cada celda. El notebook 7 suma la semilla 0 repetida de la trayectoria (flechas crudas) y ya no
+  presenta el 0,43 con mezcla como resultado estable.
+- **Figura del resultado principal** (`figuras/7_conclusion.png`): suma la tasa 1e-6 y muestra
+  la trayectoria como sus tres corridas (0,43, 0,32 y 0,28 con mezcla) en vez de la suma de dos
+  semillas. Pasa a ser la figura 1 del informe (antes `5_resumen.png`, con los mismos números).
+- **Póster.** La fila de 1e-6 del bloque 5 mezclaba aciertos de la H3 con 1e-6 (87,2%) con el
+  olvido de la escalera de tasas; ahora aciertos y olvido de las tres filas salen de la escalera
+  (80,4%, 86,8% y 90,0%). El coseno de H1 se informa como "entre 0,88 y 0,93" (peor caso 0,876),
+  igual que el informe. El título del bloque 3 describe el daño ("entrenar con una tarea daña a
+  casi todas") en vez de atribuir la falla de la predicción solo al olvido, como la discusión
+  del informe.

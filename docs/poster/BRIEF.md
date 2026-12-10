@@ -27,7 +27,7 @@ esa carpeta).
   - `4_por_tarea`: cruda contra Adam por tarea evaluada.
   - `2_aprender_olvidar` y `1_curvas`: aprender contra olvidar según la tasa.
   - `6_trayectoria`: recalcular las flechas con pasos grandes (límite, inestable).
-- Bitácora y machete (explicación para principiantes): `docs/bitacora.html`.
+- Historia completa, en orden de lectura: `notebooks/1_…` a `8_…` (`docs/bitacora.html` se borró en la limpieza del 2026-12-02).
 
 ## Historia en una línea
 

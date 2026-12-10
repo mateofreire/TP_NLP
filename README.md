@@ -9,8 +9,13 @@ Entrenamos el modelo con práctica de una tarea A y medimos cuánto cambia otra 
 entrenar, predecimos ese cambio con el producto interno entre la dirección en que se mueve el
 modelo al entrenar con A y el gradiente de B. **Con pasos de entrenamiento chicos y usando la
 dirección que realmente sigue Adam (m/√v), la predicción ordena bien la transferencia: Spearman
-0,63 en 160M y 0,65 en 410M**, contra 0,31–0,39 de contar palabras compartidas (n-gramas). Con
-pasos grandes, la predicción hecha en el modelo original no alcanza.
+0,63 en 160M y 0,65 en 410M**, contra 0,31–0,39 de contar palabras compartidas (n-gramas), y casi
+no cambia al estimar Adam con otros lotes (0,65 y 0,69). Al subir la tasa la predicción se degrada
+de a poco: con 1e-6, donde el modelo ya gana aciertos, da 0,34 (apenas arriba de n-gramas), y con
+1e-5 ya no les gana.
+
+El informe está en [informe/informe.pdf](informe/informe.pdf) y el póster en
+[docs/poster/poster.pdf](docs/poster/poster.pdf).
 
 ![Resultado principal](figuras/7_conclusion.png)
 
@@ -28,6 +33,7 @@ corren en una laptop sin GPU.
 | 5 | [5_cordura](notebooks/5_cordura.ipynb) | El daño a otras tareas no es un bug, es olvido; elección de la tasa |
 | 6 | [6_entre_tareas](notebooks/6_entre_tareas.ipynb) | La H3 entre tareas: la geometría predice con pasos chicos (0,39–0,43) |
 | 7 | [7_adam_y_trayectoria](notebooks/7_adam_y_trayectoria.ipynb) | **El resultado principal:** con la dirección de Adam sube a 0,63–0,65; qué pasa con pasos grandes |
+| 8 | [8_hasta_donde_llega](notebooks/8_hasta_donde_llega.ipynb) | Hasta dónde llega: otros lotes, tasa 1e-6, LoRA, tasa que baja a cero, ε de Adam, elegir datos; resumen de todo el trabajo |
 
 Para el detalle:
 - [EXPERIMENTOS.md](EXPERIMENTOS.md): bitácora con fecha. Antes de correr cada experimento se
@@ -114,9 +120,11 @@ Los kernels que se usaron en cada experimento están en `scripts/kaggle_*`.
 
 | Carpeta | Contenido |
 |---|---|
-| `notebooks/` | la historia, en orden (1–7) |
+| `notebooks/` | la historia, en orden (1–8) |
 | `results/` | tablas, resúmenes y pérdidas por ejemplo de cada experimento |
 | `figuras/` | figuras para el informe |
+| `informe/` | el informe (LaTeX, formato ACL) y su PDF |
+| `docs/poster/` | el póster A0 y el script que lo arma (`construir.py`) |
 | `configs/`, `tp_research/` | un archivo por experimento y el comando que los corre |
 | `src/` | código común: sketch de gradientes, tareas, entrenamiento, aciertos |
 | `scripts/` | un script por paso; `scripts/kaggle_*` son los kernels de Kaggle |
