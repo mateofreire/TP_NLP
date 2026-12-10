@@ -1,9 +1,9 @@
 # TP de ingeniería: elegir con qué entrenar, y ver qué cambia
 
-Rama `rama_ingeniería`. Se apoya en el resultado del TP científico (ver README y el informe): con
-pasos chicos, el producto interno entre la dirección de Adam de una tarea A y el gradiente de la
-respuesta de una tarea B ordena bien cuánto ayuda entrenar con A a B (ρ = 0,63 y 0,65), y usado
-para elegir acierta la mejor tarea en 7 de 10 casos.
+Se trabajó en la rama `rama_ingeniería` y está mergeado en `main`. Se apoya en el resultado del TP
+científico (ver README y el informe): con pasos chicos, el producto interno entre la dirección de
+Adam de una tarea A y el gradiente de la respuesta de una tarea B ordena bien cuánto ayuda entrenar
+con A a B (ρ = 0,63 y 0,65), y usado para elegir acierta la mejor tarea en 7 de 10 casos.
 
 Igual que en EXPERIMENTOS.md, **cada criterio se escribe acá antes de correr**, y los resultados
 se agregan después en una sección aparte sin cambiar el criterio.

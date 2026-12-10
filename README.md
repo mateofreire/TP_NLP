@@ -34,6 +34,8 @@ corren en una laptop sin GPU.
 | 6 | [6_entre_tareas](notebooks/6_entre_tareas.ipynb) | La H3 entre tareas: la geometría predice con pasos chicos (0,39–0,43) |
 | 7 | [7_adam_y_trayectoria](notebooks/7_adam_y_trayectoria.ipynb) | **El resultado principal:** con la dirección de Adam sube a 0,63–0,65; qué pasa con pasos grandes |
 | 8 | [8_hasta_donde_llega](notebooks/8_hasta_donde_llega.ipynb) | Hasta dónde llega: otros lotes, tasa 1e-6, LoRA, tasa que baja a cero, ε de Adam, elegir datos; resumen de todo el trabajo |
+| 9 | [9_selector](notebooks/9_selector.ipynb) | TP de ingeniería, parte B: un selector de datos de entrenamiento y su validación |
+| 10 | [10_antes_y_despues](notebooks/10_antes_y_despues.ipynb) | TP de ingeniería, parte A: seguir la recomendación (SciQ para ARC-Easy) y ver qué cambia, pregunta por pregunta |
 
 Para el detalle:
 - [EXPERIMENTOS.md](EXPERIMENTOS.md): bitácora con fecha. Antes de correr cada experimento se

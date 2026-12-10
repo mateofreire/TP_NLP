@@ -7,8 +7,8 @@ al entrenar? Todo está en español.
 ## Por dónde empezar
 
 1. Esta guía (estado y mapa).
-2. `notebooks/`, numerados en orden de lectura (1–8): la historia completa, sin GPU. En la rama
-   `rama_ingeniería`, 9 y 10 son el TP de ingeniería.
+2. `notebooks/`, numerados en orden de lectura: 1–8 son el TP científico y 9–10 el TP de
+   ingeniería, todo sin GPU.
    El informe (`informe/informe.pdf`) y el póster (`docs/poster/poster.pdf`) cuentan lo mismo.
 3. [EXPERIMENTOS.md](EXPERIMENTOS.md): registro cronológico. Regla del proyecto: **antes de
    correr cada experimento se escribe ahí qué resultado cuenta como éxito**; los
@@ -95,7 +95,7 @@ ganancia en aciertos es de menos de un punto. La falla de MedMCQA en 410M queda 
 - `scripts/*cordura*.py`: chequeos de cordura (`--out` elige la carpeta de resultados).
 - `gate.py --answer-only`: pérdida solo en la respuesta (`answer_labels` en `src/entrenamiento.py`).
 - `tp_research/`: el comando único. `configs/`: un archivo por experimento.
-- TP de ingeniería (rama `rama_ingeniería`, criterios en [INGENIERIA.md](INGENIERIA.md)):
+- TP de ingeniería (criterios y resultados en [INGENIERIA.md](INGENIERIA.md)):
   `src/selector.py` (selector de datos), comandos `elegir` / `validar` / `agregar`,
   `scripts/selector_pagina.py` → `docs/selector/index.html`, `scripts/verificar_selector.py`,
   `scripts/validar_v3.py` (flechas de la laptop contra Kaggle). Notebooks 9 (selector) y 10 (antes y después).
