@@ -5,7 +5,7 @@ Una página local para que cualquiera pruebe el selector. Corre en la laptop, si
 
 ## Instalar (una vez)
 
-Descomprimí el zip **en la raíz del repo** (`TP_research/`). Quedan:
+Descomprimí el zip **en la raíz del repo** (`TP_NLP/`). Quedan:
 
 - `demo/servidor.py`, `demo/index.html` y este README;
 - `data/h3t/*_train.npy`: los textos de práctica de las 6 bases. Solo los usa el botón
@@ -17,7 +17,7 @@ repo actualizado (`git pull`) y el entorno de siempre (`uv sync`).
 ## Correr
 
 ```bash
-cd TP_research
+cd TP_NLP
 uv run python demo/servidor.py
 ```
 
