@@ -38,6 +38,34 @@ cortala, o usá `--puerto 8001`.
 - **Antes y después de entrenar**: ARC-Easy antes y después de entrenar con SciQ (la recomendada),
   pregunta por pregunta.
 
+## Cómo funciona por dentro
+
+Es la misma predicción del TP, con las flechas de Pythia-160M:
+
+1. **La flecha de las preguntas del visitante se calcula en vivo.** Cada pregunta se arma con el
+   formato de las tareas del TP (hasta 3 de las otras preguntas como ejemplos resueltos adelante) y
+   se calcula el gradiente de la pérdida de las respuestas sobre el modelo original, comprimido con
+   el mismo CountSketch (k = 16384, semilla 0, grupo `body`). Corre en CPU.
+2. **Las flechas de las 6 bases ya están calculadas** (`results/`): la dirección de Adam
+   m / (√v + ε) con ε = 1e-3, la que usa el selector por defecto.
+3. **La recomendación** es el orden de los productos internos entre la flecha del visitante y la de
+   cada base. "Recomendación pareja" aparece cuando las dos primeras quedan muy cerca.
+4. **Entrenar y comparar** copia el modelo a la GPU de la Mac (si hay) y lo entrena dos veces
+   desde el original, con la recomendada y con la última: 10 pasos de AdamW (tasa 3e-6, betas
+   0,9 y 0,95), lotes de 4 secuencias de 512 tokens de `data/h3t/<base>_train.npy`, semilla 0.
+   Después vuelve el modelo al original.
+5. **El "×"** es e elevado a la baja media de la pérdida de las respuestas (en nats por token):
+   cuántas veces más probabilidad le da el modelo a cada token de la respuesta correcta. 1× es
+   igual que antes; menos de 1×, empeoró. También se muestra pregunta por pregunta.
+
+Una diferencia con el TP: en la demo se mide el entrenamiento con **las mismas preguntas** que se
+usaron para recomendar. En el TP la predicción se calcula con una mitad de las preguntas y el
+efecto se mide con la otra. Para mostrar alcanza, pero los números de la demo no son una
+validación.
+
+Las pestañas "¿Acierta?" y "Antes y después" no calculan nada: leen los resultados guardados del
+TP (`results/h3t_lr1e-07/`, `results/h3t_lr1e-06/` y `results/antes_despues/`).
+
 ## Recorrido para un visitante que no sabe nada
 
 0. Antes: la demo abierta en "Probalo", con Ciencias elegido.

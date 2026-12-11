@@ -1,22 +1,23 @@
 """Demo del selector de datos (TP de ingeniería) para mostrar en vivo.
 
 Levanta una página local con tres pestañas:
-  1. Elegí un objetivo: ranking de las 6 tareas candidatas para cada una de las 10 tareas
-     evaluadas, al lado de lo que se midió al entrenar (sin GPU, resultados guardados).
-  2. Probá con tu tarea: escribís unas preguntas con su respuesta; Pythia-160M calcula en la
-     laptop el gradiente de esa tarea nueva y el selector recomienda con qué entrenar.
-     Con "Entrenalo ahora" entrena unos segundos con la recomendada y con la peor (10 pasos de
-     AdamW, tasa 3e-6, 4 secuencias de 512 tokens de data/h3t/) y mide cuánto más probables
-     quedan las respuestas del visitante.
-  3. Antes y después: preguntas de ARC-Easy que el modelo aprende a contestar después de
-     entrenar con la tarea que recomendó el selector (SciQ).
+  1. Probalo: el visitante elige un tema o escribe sus preguntas (pregunta | respuesta, en
+     inglés); Pythia-160M calcula en la laptop el gradiente de esas respuestas y el selector
+     ordena las 6 bases de entrenamiento. Con "Entrenar y comparar" entrena unos segundos con la
+     recomendada y con la última (10 pasos de AdamW, tasa 3e-6, 4 secuencias de 512 tokens de
+     data/h3t/) y mide cuántas veces más probables quedan las respuestas del visitante.
+  2. ¿Acierta? Lo comprobamos: para las 10 tareas del TP, el orden predicho al lado de lo que se
+     midió al entrenar (resultados guardados, sin GPU).
+  3. Antes y después de entrenar: preguntas de ARC-Easy que el modelo aprende a contestar
+     después de entrenar con la tarea que recomendó el selector (SciQ).
 
 Uso (desde la raíz del repo):
     uv run python demo/servidor.py            # abre http://localhost:8000
     uv run python demo/servidor.py --puerto 8080 --sin-navegador
 
-Solo usa la biblioteca estándar y lo que el repo ya instala. Corre en CPU: el modelo se carga
-una vez al arrancar (unos segundos) y cada consulta tarda unos segundos.
+Solo usa la biblioteca estándar y lo que el repo ya instala. El modelo se carga una vez al
+arrancar (unos segundos) y la recomendación corre en CPU (2 o 3 segundos); "Entrenar y comparar"
+usa la GPU de la Mac si hay (unos 25 segundos). Cómo funciona por dentro: demo/README.md.
 """
 import argparse
 import json
