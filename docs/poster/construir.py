@@ -27,8 +27,8 @@ R = RAIZ / "results"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 # Paleta (validada con el script de la skill dataviz, todos los pares): Adam es el único acento.
-ADAM, CRUDA, NGR = "#2438D6", "#91918C", "#C25A00"
-INK, INK2, RULE, TINT = "#000000", "#4D4D49", "#D3D3CE", "#DCE0FA"
+ADAM, CRUDA, NGR = "#00684F", "#91918C", "#C25A00"
+INK, INK2, RULE, TINT = "#000000", "#4D4D49", "#D3D3CE", "#D4EAE1"
 PT = 0.3528  # mm por punto tipográfico
 F_LAB, F_SMALL, F_HEAD = 25 * PT, 23 * PT, 28 * PT
 MINUS = "−"

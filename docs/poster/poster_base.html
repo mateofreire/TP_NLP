@@ -6,7 +6,7 @@
 <style>
 @page { size: 841mm 1189mm; margin: 0; }
 :root {
-  --adam: #2438D6; --cruda: #91918C; --ngr: #C25A00;
+  --adam: #00684F; --titulo: #1238B8; --seccion: #4A72C9; --cruda: #91918C; --ngr: #C25A00;
   --ink: #000000; --ink2: #4D4D49; --rule: #D3D3CE;
   --col: 56.5mm; --gap: 9mm;
 }
@@ -23,7 +23,7 @@ body {
 .fila, .sub { display: grid; grid-template-columns: repeat(12, var(--col)); column-gap: var(--gap); }
 .sub { grid-template-columns: subgrid; }
 /* ---------- cabecera */
-h1 { font-size: 90pt; line-height: 0.95; font-weight: 700; letter-spacing: -0.03em; }
+h1 { color: var(--titulo); font-size: 90pt; line-height: 0.95; font-weight: 700; letter-spacing: -0.03em; }
 .firma { margin-top: 6mm; font-size: 26pt; color: var(--ink2); }
 .firma b { color: var(--ink); }
 /* ---------- pasos */
@@ -31,9 +31,9 @@ h1 { font-size: 90pt; line-height: 0.95; font-weight: 700; letter-spacing: -0.03
 .cab { display: flex; align-items: baseline; gap: 5mm; margin-bottom: 5mm; }
 .num {
   font-family: "Helvetica Neue"; font-stretch: condensed; font-weight: 900;
-  font-size: 92pt; line-height: 0.8; flex: none;
+  font-size: 92pt; line-height: 0.8; flex: none; color: var(--seccion);
 }
-h2 { font-size: 46pt; line-height: 1.04; font-weight: 700; letter-spacing: -0.015em; }
+h2 { color: var(--seccion); font-size: 46pt; line-height: 1.04; font-weight: 700; letter-spacing: -0.015em; }
 h3 { font-size: 30pt; font-weight: 700; margin: 4mm 0 3mm; }
 h4 { font-size: 26pt; font-weight: 700; line-height: 1.15; margin-bottom: 4mm; }
 p + p { margin-top: 4mm; }
@@ -61,6 +61,7 @@ sup { font-size: 0.62em; line-height: 0; vertical-align: 0.62em; }
 }
 .cifra.cruda { color: var(--cruda); }
 .cifra.adam { color: var(--adam); }
+.filas dt.bueno { color: var(--adam); }
 .rot { font-size: 25pt; font-weight: 700; margin: 8mm 0 4mm; }
 .filas { display: grid; grid-template-columns: 76mm 1fr; column-gap: 6mm; font-size: 23pt; line-height: 1.25; margin-top: 7mm; }
 .filas dt, .filas dd { border-top: 0.4mm solid var(--rule); padding: 2.6mm 0 3mm; }
@@ -151,10 +152,10 @@ footer p { margin: 0; }
       <p class="rot">con la dirección de Adam</p>
       <p class="nota">Spearman medio en 160M con tasa 10<sup>−7</sup>. En 410M sube de {{cruda_410}} a {{adam_410}}, y los intervalos del 95% para la mejora son [0,14; 0,37] y [0,18; 0,26].</p>
       <dl class="filas">
-        <dt>{{adam_s1_160}} y {{adam_s1_410}}</dt><dd>con otros 20 lotes, en 160M y 410M</dd>
+        <dt class="bueno">{{adam_s1_160}} y {{adam_s1_410}}</dt><dd>con otros 20 lotes, en 160M y 410M</dd>
         <dt>{{m_160}}</dt><dd>sin dividir por el tamaño típico (160M), igual que la cruda: la mejora viene de la división</dd>
-        <dt>{{parcial_160}} y {{parcial_410}}</dt><dd>descontando los <i>n</i>gramas</dd>
-        <dt>{{eps_160}}</dt><dd>sumando 10<sup>−3</sup> al tamaño típico, que apaga las perillas casi quietas (mirado en parte después)</dd>
+        <dt class="bueno">{{parcial_160}} y {{parcial_410}}</dt><dd>descontando los <i>n</i>gramas</dd>
+        <dt class="bueno">{{eps_160}}</dt><dd>sumando 10<sup>−3</sup> al tamaño típico, que apaga las perillas casi quietas (mirado en parte después)</dd>
       </dl>
     </div>
   </section>
