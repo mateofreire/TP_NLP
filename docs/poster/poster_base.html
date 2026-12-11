@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Póster: gradientes y transferencia entre tareas</title>
+<title>Póster: predecir con geometría de gradientes la transferencia entre tareas</title>
 <style>
 @page { size: 841mm 1189mm; margin: 0; }
 :root {
@@ -82,7 +82,7 @@ footer p { margin: 0; }
 <div class="pagina">
 
 <header>
-  <h1>Comparar gradientes predice qué tarea ayuda a cuál, si se modela cómo se mueve Adam</h1>
+  <h1>Predecir con geometría de gradientes la transferencia entre tareas al realizar fine-tuning</h1>
   <p class="firma"><b>Axel Fritz y Mateo Freire.</b> Procesamiento del Lenguaje Natural, Universidad de San Andrés, diciembre de 2026.</p>
 </header>
 
@@ -91,7 +91,8 @@ footer p { margin: 0; }
   <section class="paso" style="grid-column: 1 / 6">
     <div class="cab"><span class="num">1</span><h2>La pregunta</h2></div>
     <p class="grande">Si entrenamos un modelo de lenguaje con la tarea A, ¿cuánto mejora la tarea B? ¿Se puede saber antes de entrenar?</p>
-    <p>Medirlo obliga a entrenar con cada par de tareas. La alternativa barata es comparar gradientes: cada tarea empuja al modelo en una dirección, y si la de A se parece a la de B, entrenar con A debería ayudar a B. Esa comparación es un producto interno que cuesta segundos, contra las horas de entrenar, así que la probamos en Pythia de 160M y 410M parámetros.</p>
+    <p>Al hacer fine-tuning con una tarea, el modelo cambia también en las demás: mejora en algunas y empeora en otras, porque olvida. Saber de antemano qué datos ayudan permitiría elegir con qué entrenar.</p>
+    <p>Medirlo obliga a entrenar con cada par de tareas. La alternativa barata es comparar gradientes: cada tarea empuja al modelo en una dirección, y si la de A se parece a la de B, entrenar con A debería ayudar a B. Esa comparación es un producto interno que cuesta segundos, contra las horas de entrenar, así que la probamos en Pythia de 160M y 410M parámetros. La transferencia es cuánto baja la pérdida de las respuestas de B, en preguntas que no se usaron para predecir.</p>
   </section>
   <section class="paso" style="grid-column: 6 / 13">
     <div class="cab"><span class="num">2</span><h2>Las hipótesis</h2></div>
