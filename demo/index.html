@@ -207,7 +207,7 @@ const mostrar=r=>{
 let ultimo=null;
 const entrenar=async()=>{
   const b=$('entrenar'),st=$('estado2'),u=ultimo;b.disabled=true;const t0=Date.now();
-  const tic=setInterval(()=>{st.textContent=`Entrenando… ${((Date.now()-t0)/1000).toFixed(0)} s (tarda unos 15)`;},200);
+  const tic=setInterval(()=>{st.textContent=`Entrenando… ${((Date.now()-t0)/1000).toFixed(0)} s (tarda unos 25)`;},200);
   try{const res=await fetch('/api/entrenar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texto:u.pares.map(p=>p[0]+' | '+p[1]).join('\n'),tareas:[u.mejor,u.peor]})});
     const r=await res.json();if(!res.ok)throw new Error(r.error||'falló el pedido');clearInterval(tic);st.textContent='';
     const g=r.tareas[u.mejor],m=r.tareas[u.peor],cls=v=>v>1.05?'g':v<0.95?'m':'';

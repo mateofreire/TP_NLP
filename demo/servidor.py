@@ -5,8 +5,8 @@ Levanta una página local con tres pestañas:
      evaluadas, al lado de lo que se midió al entrenar (sin GPU, resultados guardados).
   2. Probá con tu tarea: escribís unas preguntas con su respuesta; Pythia-160M calcula en la
      laptop el gradiente de esa tarea nueva y el selector recomienda con qué entrenar.
-     Con "Entrenalo ahora" entrena unos segundos con la recomendada y con la peor (5 pasos de
-     AdamW, tasa 1e-5, 4 secuencias de 512 tokens de data/h3t/) y mide cuánto más probables
+     Con "Entrenalo ahora" entrena unos segundos con la recomendada y con la peor (10 pasos de
+     AdamW, tasa 3e-6, 4 secuencias de 512 tokens de data/h3t/) y mide cuánto más probables
      quedan las respuestas del visitante.
   3. Antes y después: preguntas de ARC-Easy que el modelo aprende a contestar después de
      entrenar con la tarea que recomendó el selector (SciQ).
@@ -36,7 +36,7 @@ from src import selector as S  # noqa: E402
 AQUI = Path(__file__).resolve().parent
 MAX_EJEMPLOS, MAX_LARGO = 40, 600
 DATOS_ENTRENO = ROOT / "data" / "h3t"          # secuencias de práctica (scripts/prepare_h3t.py)
-PASOS, LOTE, TASA = 5, 4, 1e-5                 # probado a mano: ~5 s por entrenamiento en una Mac M4
+PASOS, LOTE, TASA = 10, 4, 3e-6                # elegido en un barrido a mano (7 temas, 2 tandas): ~10 s por entrenamiento en una Mac M4
 
 
 def _limpio(v):

@@ -130,8 +130,8 @@ Tiene tres pestañas:
   el selector recomienda con cuál de las 6 tareas entrenar. Calcula el gradiente de esas respuestas
   en Pythia-160M en el momento (2 o 3 segundos para 8 preguntas).
   Con "Entrenar y comparar" entrena el modelo unos segundos con la recomendada y con la última
-  (5 pasos, tasa 1e-5) y muestra cuánto más seguro quedó de esas respuestas. Necesita
-  `data/h3t/*_train.npy` (se crean con `scripts/prepare_h3t.py`); tarda unos 15 segundos en una Mac M4.
+  (10 pasos, tasa 3e-6) y muestra cuánto más seguro quedó de esas respuestas. Necesita
+  `data/h3t/*_train.npy` (se crean con `scripts/prepare_h3t.py`); tarda unos 25 segundos en una Mac M4.
 - **Tareas conocidas**: para las 10 tareas evaluadas, el ranking predicho al lado del efecto que se
   midió al entrenar.
 - **Antes y después**: ARC-Easy antes y después de entrenar con la tarea recomendada (SciQ), pregunta

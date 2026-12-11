@@ -30,9 +30,9 @@ cortala, o usá `--puerto 8001`.
 - **Probalo**: el visitante elige un tema (Ciencias, Matemática, Historia, Situaciones
   cotidianas o escribe sus propias preguntas en inglés). El modelo calcula el gradiente de esas
   respuestas en el momento (2 o 3 segundos) y recomienda con cuál de las 6 bases entrenar.
-  **Entrenar y comparar** entrena unos segundos (5 pasos de AdamW, tasa 1e-5, en la GPU de la Mac
+  **Entrenar y comparar** entrena unos segundos (10 pasos de AdamW, tasa 3e-6, en la GPU de la Mac
   si hay) con la recomendada y con la última, y muestra cuánto más seguro quedó el modelo de las
-  respuestas correctas. Tarda unos 15 segundos en una Mac M4.
+  respuestas correctas. Tarda unos 25 segundos en una Mac M4.
 - **¿Acierta? Lo comprobamos**: para las 10 tareas del TP, lo que predice el selector al lado de
   lo que se midió al entrenar (tasa 1e-7). Acierta la mejor base en 8 de 10 (usa ε = 1e-3).
 - **Antes y después de entrenar**: ARC-Easy antes y después de entrenar con SciQ (la recomendada),
@@ -60,11 +60,14 @@ lado es la que más ayuda."
 
 **Si algo sale raro** (una pregunta en naranja, Historia con números chicos): "Es un entrenamiento
 de segundos con un modelo chico; importa el promedio. Si el tema no se parece a ninguna base, la
-diferencia es chica." Ciencias (3,3× contra 0,9×) y Matemática (1,5× contra 1,1×) son los que
-mejor se ven.
+diferencia es chica." Ciencias (3,2× contra 1,0×), Deportes (1,3× contra 0,7×) y Matemática
+(1,3× contra 1,1×) son los que mejor se ven.
 
 ## Ojo
 
-El entrenamiento en vivo usa pasos grandes (1e-5), el régimen donde en el TP la predicción anda
-peor. Lo probamos a mano con 4 temas y 2 tandas de datos: la recomendada ganó en Ciencias,
-Matemática e Historia; en Situaciones cotidianas no. Es para mostrar, no un resultado del TP.
+El entrenamiento en vivo usa tasa 3e-6, entre la 1e-6 y la 1e-5 del TP. La elegimos probando a mano
+7 temas (Ciencias, Matemática, Historia, Situaciones cotidianas, Animales, Plata, Deportes) con 2
+tandas de datos y tres configuraciones. Con 1e-5 y 5 pasos la recomendada mejoraba las respuestas en
+9 de 14 casos (con Animales empeoraba: 0,7×); con 3e-6 y 10 pasos, en 13 de 14, y le ganó a la última
+en 13 de 14. El caso flojo es Plata (problemas con dinero), donde todas las bases ayudan parecido.
+Es para mostrar, no un resultado del TP.
