@@ -218,9 +218,10 @@ def regimenes(d):
     for (k, s), x in zip(items, [0, 128, 255, 383]):
         o.append(marca(k, x + 5, 6.2))
         o.append(txt(x + 13, 9, s, F_SMALL, INK))
+    DY = 43                                # separación entre filas (llena el alto de la sección 5)
     filas = [  # nombre, exponente, clave, y
-        ("tasa", 7, "160", 48), ("tasa", 6, "1e6", 81), ("tasa", 5, "1e5", 114)]
-    top, bot = 30, 133
+        ("tasa", 7, "160", 48), ("tasa", 6, "1e6", 48 + DY), ("tasa", 5, "1e5", 48 + 2 * DY)]
+    top, bot = 30, 48 + 2 * DY + 19
     # encabezados de grupo y de columnas
     o.append(txt(ca, 22, "aciertos", F_SMALL, INK2, anchor="middle"))
     o.append(txt(ca, 30, "en SciQ", F_SMALL, INK2, anchor="middle"))

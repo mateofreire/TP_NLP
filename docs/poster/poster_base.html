@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Póster: predecir con geometría de gradientes la transferencia entre tareas</title>
+<title>Póster: tareas que se parecen por dentro</title>
 <style>
 @page { size: 841mm 1189mm; margin: 0; }
 :root {
@@ -19,11 +19,11 @@ body {
   -webkit-print-color-adjust: exact; print-color-adjust: exact;
   font-kerning: normal;
 }
-.pagina { width: 841mm; height: 1189mm; padding: 22mm 32mm 14mm; display: flex; flex-direction: column; gap: 14mm; }
+.pagina { width: 841mm; height: 1189mm; padding: 22mm 32mm 14mm; display: flex; flex-direction: column; justify-content: space-between; }
 .fila, .sub { display: grid; grid-template-columns: repeat(12, var(--col)); column-gap: var(--gap); }
 .sub { grid-template-columns: subgrid; }
 /* ---------- cabecera */
-h1 { color: var(--titulo); font-size: 90pt; line-height: 0.95; font-weight: 700; letter-spacing: -0.03em; }
+h1 { color: var(--titulo); font-size: 97pt; line-height: 0.95; font-weight: 700; letter-spacing: -0.03em; text-wrap: balance; }
 .firma { margin-top: 6mm; font-size: 26pt; color: var(--ink2); }
 .firma b { color: var(--ink); }
 /* ---------- pasos */
@@ -70,9 +70,12 @@ sup { font-size: 0.62em; line-height: 0; vertical-align: 0.62em; }
 ul.lista { list-style: none; font-size: 24pt; line-height: 1.27; }
 ul.lista li { position: relative; padding-left: 7mm; margin-bottom: 2mm; }
 ul.lista li::before { content: ""; position: absolute; left: 0; top: 0.42em; width: 2.6mm; height: 2.6mm; background: var(--ink); }
+.conclusiones ul.lista { font-size: 28pt; line-height: 1.3; }
+.conclusiones ul.lista li { margin-bottom: 4.5mm; }
+.conclusiones h3 { font-size: 34pt; margin: 9mm 0 4mm; }
 p.chequeo { font-size: 24pt; line-height: 1.27; }
 /* ---------- pie */
-footer { margin-top: auto; border-top: 0.5mm solid var(--ink); padding-top: 4mm; display: flex; justify-content: space-between;
+footer { border-top: 0.5mm solid var(--ink); padding-top: 4mm; display: flex; justify-content: space-between;
   font-size: 21pt; color: var(--ink2); }
 footer p { margin: 0; }
 /* ---------- recorrido */
@@ -83,7 +86,7 @@ footer p { margin: 0; }
 <div class="pagina">
 
 <header>
-  <h1>Predecir con geometría de gradientes la transferencia entre tareas al realizar fine-tuning</h1>
+  <h1>Tareas que se parecen por dentro: la geometría de gradientes predice la transferencia en fine‑tuning</h1>
   <p class="firma"><b>Axel Fritz y Mateo Freire.</b> Procesamiento del Lenguaje Natural, Universidad de San Andrés, diciembre de 2026.</p>
 </header>
 
@@ -92,21 +95,21 @@ footer p { margin: 0; }
   <section class="paso" style="grid-column: 1 / 6">
     <div class="cab"><span class="num">1</span><h2>La pregunta</h2></div>
     <p class="grande">Si entrenamos un modelo de lenguaje con la tarea A, ¿cuánto mejora la tarea B? ¿Se puede saber antes de entrenar?</p>
-    <p>Al hacer fine-tuning con una tarea, el modelo cambia también en las demás: mejora en algunas y empeora en otras, porque olvida. Saber de antemano qué datos ayudan permitiría elegir con qué entrenar.</p>
-    <p>Medirlo obliga a entrenar con cada par de tareas. La alternativa barata es comparar gradientes: cada tarea empuja al modelo en una dirección, y si la de A se parece a la de B, entrenar con A debería ayudar a B. Esa comparación es un producto interno que cuesta segundos, contra las horas de entrenar, así que la probamos en Pythia de 160M y 410M parámetros. La transferencia es cuánto baja la pérdida de las respuestas de B, en preguntas que no se usaron para predecir.</p>
+    <p>Al hacer fine-tuning con una tarea, el modelo cambia también en las demás: mejora en algunas y empeora en otras. Saberlo antes permitiría elegir con qué datos entrenar.</p>
+    <p>Cada tarea empuja al modelo en una dirección, su gradiente. Si la de A se parece a la de B, aunque sus textos no se parezcan, entrenar con A debería ayudar a B. Comparar dos direcciones cuesta segundos; entrenar, horas. Lo probamos en Pythia de 160M y 410M parámetros.</p>
   </section>
   <section class="paso" style="grid-column: 6 / 13">
     <div class="cab"><span class="num">2</span><h2>Las hipótesis</h2></div>
-    <p class="nota">Las tres primeras usan dominios de texto (ciencia, biomedicina, matemática y código) para ver si las direcciones sirven; la última pasa a tareas.</p>
+    <p class="nota">H1 a H3 usan dominios de texto (ciencia, biomedicina, matemática y código); la última pasa a tareas.</p>
     <div class="hip">
       <div class="h">H1</div>
-      <div class="t"><b>La dirección de un dominio es estable</b><span>dos mitades del mismo dominio tienen coseno entre 0,88 y 0,93, contra 0,80 como máximo entre dominios distintos</span></div>
+      <div class="t"><b>La dirección de un dominio es estable</b><span>coseno entre 0,88 y 0,93 entre mitades de un dominio, 0,80 como máximo entre dominios</span></div>
       <div class="v">Se cumple</div>
       <div class="h">H2</div>
-      <div class="t"><b>Cada dominio se alinea con las tareas de su tema</b><span>solo matemática y código, con GSM8K, AQuA-RAT y HumanEval; las tareas de prosa no se alinean con ningún dominio</span></div>
+      <div class="t"><b>Cada dominio se alinea con las tareas de su tema</b><span>solo matemática y código, con GSM8K, AQuA-RAT y HumanEval</span></div>
       <div class="v">Parcial</div>
       <div class="h">H3</div>
-      <div class="t"><b>La alineación predice cuánto ayuda entrenar con un dominio</b><span>Spearman 0,12, 0,56 y 0,29 con 2M, 20M y 50M tokens; como contra el modelo original entrenar empeoraba casi todo, quedó exploratoria y pasamos a tareas</span></div>
+      <div class="t"><b>La alineación predice cuánto ayuda entrenar con un dominio</b><span>Spearman 0,12, 0,56 y 0,29 con 2M, 20M y 50M tokens; entrenar empeoraba casi todo y pasamos a tareas</span></div>
       <div class="v">Mixto</div>
       <div class="h ultima">H3 entre tareas</div>
       <div class="t ultima"><b>El producto interno predice cuánto ayuda entrenar con la tarea A a la tarea B</b><span>es el resto de la historia</span></div>
@@ -120,8 +123,8 @@ footer p { margin: 0; }
   <section class="paso sub" style="grid-column: 1 / 13">
     <div style="grid-column: 1 / 5">
       <div class="cab"><span class="num">3</span><h2>Con pasos grandes falló: entrenar con una tarea daña a casi todas</h2></div>
-      <p>Entrenamos con cada una de 6 tareas y medimos el efecto en 10 como la baja de la pérdida de la respuesta, sobre ejemplos que la predicción nunca vio. Para cada tarea evaluada comparamos el orden que predice la cuenta con el orden real (Spearman), contra un control que no mira el modelo: cuántas secuencias de 4 tokens comparten los textos (<i>n</i>gramas).</p>
-      <p>Con tasa 10<sup>−5</sup> la predicción dio {{cruda_1e5}} y los <i>n</i>gramas {{ngr_1e5}}. Los chequeos descartaron un error de código y mostraron olvido, que crece con la tasa, así que la bajamos a 10<sup>−7</sup>: ahí la predicción subió a {{cruda_160}}, apenas arriba de los <i>n</i>gramas ({{ngr_160}}).</p>
+      <p>Entrenamos con 6 tareas y medimos el efecto en 10: cuánto baja la pérdida de la respuesta, en ejemplos que la predicción no vio. Comparamos el orden predicho con el real (Spearman) contra un control que no mira el modelo: cuántas secuencias de 4 tokens comparten los textos (<i>n</i>gramas).</p>
+      <p>Con tasa 10<sup>−5</sup> la predicción dio {{cruda_1e5}} y los <i>n</i>gramas {{ngr_1e5}}: el modelo olvidaba. Con 10<sup>−7</sup> subió a {{cruda_160}}, apenas arriba de los <i>n</i>gramas ({{ngr_160}}).</p>
     </div>
     <div style="grid-column: 5 / 9">
       <h4 style="margin-bottom: 1mm">Tasa 10<sup>−5</sup>: casi todo empeora</h4>
@@ -140,8 +143,8 @@ footer p { margin: 0; }
     <div style="grid-column: 1 / 9">
       <div class="cab"><span class="num">4</span><h2>El giro: modelar cómo se mueve Adam</h2></div>
       <div class="dos">
-        <p>La versión cruda supone que el modelo se mueve tal cual empuja el gradiente de A, pero entrenamos con Adam, que divide el empuje de cada perilla del modelo (cada parámetro) por su tamaño típico, por lo tanto cada perilla que se mueve da un paso parecido y el ganador puede cambiar.</p>
-        <p>Estimamos esa dirección con 20 lotes de A, como en LESS (Xia et al., 2024), y no hizo falta volver a entrenar, ya que solo cambia la flecha de A y los efectos medidos son los mismos.</p>
+        <p>La versión cruda supone que el modelo se mueve tal cual empuja el gradiente de A. Pero Adam divide el empuje de cada perilla (cada parámetro) por su tamaño típico: toda perilla que se mueve da un paso parecido, y el ganador puede cambiar.</p>
+        <p>Estimamos esa dirección con 20 lotes de A, como LESS (Xia et al., 2024). No hizo falta volver a entrenar: solo cambia la flecha de A.</p>
       </div>
       <div style="margin-top:7mm"><!--FIG:perillas--></div>
     </div>
@@ -150,12 +153,12 @@ footer p { margin: 0; }
       <p class="rot">con el gradiente crudo</p>
       <div class="cifra adam">{{adam_160}}</div>
       <p class="rot">con la dirección de Adam</p>
-      <p class="nota">Spearman medio en 160M con tasa 10<sup>−7</sup>. En 410M sube de {{cruda_410}} a {{adam_410}}, y los intervalos del 95% para la mejora son [0,14; 0,37] y [0,18; 0,26].</p>
+      <p class="nota">Spearman medio, 160M, tasa 10<sup>−7</sup>. En 410M sube de {{cruda_410}} a {{adam_410}}. IC del 95% de la mejora: [0,14; 0,37] y [0,18; 0,26].</p>
       <dl class="filas">
         <dt class="bueno">{{adam_s1_160}} y {{adam_s1_410}}</dt><dd>con otros 20 lotes, en 160M y 410M</dd>
-        <dt>{{m_160}}</dt><dd>sin dividir por el tamaño típico (160M), igual que la cruda: la mejora viene de la división</dd>
+        <dt>{{m_160}}</dt><dd>sin dividir por el tamaño típico (160M): la mejora viene de la división</dd>
         <dt class="bueno">{{parcial_160}} y {{parcial_410}}</dt><dd>descontando los <i>n</i>gramas</dd>
-        <dt class="bueno">{{eps_160}}</dt><dd>sumando 10<sup>−3</sup> al tamaño típico, que apaga las perillas casi quietas (mirado en parte después)</dd>
+        <dt class="bueno">{{eps_160}}</dt><dd>sumando ε = 10<sup>−3</sup> al tamaño típico, aun entrenando con el ε de siempre (solo 160M)</dd>
       </dl>
     </div>
   </section>
@@ -166,27 +169,26 @@ footer p { margin: 0; }
   <section class="paso" style="grid-column: 1 / 9">
     <div class="cab"><span class="num">5</span><h2>Se degrada a medida que el modelo se aleja</h2></div>
     <div class="dos">
-      <p>La cuenta es una aproximación alrededor del modelo original, así que vale mientras el modelo no se aleje de ahí. Con 10<sup>−7</sup> el modelo casi no aprende, y con tasas más altas empieza a acertar más en SciQ, pero también olvida.</p>
-      <p>La predicción de Adam baja de {{adam_160}} a {{adam_1e6}} y a {{adam_1e5}}, y con 10<sup>−5</sup> queda debajo de los <i>n</i>gramas. Recalcular las flechas durante un entrenamiento con 10<sup>−5</sup> dio entre 0,28 y 0,43 según la corrida.</p>
+      <p>La cuenta aproxima alrededor del modelo original. Con 10<sup>−7</sup> el modelo casi no aprende; con tasas más altas acierta más en SciQ, pero se aleja y olvida.</p>
+      <p>La predicción de Adam baja de {{adam_160}} a {{adam_1e6}} y a {{adam_1e5}}, debajo de los <i>n</i>gramas. Recalcular las flechas en el camino dio entre 0,28 y 0,43 según la corrida.</p>
     </div>
     <div style="margin-top:7mm"><!--FIG:regimenes--></div>
-    <p class="nota" style="margin-top:3mm; max-width: 420mm">Pythia 160M. Aciertos en SciQ entrenando con SciQ (el original tiene 80,8%) y olvido como suba de la pérdida en texto general, de la escalera de tasas. Con 10<sup>−6</sup> entrenar con PubMedQA no mejora PubMedQA, porque sus datos de entrenamiento son 93% «yes».</p>
+    <p class="nota" style="margin-top:3mm; max-width: 420mm">Pythia 160M. Aciertos en SciQ entrenando con SciQ (el original, 80,8%) y olvido como suba de la pérdida en texto general. Con 10<sup>−6</sup> entrenar con PubMedQA no mejora PubMedQA: sus datos son 93% «yes».</p>
   </section>
-  <section class="paso" style="grid-column: 9 / 13">
+  <section class="paso conclusiones" style="grid-column: 9 / 13">
     <div class="cab"><span class="num">6</span><h2>Conclusiones</h2></div>
     <ul class="lista">
-      <li>Con pasos chicos, la dirección de Adam ordena bien qué tarea ayuda más a cada otra, en dos tamaños de modelo y descontando el parecido de vocabulario.</li>
-      <li>La mejora viene sobre todo de dividir el empuje de cada perilla por su tamaño típico, como hace Adam.</li>
-      <li>Sirve para elegir con qué entrenar: Adam elige la mejor en 7 de 10 y logra {{sel_160}} de la ganancia máxima sobre el azar ({{sel_410}} en 410M), siempre arriba de los <i>n</i>gramas. En aciertos gana poco: siguiendo su recomendación para ARC-Easy (SciQ, 10<sup>−6</sup>), el modelo gana 16 preguntas y pierde 6 o 7, y 15 de las 16 se repiten con otra semilla.</li>
+      <li>Con pasos chicos, la dirección de Adam ordena qué tarea ayuda más a cada otra, en dos tamaños de modelo y más allá del parecido de vocabulario.</li>
+      <li>La clave es dividir el empuje de cada perilla por su tamaño típico, como hace Adam.</li>
+      <li>Sirve para elegir con qué entrenar: elige la mejor en 7 de 10 y logra {{sel_160}} de la ganancia máxima sobre el azar ({{sel_410}} en 410M), siempre arriba de los <i>n</i>gramas.</li>
+      <li>En aciertos gana poco: siguiendo su recomendación para ARC-Easy (SciQ, 10<sup>−6</sup>), el modelo gana 16 preguntas y pierde 6 o 7.</li>
     </ul>
     <h3>Límites</h3>
     <ul class="lista">
-      <li>5 o 6 tareas de entrenamiento por columna, así que cada correlación es ruidosa.</li>
+      <li>5 o 6 tareas por columna: cada correlación es ruidosa.</li>
       <li>Dos modelos chicos de una sola familia.</li>
       <li>Medimos pérdida: los aciertos casi no se mueven con 10<sup>−7</sup>.</li>
     </ul>
-    <h3>El ε de Adam</h3>
-    <p class="chequeo">Sumar ε = 10<sup>−3</sup> al tamaño típico por el que divide Adam sube la predicción de {{adam_160}} a {{eps_160}}, aunque el modelo se entrene con el ε de siempre: importa cómo se pesa cada perilla más que copiar el optimizador. Lo vimos en un solo modelo.</p>
   </section>
 </div>
 
