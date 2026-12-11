@@ -25,9 +25,9 @@ LAMBADA & no & 500 \\
 \caption{Tareas usadas. Los ejemplos evaluados se parten en dos mitades: la A para las predicciones y la B para medir efectos. PubMedQA se entrena con el subconjunto artificial y se evalúa con el etiquetado a mano.}
 \end{table}
 
-En las tareas de opción múltiple la respuesta es el texto de la opción correcta y en las de programación la solución canónica. En todas el prompt incluye tres ejemplos resueltos de la misma tarea.
+En las tareas de opción múltiple la respuesta es el texto de la opción correcta y en las de programación la solución canónica. En todas el prompt incluye tres ejemplos resueltos de la misma tarea. El subconjunto de entrenamiento de PubMedQA tiene 93\% de respuestas ``yes'' y ninguna ``maybe'', mientras que el de evaluación tiene 136 ``yes'', 87 ``no'' y 26 ``maybe''.
 
-\section{Curvas de entrenamiento y resultados por tarea}
+\section{Curvas y resultados por tarea}
 
 \begin{figure*}[h]
 \centering
@@ -43,13 +43,76 @@ En las tareas de opción múltiple la respuesta es el texto de la opción correc
 \label{fig:portarea}
 \end{figure*}
 
+Mezclar 50\% de texto general en cada lote mantuvo los aciertos de SciQ en 90\% con tasa $10^{-5}$ sin empeorar el texto general, pero el daño sobre las otras tareas solo bajó a entre un tercio y la mitad, posiblemente porque todas comparten el formato ``Answer:'', que la mezcla no toca. Calcular la pérdida solo sobre la respuesta concentra todo el gradiente en el 3\% de los tokens de cada secuencia y empeoró el olvido en SciQ.
+
+\section{Trayectoria común}
+\label{app:trayectoria}
+
+La corrida de referencia entrena con las seis tareas mezcladas en partes iguales (tasa $10^{-5}$, 102 pasos), y recalculamos $d_A$ y $e_B$ con los pesos de los pasos 0, 25, 50, 75 y 102. La predicción es $\sum_k \langle d_A^{(k)}, e_B^{(k)} \rangle$. Recalcular sobre la trayectoria de cada tarea sería más fiel, pero obligaría a entrenar con cada tarea, y entonces el efecto ya se podría medir directamente.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+Corrida & sin mezcla & con mezcla \\
+\midrule
+Adam, semilla 0 & 0,32 (0,016) & 0,43 (0,002) \\
+Adam, semilla 1 & 0,28 (0,03) & 0,32 (0,017) \\
+Adam, semilla 0 repetida & 0,30 (0,025) & 0,28 (0,037) \\
+Cruda, semilla 0 repetida & 0,08 (0,30) & 0,33 (0,014) \\
+\midrule
+Control & 0,33 (0,014) & 0,30 (0,022) \\
+\bottomrule
+\end{tabular}
+\caption{Predicción sobre la trayectoria común con tasa $10^{-5}$. La semilla 1 cambia el orden de los datos de la corrida y los lotes de Adam; la semilla 0 repetida es la misma corrida vuelta a correr.}
+\label{tab:trayectoria}
+\end{table}
+
+Cada punto por separado daba valores muy distintos, de 0,07 a 0,45, y el patrón por punto no se repite entre semillas (figura~\ref{fig:tray}). La flecha cruda recalculada ($m_A$ sin dividir por $\sqrt{v_A}$) también mejora sobre la cruda en el modelo original ($-$0,05 y 0,17), y la diferencia entre Adam y la cruda en la misma corrida fue $+$0,22 sin mezcla y $-$0,05 con mezcla, así que no podemos atribuir la mejora ni solo a recalcular ni solo a Adam.
+
+\begin{figure*}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{6_trayectoria.png}
+\caption{Predicción con tasa $10^{-5}$ usando las direcciones de Adam de un solo punto de la corrida de referencia (puntos) y su suma (líneas llenas), para las semillas 0 y 1, contra el control (línea cortada).}
+\label{fig:tray}
+\end{figure*}
+
+\section{Detalles del $\varepsilon$, LoRA y la tasa que baja a cero}
+\label{app:eps}
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccc}
+\toprule
+ & AdamW & LoRA & Coseno \\
+Predicción & $\varepsilon = 10^{-3}$ & $10^{-4}$ & tope $10^{-6}$ \\
+\midrule
+Cruda & 0,50 & 0,07 & 0,15 \\
+Adam & 0,65 & 0,07 & 0,42 \\
+Adam, $\varepsilon = 10^{-3}$ & \textbf{0,79} & & \textbf{0,56} \\
+Control & 0,25 & 0,28 & 0,29 \\
+\midrule
+Intervención & pasa & falla & falla \\
+\bottomrule
+\end{tabular}
+\caption{Chequeos en 160M. La primera columna entrena con tasa $10^{-7}$ y $\varepsilon = 10^{-3}$. Las fallas de intervención son en PubMedQA.}
+\label{tab:chequeos}
+\end{table}
+
+Con $\varepsilon = 10^{-3}$ en el entrenamiento los pasos son más chicos (entrenar con SciQ mejoró SciQ en 0,14 nats en vez de 0,66), porque en la mayoría de las coordenadas $\sqrt{v}$ es menor que $10^{-3}$: la mediana va de $7\cdot10^{-5}$ a $1{,}2\cdot10^{-4}$ según la tarea. En los otros regímenes la flecha con $\varepsilon = 10^{-3}$ mejora en cinco o seis de las diez columnas y empeora en una o dos; con $10^{-5}$ pasa de 0,13 a 0,19 ($p = 0{,}10$) y sigue sin predecir.
+
+LoRA usó rango 16 en todas las capas lineales (1,4\% de los parámetros), con la tasa usual y sin ajustarla. La pérdida en texto general subió entre 0,11 y 0,15 nats al entrenar con SciQ y entre 0,24 y 0,32 con GSM8K, valores entre los de ajustar todo con $3\cdot10^{-6}$ y con $10^{-5}$. No probamos tasas de LoRA más chicas.
+
 \section{Primer intento: subdominios de texto}
 \label{app:subdominios}
 
-La pregunta original del trabajo era si agregar texto de un subdominio (resúmenes de arXiv, de PubMed, matemática de la web o código Python) mejora las diez tareas de evaluación, y si la geometría de los gradientes lo predice. Esa línea dio tres resultados.
+La pregunta original era si agregar texto de un subdominio (resúmenes de arXiv, de PubMed, matemática de la web o código Python) mejora las diez tareas, y si la geometría de los gradientes lo predice.
 
-\paragraph{Las direcciones de los subdominios son estables.} Con 1000 documentos por mitad, el coseno entre los gradientes promedio de dos mitades disjuntas del mismo subdominio estuvo entre 0,89 y 0,93 en promedio y fue 0,88 en el peor caso, y el mayor coseno entre subdominios distintos fue 0,80, por lo que cada mitad identificó a su subdominio en todas las particiones.
+\paragraph{Las direcciones de los subdominios son estables.} Con 1000 documentos por mitad, el coseno entre los gradientes medios de dos mitades disjuntas del mismo subdominio estuvo entre 0,89 y 0,93 en promedio y fue 0,88 en el peor caso, y el mayor coseno entre subdominios distintos fue 0,80.
 
-\paragraph{La alineación con las tareas es parcial.} Solo el bloque formal mostró alineación: GSM8K, AQuA-RAT y HumanEval se alinean con matemática y Python y no con arXiv ni PubMed, mientras que las tareas de prosa no se alinean con ningún subdominio.
+\paragraph{La alineación con las tareas es parcial.} Solo el bloque formal se alineó: GSM8K, AQuA-RAT y HumanEval con matemática y Python, mientras que las tareas de prosa no se alinean con ningún subdominio.
 
-\paragraph{La predicción de la transferencia es inestable.} Entrenando con 2, 20 y 50 millones de tokens de cada subdominio, la correlación de Spearman entre predicción y efecto fue 0,12, 0,56 y 0,29, y solo la de 20 millones fue significativa, empatando además con el control de palabras compartidas (0,52). Como la señal entre subdominios era débil y difícil de separar del parecido entre familias de texto (prosa contra formal), pasamos a entrenar directamente con tareas, donde los efectos son más grandes y la pregunta es la misma.
+\paragraph{La predicción de la transferencia es inestable.} Entrenando con 2, 20 y 50 millones de tokens de cada subdominio, la correlación entre predicción y efecto fue 0,12, 0,56 y 0,29, y solo la de 20 millones fue significativa, empatando con el control (0,52). Como la señal era débil y difícil de separar del parecido entre familias de texto, pasamos a entrenar con tareas, donde los efectos son más grandes y la pregunta es la misma.
