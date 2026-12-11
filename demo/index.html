@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Con qué datos entreno?</title>
+<style>
+/* VOICE demo de feria: se entiende parado frente a la pantalla, sin saber nada antes
+   IDEA el póster hecho herramienta: elegís un tema con un toque y la recomendación aparece grande
+   PICTURE las 6 bases de datos como tarjetas ordenadas, con una barra de cuánto ayudarían
+   COLOUR blanco, tinta negra, azul del título del póster, verde de Adam, naranja para lo que empeoró
+   TYPE Helvetica Neue del sistema (sin internet en la feria), condensada para títulos y números
+   LAYOUT pasos 1-2-3 arriba; izquierda tema y preguntas, derecha la recomendación */
+:root{color-scheme:light;--bg:#fff;--ink:#0b0b0b;--ink2:#55575c;--rule:#dcdcd8;--azul:#1238B8;--verde:#00684F;--nar:#C25A00;--panel:#f3f4f6;--suave:#eef2fb}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
+.c{font-stretch:condensed;font-weight:800}
+.w{max-width:1320px;margin:0 auto;padding:0 max(3vw,16px)}
+header{padding-top:24px}
+h1{font-size:clamp(34px,4vw,52px);line-height:1.02;margin:0 0 14px;color:var(--azul);letter-spacing:-.01em}
+.pasos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.paso{display:flex;gap:12px;align-items:center;background:var(--suave);border-radius:12px;padding:12px 14px}
+.paso .n{flex:none;width:40px;height:40px;border-radius:50%;background:var(--azul);color:#fff;display:grid;place-items:center;font-size:22px}
+.paso b{display:block;font-size:17px;line-height:1.2}
+.paso span{font-size:14px;color:var(--ink2);line-height:1.3;display:block}
+nav{display:flex;gap:4px;border-bottom:2px solid var(--ink);flex-wrap:wrap}
+nav button{font:700 17px/1 "Helvetica Neue",Arial,sans-serif;padding:14px 18px;border:0;background:transparent;color:var(--ink2);cursor:pointer;border-radius:8px 8px 0 0;min-height:48px}
+nav button[aria-selected=true]{background:var(--ink);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+main{padding-top:22px;padding-bottom:50px}
+.pan{display:none}.pan.on{display:block}
+.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+h2{font-size:26px;line-height:1.1;margin:0 0 10px}
+h2 .n{color:var(--azul)}
+p{margin:0 0 12px}
+.nota{font-size:15px;color:var(--ink2)}
+.temas{display:grid;grid-template-columns:repeat(auto-fill,minmax(11em,1fr));gap:10px;margin-bottom:20px}
+.tema{text-align:left;font:inherit;background:#fff;border:2px solid var(--rule);border-radius:12px;padding:12px 14px;cursor:pointer;color:var(--ink);min-height:78px}
+.tema b{display:block;font-size:18px;margin-bottom:3px}
+.tema span{display:block;font-size:13.5px;color:var(--ink2);line-height:1.3}
+.tema[aria-pressed=true]{border-color:var(--azul);background:var(--suave)}
+.lista{display:grid;gap:6px;margin-bottom:10px;max-height:300px;overflow:auto;padding-right:4px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--panel);border-radius:8px;padding:6px 6px 6px 12px;font-size:15px;line-height:1.35}
+.it .a{color:var(--verde);font-weight:700}
+.it button{width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:var(--ink2);font-size:22px;cursor:pointer}
+.it button:hover{background:#e3e4e8}
+.agregar{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:8px;margin-bottom:12px}
+.agregar input{font:16px/1.3 "Helvetica Neue",Arial,sans-serif;padding:10px 12px;border:1px solid #9a9a96;border-radius:8px;min-height:44px}
+.agregar button{font:700 16px/1 "Helvetica Neue",Arial,sans-serif;padding:0 16px;border:1px solid var(--azul);background:#fff;color:var(--azul);border-radius:8px;cursor:pointer}
+.boton{font:700 21px/1 "Helvetica Neue",Arial,sans-serif;background:var(--azul);color:#fff;border:0;border-radius:12px;padding:18px 28px;cursor:pointer;min-height:58px;width:100%}
+.boton:disabled{opacity:.55;cursor:wait}
+.estado{font-size:15px;color:var(--ink2);margin-top:8px;min-height:1.5em}
+.err{color:var(--nar);font-weight:600}
+.reco{border-top:2px solid var(--ink);padding-top:12px;margin-bottom:12px}
+.reco small{display:block;font-size:15px;color:var(--ink2)}
+.reco .big{display:block;font-size:clamp(36px,4.4vw,58px);line-height:1.02;color:var(--verde);margin:2px 0 6px}
+.aviso{background:#fff4e8;border-radius:8px;padding:8px 12px;font-size:15px;margin-bottom:12px}
+.bases{display:grid;gap:8px}
+.base{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:4px 12px;align-items:center;padding:10px 12px;border:1px solid var(--rule);border-radius:10px}
+.base .p{grid-row:1/3;font-size:30px;color:var(--ink2);text-align:center}
+.base .t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.base .t b{font-size:18px;white-space:nowrap}
+.base .t span{font-size:13.5px;color:var(--ink2);text-align:right}
+.trk{height:14px;background:var(--panel);border-radius:7px;overflow:hidden}
+.trk i{display:block;height:100%;background:var(--verde);border-radius:7px}
+.trk i.neg{background:var(--nar)}
+.base.uno{border:2px solid var(--verde);background:#f1f8f5}
+.base.uno .p{color:var(--verde)}
+.lee{font-size:14px;color:var(--ink2);margin-top:10px}
+.vivo{margin-top:22px;border-top:2px solid var(--ink);padding-top:14px}
+.boton.v{background:var(--verde)}
+.duelo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.lado{border-radius:12px;padding:14px;background:var(--panel)}
+.lado.g{background:#e6f3ee}.lado.m{background:#fff0e2}
+.lado small{display:block;font-size:14px;color:var(--ink2);line-height:1.3}
+.lado .x{display:block;font-size:54px;line-height:1;margin:6px 0 4px}
+.lado.g .x{color:var(--verde)}.lado.m .x{color:var(--nar)}
+.pq{display:grid;grid-template-columns:minmax(0,1fr) 4.5em 4.5em;gap:6px 10px;font-size:14px;align-items:center}
+.pq .h{color:var(--ink2);font-size:12.5px}
+.pq .n{text-align:right;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.chips button{font:600 16px/1 "Helvetica Neue",Arial,sans-serif;padding:11px 14px;border:1px solid var(--rule);background:#fff;color:var(--ink);border-radius:22px;cursor:pointer;min-height:44px}
+.chips button[aria-pressed=true]{background:var(--azul);border-color:var(--azul);color:#fff}
+.up{color:var(--verde);font-weight:700}.down{color:var(--nar);font-weight:700}
+.ok{color:var(--verde)}
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);margin-bottom:18px}
+.cifras div{padding:12px 12px 12px 0}
+.cifras .big{display:block;font-size:44px;line-height:1}
+.cifras small{display:block;font-size:14px;color:var(--ink2);margin-top:4px}
+.preg{display:grid;grid-template-columns:repeat(auto-fill,minmax(19em,1fr));gap:12px}
+.q{border:1px solid var(--rule);border-radius:10px;padding:14px}
+.q b{display:block;margin-bottom:8px;line-height:1.35}
+.q ul{margin:0 0 10px;padding:0;list-style:none;font-size:15px}
+.q li{padding:2px 0}
+.q li.bien{color:var(--verde);font-weight:700}
+.q li.bien::before{content:"✓ "}
+.pc{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2)}
+.pc .b{flex:1;height:8px;background:var(--panel);border-radius:4px;position:relative}
+.pc .b i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+@media(max-width:900px){.dos,.pasos{grid-template-columns:minmax(0,1fr)}.agregar{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="w">
+  <h1 class="c">¿Con qué datos entreno para que el modelo mejore en lo que quiero?</h1>
+  <div class="pasos">
+    <div class="paso"><span class="n c">1</span><div><b>Elegí un tema</b><span>Unas preguntas con su respuesta dicen qué querés que el modelo haga bien.</span></div></div>
+    <div class="paso"><span class="n c">2</span><div><b>El modelo hace una cuenta</b><span>Calcula hacia dónde lo empujan tus preguntas y lo compara con cada base de datos.</span></div></div>
+    <div class="paso"><span class="n c">3</span><div><b>Te dice con qué entrenar</b><span>La base que empuja para el mismo lado es la que más va a ayudar. Sin entrenar nada.</span></div></div>
+  </div>
+  <nav role="tablist">
+    <button role="tab" aria-selected="true" data-p="probar">Probalo</button>
+    <button role="tab" aria-selected="false" data-p="elegir">¿Acierta? Lo comprobamos</button>
+    <button role="tab" aria-selected="false" data-p="antes">Antes y después de entrenar</button>
+  </nav>
+</header>
+<main class="w">
+  <section class="pan on" id="probar">
+    <div class="dos">
+      <div>
+        <h2 class="c"><span class="n">1.</span> Elegí un tema</h2>
+        <div class="temas" id="temas"></div>
+        <h2 class="c" style="font-size:21px">Las preguntas de este tema</h2>
+        <p class="nota">Podés borrar o sumar las tuyas, en inglés (el idioma del modelo).</p>
+        <div class="lista" id="lista"></div>
+        <form class="agregar" id="agregar" autocomplete="off">
+          <input id="nq" placeholder="Pregunta, ej.: What is the capital of Italy?" aria-label="Pregunta">
+          <input id="na" placeholder="Respuesta, ej.: Rome" aria-label="Respuesta">
+          <button type="submit">Sumar</button>
+        </form>
+        <button class="boton" id="ir">2. ¿Con qué entreno?</button>
+        <div class="estado" id="estado"></div>
+      </div>
+      <div id="res"><p class="nota">Cargando el modelo…</p></div>
+    </div>
+  </section>
+
+  <section class="pan" id="elegir">
+    <div class="dos">
+      <div>
+        <h2 class="c">¿Lo que recomienda es lo que de verdad ayuda?</h2>
+        <p>Para estas 10 tareas lo medimos: entrenamos el modelo con cada una de las 6 bases y vimos cuánto mejoró cada tarea. Elegí una y compará lo que dice el selector con lo que pasó.</p>
+        <div class="chips" id="objs"></div>
+        <p class="nota" id="valida"></p>
+      </div>
+      <div id="tabla"></div>
+    </div>
+  </section>
+
+  <section class="pan" id="antes">
+    <h2 class="c">Seguimos la recomendación y entrenamos</h2>
+    <p>Para mejorar en preguntas de ciencias de la escuela (ARC-Easy), el selector recomienda entrenar con SciQ. Lo hicimos dos veces y comparamos con el modelo original en 250 preguntas que nunca usamos para elegir.</p>
+    <div class="cifras" id="cifras"></div>
+    <h2 class="c" style="font-size:23px">Preguntas que antes erraba y después acierta</h2>
+    <p class="nota">La barra es cuánta confianza le da el modelo a la respuesta correcta: gris antes, verde después.</p>
+    <div class="preg" id="preg"></div>
+    <p class="nota" style="margin-top:16px" id="aviso"></p>
+  </section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const coma=(v,d=2)=>v==null?'–':v.toFixed(d).replace('.',',').replace('-','−');
+const BASES={sciq:"Preguntas de ciencias con respuesta corta",pubmedqa:"Preguntas sobre papers médicos: sí, no o quizás",
+ medmcqa:"Examen de ingreso a medicina, con 4 opciones",gsm8k:"Problemas de matemática de la escuela",
+ aqua_rat:"Problemas de álgebra con 5 opciones",hellaswag:"Elegir cómo sigue una situación cotidiana",
+ arc_easy:"Preguntas de ciencias de la escuela, con opciones",humaneval:"Escribir funciones de Python",mbpp:"Problemas cortos de programación en Python",lambada:"Adivinar la última palabra de un párrafo"};
+const CORTO={sciq:"preguntas de ciencias",pubmedqa:"preguntas sobre papers médicos",medmcqa:"exámenes de medicina",gsm8k:"problemas de matemática",aqua_rat:"problemas de álgebra",hellaswag:"situaciones cotidianas"};
+const may=s=>s[0].toUpperCase()+s.slice(1);
+const veces=v=>coma(v,1)+'×';
+const TEMAS=[
+ ["Ciencias","¿Qué gas exhalamos?",[["What do plants need to make their own food?","sunlight"],["What is the boiling point of water at sea level?","100 degrees Celsius"],["Which planet is closest to the Sun?","Mercury"],["What gas do humans exhale?","carbon dioxide"],["What part of the cell contains DNA?","the nucleus"],["What force pulls objects toward the Earth?","gravity"],["What is the hardest natural substance?","diamond"],["Which organ pumps blood through the body?","the heart"]]],
+ ["Matemática","Tom tiene 3 manzanas y compra 5…",[["Tom has 3 apples and buys 5 more. How many apples does he have?","8"],["A shirt costs 20 dollars and is on sale for half price. What does it cost?","10"],["Sara reads 12 pages a day. How many pages does she read in 5 days?","60"],["There are 24 students split into 4 equal groups. How many students per group?","6"],["A train travels 60 miles per hour for 3 hours. How far does it go?","180 miles"],["John had 15 marbles and lost 7. How many are left?","8"],["A box holds 9 eggs. How many eggs are in 4 boxes?","36"],["What is 25 percent of 80?","20"]]],
+ ["Historia","¿Quién pintó la Mona Lisa?",[["Who was the first president of the United States?","George Washington"],["In which year did World War II end?","1945"],["Which ancient civilization built the pyramids of Giza?","the Egyptians"],["Who painted the Mona Lisa?","Leonardo da Vinci"],["Which empire was ruled by Julius Caesar?","the Roman Empire"],["In which year did Columbus reach America?","1492"],["Who wrote the Declaration of Independence?","Thomas Jefferson"],["Which wall fell in 1989?","the Berlin Wall"]]],
+ ["Situaciones cotidianas","Abrió el horno y…",[["The man put on his running shoes and","went for a jog in the park."],["She opened the oven and","took out a tray of fresh cookies."],["The kids built a sandcastle and","watched the waves wash it away."],["He poured water into the pot and","put it on the stove to boil."],["The dog heard the doorbell and","ran to the door barking."],["She picked up the paintbrush and","started painting the fence white."],["The baby started crying so","her father picked her up."],["They pitched the tent and","started a small campfire."]]],
+ ["Las mías","Empezá de cero",[]]];
+let preguntas=[],tema=0;
+const tabs=[...document.querySelectorAll('nav button')];
+const abrir=p=>{for(const t of tabs)t.setAttribute('aria-selected',String(t.dataset.p===p));for(const s of document.querySelectorAll('.pan'))s.classList.toggle('on',s.id===p);};
+for(const t of tabs)t.addEventListener('click',()=>abrir(t.dataset.p));
+if(['probar','elegir','antes'].includes(location.hash.slice(1)))abrir(location.hash.slice(1));
+const barra=(v,mx)=>`<div class="trk"><i class="${v<0?'neg':''}" style="width:${Math.max(1.5,Math.abs(v)/mx*100).toFixed(1)}%"></i></div>`;
+
+// ---- probar
+const pintarLista=()=>{$('lista').innerHTML=preguntas.length?preguntas.map((p,i)=>`<div class="it"><div>${esc(p[0])} <span class="a">→ ${esc(p[1])}</span></div><button type="button" data-i="${i}" aria-label="Borrar">×</button></div>`).join(''):'<p class="nota">Todavía no hay preguntas: sumá al menos 2 abajo.</p>';};
+const elegirTema=i=>{tema=i;preguntas=TEMAS[i][2].map(p=>[...p]);for(const b of $('temas').children)b.setAttribute('aria-pressed',String(+b.dataset.i===i));pintarLista();};
+$('temas').innerHTML=TEMAS.map((t,i)=>`<button type="button" class="tema" data-i="${i}" aria-pressed="false"><b>${esc(t[0])}</b><span>${esc(t[1])}</span></button>`).join('');
+$('temas').addEventListener('click',e=>{const b=e.target.closest('.tema');if(!b)return;elegirTema(+b.dataset.i);if(preguntas.length>=2)$('ir').click();else{$('res').innerHTML='<p class="nota">Sumá tus preguntas a la izquierda y tocá “¿Con qué entreno?”.</p>';$('nq').focus();}});
+$('lista').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;preguntas.splice(+b.dataset.i,1);pintarLista();});
+$('agregar').addEventListener('submit',e=>{e.preventDefault();const q=$('nq').value.trim().replace(/\|/g,'/'),a=$('na').value.trim().replace(/\|/g,'/');
+  if(!q||!a){$('estado').innerHTML='<span class="err">Escribí la pregunta y la respuesta.</span>';return;}
+  preguntas.push([q,a]);$('nq').value='';$('na').value='';$('estado').textContent='';pintarLista();$('lista').scrollTop=1e6;$('nq').focus();});
+const mostrar=r=>{
+  const R=r.ranking,top=R[0],seg=R[1],mx=Math.max(...R.map(f=>Math.abs(f.prediccion)))||1;
+  const pareja=seg.prediccion>0&&top.prediccion<2*seg.prediccion;
+  $('res').innerHTML=`<div class="reco"><small>3. Para que el modelo mejore en ${esc(TEMAS[tema][0].toLowerCase())}</small><span class="big c">Entrená con ${esc(CORTO[top.tarea]||top.nombre)}</span><small>Base de datos ${esc(top.nombre)}: ${esc(BASES[top.tarea]||'')}</small></div>
+  ${pareja?`<div class="aviso"><b>Recomendación pareja:</b> ${esc(top.nombre)} y ${esc(seg.nombre)} ayudarían parecido. Pasa cuando ninguna base se parece mucho a tu tema.</div>`:''}
+  <div class="bases">${R.map((f,i)=>`<div class="base${i===0?' uno':''}"><span class="p c">${i+1}</span><div class="t"><b>${esc(may(CORTO[f.tarea]||f.nombre))}</b><span>${esc(f.nombre)}</span></div>${barra(f.prediccion,mx)}</div>`).join('')}</div>
+  <p class="lee">Barra verde más larga = entrenar con esa base ayudaría más a tus ${r.n} preguntas. Naranja = las empeoraría. Calculado en ${coma(r.segundos,1)} segundos en esta compu, con el modelo Pythia-160M.</p>
+  <div class="vivo" id="vivo"><h2 class="c" style="font-size:22px">¿Será cierto? Entrenalo ahora</h2>
+  <p class="nota">Entrenamos el modelo unos segundos dos veces: con la recomendada y con la última de la lista. Después medimos qué tan seguro quedó de tus respuestas correctas.</p>
+  <button class="boton v" id="entrenar">Entrenar y comparar</button><div class="estado" id="estado2"></div><div id="duelo"></div></div>`;
+  ultimo={pares:preguntas.map(p=>[...p]),mejor:top.tarea,peor:R[R.length-1].tarea};
+  $('entrenar').addEventListener('click',entrenar);};
+let ultimo=null;
+const entrenar=async()=>{
+  const b=$('entrenar'),st=$('estado2'),u=ultimo;b.disabled=true;const t0=Date.now();
+  const tic=setInterval(()=>{st.textContent=`Entrenando… ${((Date.now()-t0)/1000).toFixed(0)} s (tarda unos 15)`;},200);
+  try{const res=await fetch('/api/entrenar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texto:u.pares.map(p=>p[0]+' | '+p[1]).join('\n'),tareas:[u.mejor,u.peor]})});
+    const r=await res.json();if(!res.ok)throw new Error(r.error||'falló el pedido');clearInterval(tic);st.textContent='';
+    const g=r.tareas[u.mejor],m=r.tareas[u.peor],cls=v=>v>1.05?'g':v<0.95?'m':'';
+    const frase=v=>v>1.05?'más seguro de las respuestas correctas':v<0.95?'menos seguro: empeoró':'casi igual que antes';
+    $('duelo').innerHTML=`<div class="duelo">
+      <div class="lado ${cls(g.veces)}"><small>Entrenado con ${esc(CORTO[u.mejor])} (la recomendada)</small><span class="x c">${veces(g.veces)}</span><small>${frase(g.veces)}</small></div>
+      <div class="lado ${cls(m.veces)}"><small>Entrenado con ${esc(CORTO[u.peor])} (la última)</small><span class="x c">${veces(m.veces)}</span><small>${frase(m.veces)}</small></div></div>
+      <div class="pq"><span class="h">Pregunta</span><span class="h n">recomendada</span><span class="h n">última</span>
+      ${u.pares.map((p,i)=>`<span>${esc(p[0])}</span><span class="n ${g['por pregunta'][i]>=1?'up':'down'}">${veces(g['por pregunta'][i])}</span><span class="n ${m['por pregunta'][i]>=1?'up':'down'}">${veces(m['por pregunta'][i])}</span>`).join('')}</div>
+      <p class="lee">“3×” quiere decir que el modelo le da 3 veces más chance a cada palabra de la respuesta correcta que antes de entrenar. Fueron ${r.pasos} pasos con ${r.lote} textos de cada base, en ${coma(r.segundos,0)} segundos. Es un entrenamiento cortito: con temas que no se parecen a ninguna base la diferencia puede ser chica o salir al revés.</p>`;}
+  catch(e){clearInterval(tic);st.innerHTML=`<span class="err">${esc(e.message)}</span>`;}
+  finally{b.disabled=false;}};
+$('ir').addEventListener('click',async()=>{
+  if(preguntas.length<2){$('estado').innerHTML='<span class="err">Hacen falta al menos 2 preguntas.</span>';return;}
+  const b=$('ir'),st=$('estado');b.disabled=true;const t0=Date.now();
+  const tic=setInterval(()=>{st.textContent=`El modelo está haciendo la cuenta… ${((Date.now()-t0)/1000).toFixed(0)} s`;},200);
+  try{const res=await fetch('/api/probar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texto:preguntas.map(p=>p[0]+' | '+p[1]).join('\n')})});
+    const r=await res.json();if(!res.ok)throw new Error(r.error||'falló el pedido');clearInterval(tic);st.textContent='';mostrar(r);}
+  catch(e){clearInterval(tic);st.innerHTML=`<span class="err">${esc(e.message)}</span>`;}
+  finally{b.disabled=false;}});
+elegirTema(0);
+(async()=>{for(let i=0;i<120;i++){try{const e=await (await fetch('/api/estado')).json();if(e['modelo listo'])return $('ir').click();if(e.error){$('res').innerHTML=`<p class="err">${esc(e.error)}</p>`;return;}}catch(_){}await new Promise(r=>setTimeout(r,1000));}})();
+
+// ---- datos guardados
+fetch('/api/datos').then(r=>r.json()).then(D=>{
+  const O=D.objetivos,ids=Object.keys(O);
+  $('objs').innerHTML=ids.map(b=>`<button type="button" aria-pressed="${b==='arc_easy'}" data-b="${b}">${esc(O[b].nombre)}</button>`).join('');
+  const tabla=b=>{const o=O[b],F=o.filas,mx=Math.max(...F.map(f=>Math.abs(f.prediccion)))||1,mejor=F.find(f=>f['puesto 1e-7']===1);
+    $('tabla').innerHTML=`<div class="reco"><small>${esc(o.nombre)}: ${esc(BASES[b]||'')}</small><span class="big c">Recomienda ${esc(F[0].nombre)}</span>
+      <small>${mejor&&mejor.tarea===F[0].tarea?'<b class="ok">Acertó:</b> fue la que más ayudó al entrenar.':'<b class="down">No acertó:</b> la que más ayudó fue '+esc(mejor?mejor.nombre:'–')+'.'}</small></div>
+    <div class="bases">${F.map((f,i)=>{const e=f['efecto 1e-7'];return `<div class="base${i===0?' uno':''}"><span class="p c">${i+1}</span><div class="t"><b>${esc(f.nombre)}</b><span>al entrenar <span class="${e>0?'up':'down'}">${e>0?'ayudó':'empeoró'}</span>: fue la ${f['puesto 1e-7']??'–'}ª</span></div>${barra(f.prediccion,mx)}</div>`;}).join('')}</div>
+    <p class="lee">Orden y barras: lo que predice el selector. A la derecha: lo que pasó al entrenar de verdad, con pasos chicos (tasa 1e-7).${o['es candidata']?' Esta tarea también es una base, así que no se recomienda a sí misma.':''}</p>`;};
+  $('objs').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;for(const o of $('objs').children)o.setAttribute('aria-pressed',String(o===x));tabla(x.dataset.b);});
+  tabla('arc_easy');
+  const v=D.validacion['1e-7'];
+  $('valida').innerHTML=`<b style="font-size:19px;color:var(--ink)">Acierta la mejor base en ${esc(v['elige la mejor'].replace('/',' de '))} tareas.</b> Eligiendo al azar se acertaría 1 de cada 5.`;
+  const A=D.antes_despues,R=A.resumen,s0=R['semilla 0'],s1=R['semilla 1'];
+  $('cifras').innerHTML=`<div><span class="big c">${coma(R['aciertos original']*100,1)}%</span><small>aciertos del modelo original</small></div>
+   <div><span class="big c" style="color:var(--verde)">${coma(s0['aciertos entrenado']*100,1)}% y ${coma(s1['aciertos entrenado']*100,1)}%</span><small>después de entrenar con SciQ (dos veces)</small></div>
+   <div><span class="big c">+${s0.ganadas} / −${s0.perdidas}</span><small>preguntas que pasó a acertar / a errar</small></div>
+   <div><span class="big c">${R['ganadas en ambas semillas']} de ${s0.ganadas}</span><small>se repiten las dos veces (por azar serían unas ${Math.round(R['esperado por azar'])})</small></div>`;
+  const pcb=(v,c)=>`<div class="b"><i style="width:${(v*100).toFixed(0)}%;background:${c}"></i></div>`;
+  $('preg').innerHTML=A.filas.filter(f=>!f.a0&&f.a1&&f.a2).map(f=>`<div class="q"><b>${esc(f.q)}</b><ul>${f.ops.map((o,j)=>`<li class="${j===f.c?'bien':''}">${esc(o)}</li>`).join('')}</ul>
+    <div class="pc">antes ${pcb(f.p0,'#8b8b86')} ${coma(f.p0)}</div><div class="pc">después ${pcb((f.p1+f.p2)/2,'var(--verde)')} ${coma((f.p1+f.p2)/2)}</div></div>`).join('');
+  $('aviso').textContent=`La mejora es chica: con 250 preguntas no alcanza para ser significativa (p = ${coma(s0['McNemar p'])} y ${coma(s1['McNemar p'])}), aunque las preguntas ganadas se repiten mucho más que por azar. Y tiene un costo: en preguntas médicas de sí o no (PubMedQA) baja de 54% a 41%.`;
+}).catch(()=>{$('tabla').innerHTML='<p class="err">No se pudieron cargar los datos: ¿está corriendo demo/servidor.py?</p>';});
+}
+</script>
+</body>
+</html>

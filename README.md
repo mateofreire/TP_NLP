@@ -116,6 +116,27 @@ Las páginas `docs/selector/index.html` y `docs/antes_despues/index.html` se abr
 navegador. Agregar una tarea corre el modelo (CPU, MPS o CUDA): una candidata de unas 2000
 preguntas tarda unos 7 minutos en una Mac M4.
 
+## Demo en vivo (AI Fest)
+
+Una página local para probar el selector. Corre en la laptop, en CPU, sin GPU ni internet una vez
+bajado el modelo (la primera vez descarga Pythia-160M, unos 300 MB).
+
+```bash
+uv run python demo/servidor.py          # abre http://localhost:8000 en el navegador
+```
+
+Tiene tres pestañas:
+- **Probá con tu tarea**: escribís preguntas con su respuesta (`pregunta | respuesta`, en inglés) y
+  el selector recomienda con cuál de las 6 tareas entrenar. Calcula el gradiente de esas respuestas
+  en Pythia-160M en el momento (2 o 3 segundos para 8 preguntas).
+  Con "Entrenar y comparar" entrena el modelo unos segundos con la recomendada y con la última
+  (5 pasos, tasa 1e-5) y muestra cuánto más seguro quedó de esas respuestas. Necesita
+  `data/h3t/*_train.npy` (se crean con `scripts/prepare_h3t.py`); tarda unos 15 segundos en una Mac M4.
+- **Tareas conocidas**: para las 10 tareas evaluadas, el ranking predicho al lado del efecto que se
+  midió al entrenar.
+- **Antes y después**: ARC-Easy antes y después de entrenar con la tarea recomendada (SciQ), pregunta
+  por pregunta.
+
 ## Correr en Kaggle
 
 1. Subir el repo como dataset privado (`kaggle datasets create -p <carpeta> --dir-mode zip`).
