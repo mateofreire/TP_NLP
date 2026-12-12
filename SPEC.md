@@ -404,4 +404,3 @@ Cada fila costó un experimento. Quien rehaga el trabajo debería evitarlas desd
 - `informe.pdf`: el informe (formato ACL), versión final.
 - `poster.pdf`: el póster A0, versión final.
 - `results/`: tablas, resúmenes y pérdidas por ejemplo de cada experimento.
-- `LITERATURA.md`: trabajos relacionados y caminos sin probar.

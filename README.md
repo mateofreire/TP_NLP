@@ -200,7 +200,6 @@ Para el detalle:
 - [EXPERIMENTOS.md](EXPERIMENTOS.md): bitácora con fecha. Antes de correr cada experimento se
   escribe ahí qué resultado cuenta como éxito; los resultados se agregan después.
 - [SPEC.md](SPEC.md): receta de todo el trabajo (configs, criterios, resultados y trampas conocidas).
-- [LITERATURA.md](LITERATURA.md): trabajos relacionados y caminos sin probar.
 - [survey.pdf](survey.pdf): el survey (marco teórico e hipótesis iniciales).
 
 ## Reproducir los experimentos
@@ -288,7 +287,7 @@ Los kernels que se usaron en cada experimento están en `scripts/kaggle_*`.
 | `informe.pdf`, `poster.pdf` | Científico | las versiones finales |
 | `survey.pdf` | Científico | el survey (marco teórico e hipótesis iniciales) |
 | `notebooks/1_…` a `8_…` | Científico | la historia completa |
-| `EXPERIMENTOS.md`, `SPEC.md`, `LITERATURA.md` | Científico | bitácora, receta y trabajos relacionados |
+| `EXPERIMENTOS.md`, `SPEC.md` | Científico | bitácora y receta |
 | `configs/`, `tp_research/` (`lista`, `run`) | Científico | un archivo por experimento y el comando que los corre |
 | el resto de `src/`, `scripts/` y `results/` | Científico | código y resultados de los experimentos |
 | `task_sets_v3/` | Científico | las 10 tareas evaluadas (`task_sets/` y `task_sets_v1/` son versiones anteriores) |

@@ -16,8 +16,6 @@ al entrenar? Todo está en español.
 4. [README.md](README.md): instalar y correr (`python -m tp_research run configs/<x>.yaml`).
 5. [SPEC.md](SPEC.md): receta de todo el trabajo (fases, configs, criterios, resultados y
    trampas conocidas).
-6. [LITERATURA.md](LITERATURA.md): papers relacionados, qué explican de nuestros
-   resultados y caminos sin probar (A–F).
 
 ## Estado de las hipótesis
 

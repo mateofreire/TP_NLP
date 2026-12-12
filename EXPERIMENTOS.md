@@ -2002,4 +2002,5 @@ el historial de git). Las entradas anteriores de esta bitácora usan las rutas v
 figuras salen a `results/figuras/` y las páginas del TP de ingeniería a
 `results/selector/index.html` y `results/antes_despues/index.html`. En el informe, las mitades A y
 B de los ejemplos evaluados pasan a llamarse mitad de predicción y mitad de medición. También se borra
-`INGENIERIA.md`: sus criterios y resultados están en los notebooks 9 y 10.
+`INGENIERIA.md`: sus criterios y resultados están en los notebooks 9 y 10. Y se borra `LITERATURA.md`, que citan
+algunas entradas anteriores: los trabajos relacionados están en el informe.
