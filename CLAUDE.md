@@ -9,7 +9,7 @@ al entrenar? Todo está en español.
 1. Esta guía (estado y mapa).
 2. `notebooks/`, numerados en orden de lectura: 1–8 son el TP científico y 9–10 el TP de
    ingeniería, todo sin GPU.
-   El informe (`informe/informe.pdf`) y el póster (`docs/poster/poster.pdf`) cuentan lo mismo.
+   El informe (`informe.pdf`) y el póster (`poster.pdf`) cuentan lo mismo.
 3. [EXPERIMENTOS.md](EXPERIMENTOS.md): registro cronológico. Regla del proyecto: **antes de
    correr cada experimento se escribe ahí qué resultado cuenta como éxito**; los
    resultados se agregan después en una sección aparte, sin cambiar el criterio.
@@ -80,28 +80,30 @@ ganancia en aciertos es de menos de un punto. La falla de MedMCQA en 410M queda 
   trayectoria común (`train(..., on_step=...)` en `src/entrenamiento.py` guarda los puntos).
 - `trayectoria.py --semilla`, `analyze_trayectoria.py <carpeta>` y
   `scripts/compare_trayectoria_semillas.py`: réplica con semilla 1.
-- `scripts/figuras.py`: figuras del informe en `figuras/` (sin GPU). `7_conclusion.png` es la
+- `scripts/figuras.py`: figuras del informe en `results/figuras/` (sin GPU). `7_conclusion.png` es la
   figura del resultado principal (figura 1 del informe y la del final del notebook 8).
 - `scripts/analyze_adam_s1.py`, `analyze_trayectoria_crudas.py`, `analyze_eps.py`,
   `analyze_coseno.py`, `analyze_seleccion.py` (sin GPU) y las configs `h3t_adam_s1`,
   `h3t_trayectoria_crudas`, `h3t_lr1e-06`, `h3t_lora`, `h3t_eps`, `h3t_coseno`: los experimentos
   de la fase "hasta dónde llega" (notebook 8). `gate.py --coseno` (tasa a cero) y `--lora`.
-- `informe/`: el informe en LaTeX (`latexmk -pdf informe.tex` desde `informe/`; las figuras
-  salen de `figuras/`). `docs/poster/construir.py`: arma el póster desde `results/` y verifica
-  cada número.
+- `informe.pdf` y `poster.pdf`: versiones finales. Las fuentes (`informe/` en LaTeX, `docs/poster/`)
+  se borraron el 2026-12-11; quedan en el historial de git.
 - `notebooks/1_…` a `8_…`: la historia en orden. 1–3: fase de subdominios; 4–8: enfoque nuevo
   (cambio de enfoque, cordura, H3 entre tareas, Adam y trayectoria, hasta dónde llega). Solo leen `results/`
   (el 3 escribe además `results/h3*/` y `results/h3_comparacion/`).
 - `scripts/*cordura*.py`: chequeos de cordura (`--out` elige la carpeta de resultados).
 - `gate.py --answer-only`: pérdida solo en la respuesta (`answer_labels` en `src/entrenamiento.py`).
 - `tp_research/`: el comando único. `configs/`: un archivo por experimento.
-- TP de ingeniería (criterios y resultados en [INGENIERIA.md](INGENIERIA.md)):
+- TP de ingeniería (criterios y resultados en los notebooks 9 y 10):
   `src/selector.py` (selector de datos), comandos `elegir` / `validar` / `agregar`,
-  `scripts/selector_pagina.py` → `docs/selector/index.html`, `scripts/verificar_selector.py`,
+  `scripts/selector_pagina.py` → `results/selector/index.html`, `scripts/verificar_selector.py`,
   `scripts/validar_v3.py` (flechas de la laptop contra Kaggle). Notebooks 9 (selector) y 10 (antes y después).
   Lo agregado por el usuario se guarda en `results/selector/usuario.npz`.
-  Parte A: `scripts/antes_despues.py` → `docs/antes_despues/index.html` (sin GPU, usa las
+  Antes y después: `scripts/antes_despues.py` → `results/antes_despues/index.html` (sin GPU, usa las
   corridas de `results/h3t_lr1e-06/runs/`).
+- `demo/`: la demo en vivo del TP de ingeniería (`servidor.py`, `index.html`). `demo/datos/` tiene los
+  lotes con los que entrena, para que ande con solo clonar el repo. Los detalles están en
+  `demo/COMO_FUNCIONA.md`. El README distingue qué es de cada TP.
 - `scripts/kaggle_*/`: el kernel de Kaggle de cada experimento (todo lo de GPU corre ahí).
 
 ## Histórico (no usar para trabajo nuevo)

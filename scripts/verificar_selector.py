@@ -1,4 +1,4 @@
-"""Verifica el selector de datos (INGENIERIA.md, V1 y V2). Sin GPU, unos segundos.
+"""Verifica el selector de datos (V1 y V2 del notebook 9). Sin GPU, unos segundos.
 
 Uso:
     python scripts/verificar_selector.py

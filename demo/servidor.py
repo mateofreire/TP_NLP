@@ -9,9 +9,9 @@ Una sola pantalla, con Pythia-160M:
      precalculada de cada una de las 6 bases (ε = 1e-3, la del selector). La que da más alto es la
      recomendada.
   3. "Entrenar y comparar": entrena desde el original con la recomendada y con la última
-     (10 pasos de AdamW, tasa 3e-6, lote 4 de data/h3t/<base>_train.npy, en la GPU de la Mac si
-     hay). Manda lo que hace en cada momento (una línea JSON por evento: los 4 ejemplos que lee
-     en cada paso, cuándo ajusta, cuánto mejora cada pregunta) y al final, para cada pregunta, la
+     (10 pasos de AdamW, tasa 3e-6, lotes de 4 textos de demo/datos/<base>.npy, en la GPU si hay).
+     Manda lo que hace en cada momento (una línea JSON por evento: los 4 ejemplos que lee en cada
+     paso, cuándo ajusta, cuánto mejora cada pregunta) y al final, para cada pregunta, la
      probabilidad de la respuesta correcta y las 5 palabras más probables antes y después.
 
 Uso (desde la raíz del repo):
@@ -19,7 +19,7 @@ Uso (desde la raíz del repo):
     uv run python demo/servidor.py --puerto 8080 --sin-navegador
 
 Solo usa la biblioteca estándar y lo que el repo ya instala. Cómo funciona por dentro:
-demo/README.md.
+demo/COMO_FUNCIONA.md.
 """
 import argparse
 import gc
@@ -40,7 +40,9 @@ from src import selector as S  # noqa: E402
 
 AQUI = Path(__file__).resolve().parent
 MAX_EJEMPLOS, MAX_LARGO = 40, 600
-DATOS_ENTRENO = ROOT / "data" / "h3t"          # secuencias de práctica (scripts/prepare_h3t.py)
+# los 10 lotes de 4 textos que lee con cada base: sorteados con semilla 0 de data/h3t/<base>_train.npy
+# (scripts/prepare_h3t.py), que pesa mucho para el repo
+DATOS_ENTRENO = AQUI / "datos"
 PASOS, LOTE, TASA = 10, 4, 3e-6                # barrido a mano: la recomendada mejora 13 de 14 temas
 
 MODELO = "EleutherAI/pythia-160m"
@@ -177,10 +179,10 @@ class Modelo:
     def entrenar(self, pares, tareas, avisar):
         """Entrena desde el original con cada tarea; llama a `avisar(evento)` en cada paso."""
         import torch
-        faltan = [a for a in tareas if not (DATOS_ENTRENO / f"{a}_train.npy").exists()]
+        faltan = [a for a in tareas if not (DATOS_ENTRENO / f"{a}.npy").exists()]
         if faltan:
             raise FileNotFoundError(f"faltan los datos de entrenamiento en {DATOS_ENTRENO} "
-                                    "(se crean con scripts/prepare_h3t.py)")
+                                    "(vienen con el repo: probá git pull)")
         ej = prompts(pares)
         t0 = time.time()
         with self.lock:
@@ -193,10 +195,7 @@ class Modelo:
             for a in tareas:
                 model.load_state_dict(base)          # cada base arranca del modelo original
                 opt = torch.optim.AdamW(model.parameters(), lr=TASA, betas=(0.9, 0.95), eps=1e-8, weight_decay=0)
-                X = np.load(DATOS_ENTRENO / f"{a}_train.npy", mmap_mode="r")
-                rng = np.random.default_rng(0)
-                lotes = [np.asarray(X[np.sort(rng.choice(len(X), LOTE, replace=False))]).astype(np.int64)
-                         for _ in range(PASOS)]          # los mismos que antes: semilla 0, de a LOTE
+                lotes = np.load(DATOS_ENTRENO / f"{a}.npy").astype(np.int64)      # (PASOS, LOTE, 512)
                 eot = self.tok.eos_token_id
                 avisar({"tipo": "inicio tarea", "tarea": a, "nombre": S.NOMBRES[a], "textos": PASOS * LOTE,
                         "tokens": int(sum(x.size for x in lotes)),

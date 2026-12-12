@@ -555,7 +555,7 @@ const foco=(u,antes,fin)=>{
 const DF=[['pesos','Lee el modelo','Del disco a la memoria: 162 millones de números, en 12 capas.'],
   ['brujula','Arma la brújula','Una forma fija de resumir cada empujón en 16.384 números.'],
   ['flechas','Carga las 6 flechas','Las de las bases de datos, calculadas antes en una GPU.'],
-  ['gpu','Copia a la GPU','Una segunda copia en la GPU de la Mac, para entrenarla en vivo.']];
+  ['gpu','Prepara otra copia','Una segunda copia del modelo (en la GPU, si hay), para entrenarla en vivo.']];
 const D={on:false,shown:0,t0:0,server:0,raf:null,listo:null};
 const MIN=QUIETO?0:1250;
 { // la escena: disco, el modelo (12 capas), la brújula con 6 flechas y la GPU
@@ -575,7 +575,7 @@ const MIN=QUIETO?0:1250;
   g.append(ns('rect',{x:560,y:95,width:130,height:150,rx:12,fill:'#fff',stroke:'#15171e','stroke-width':2}));
   for(let i=0;i<6;i++)g.append(ns('line',{x1:548,y1:110+i*24,x2:560,y2:110+i*24,stroke:'#15171e','stroke-width':2}),ns('line',{x1:690,y1:110+i*24,x2:702,y2:110+i*24,stroke:'#15171e','stroke-width':2}));
   D.gcapas=[];for(let i=0;i<12;i++){const r=ns('rect',{x:585,y:226-i*11,width:80,height:7,rx:3,fill:'#eef1f6'});g.append(r);D.gcapas.push(r);}
-  const t5=ns('text',{x:625,y:270,'text-anchor':'middle'});t5.textContent='GPU de la Mac';g.append(t5);
+  const t5=ns('text',{x:625,y:270,'text-anchor':'middle'});t5.textContent='Copia para entrenar';g.append(t5);
   D.pts=[...Array(6)].map(()=>{const c=ns('circle',{r:4.5,fill:'#15171e',opacity:0});g.append(c);return c;});
   $('dfases').innerHTML=DF.map(([k,t,d],i)=>`<li data-i="${i}"><b>${i+1}. ${t}</b>${d}</li>`).join('');
 }

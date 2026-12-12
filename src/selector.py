@@ -1,4 +1,4 @@
-"""Selector de datos de entrenamiento (TP de ingeniería, ver INGENIERIA.md).
+"""Selector de datos de entrenamiento (TP de ingeniería, ver el notebook 9).
 
 Dada una tarea objetivo B, ordena las tareas candidatas A según la predicción del TP científico:
 P[A, B] = <dirección de Adam de A, gradiente de la respuesta de B>, calculadas en Pythia-160M
@@ -33,7 +33,7 @@ NOMBRES = {"sciq": "SciQ", "arc_easy": "ARC-Easy", "pubmedqa": "PubMedQA", "medm
 # régimen de entrenamiento -> carpeta con los efectos medidos (160M, dos semillas)
 REGIMENES = {"1e-7": "h3t_lr1e-07", "1e-6": "h3t_lr1e-06", "1e-5": "h3t"}
 EPS_VALIDOS = (1e-8, 1e-3)
-EPS_DEFECTO = 1e-3          # decidido por la regla V2 de INGENIERIA.md (ver "Parte B — resultado")
+EPS_DEFECTO = 1e-3          # decidido por la regla V2 del notebook 9
 MODELO, REVISION, K, SEMILLA_SKETCH = "EleutherAI/pythia-160m", "step143000", 16384, 0
 N_LOTES, LOTE = 20, 64
 
@@ -95,7 +95,7 @@ def ranking(objetivo, eps=EPS_DEFECTO, regimen="1e-7"):
 def validar(eps=EPS_DEFECTO, n_perm=20_000):
     """Para cada régimen de 160M: ganancia normalizada media al elegir la candidata con la
     predicción más alta, en cuántas columnas elige la mejor, y p por permutación. Usa la misma
-    cuenta que scripts/analyze_seleccion.py (V1 de INGENIERIA.md)."""
+    cuenta que scripts/analyze_seleccion.py (V1 del notebook 9)."""
     import scripts.analyze_seleccion as S
     S.N_PERM = n_perm
     P = prediccion(eps).reindex(index=TRAIN, columns=TASKS)

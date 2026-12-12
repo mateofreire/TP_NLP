@@ -1,11 +1,11 @@
-"""V3 de INGENIERIA.md: ¿las flechas que calcula el selector en la laptop coinciden con las de Kaggle?
+"""V3 del notebook 9: ¿las flechas que calcula el selector en la laptop coinciden con las de Kaggle?
 
     python scripts/validar_v3.py --calcular   # recalcula en la laptop (MPS/CPU, ~5 min) y guarda
                                               # results/selector/v3_laptop.npz
     python scripts/validar_v3.py              # compara contra las guardadas (sin GPU) y escribe
                                               # results/selector/v3.json
 
-Flechas de evaluación (mitad A) de ARC-Easy, SciQ y GSM8K, y dirección de Adam de SciQ con los
+Flechas de evaluación (mitad de predicción) de ARC-Easy, SciQ y GSM8K, y dirección de Adam de SciQ con los
 mismos 20 lotes de semilla 0 de data/h3t/sciq_train.npy (`scripts/prepare_h3t.py --only sciq`).
 """
 import json

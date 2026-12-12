@@ -6,7 +6,7 @@ Uso:
     python -m tp_research run configs/gate.yaml --no-cache    # recalcula todo
     python -m tp_research run configs/gate.yaml --etapas original sciq
 
-Selector de datos (TP de ingeniería, ver INGENIERIA.md):
+Selector de datos (TP de ingeniería, ver el notebook 9):
     python -m tp_research elegir --objetivo arc_easy [--eps 1e-3] [--regimen 1e-7]
     python -m tp_research validar [--eps 1e-3]
     python -m tp_research agregar objetivo <nombre> <archivo.jsonl>     # "prompt" y "answer"

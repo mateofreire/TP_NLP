@@ -1,9 +1,171 @@
-# TP de NLP (UdeSA): ¿la geometría de los gradientes predice la transferencia entre tareas?
+# Trabajos prácticos de NLP (UdeSA): TP científico y TP de ingeniería
 
-Axel Fritz y Mateo Freire. Modelo: Pythia-160M (`EleutherAI/pythia-160m`, revisión
-`step143000`), con réplica en Pythia-410M.
+**Axel Fritz y Mateo Freire.**
 
-## El resultado en tres líneas
+Este repositorio contiene **los dos trabajos prácticos**. Comparten modelo, código y resultados,
+porque el segundo usa lo que descubrió el primero:
+
+| | TP científico | TP de ingeniería |
+|---|---|---|
+| **Qué es** | Una investigación: antes de entrenar un modelo con una tarea, ¿se puede predecir qué otras tareas van a mejorar? | Una herramienta: decís en qué querés que mejore el modelo y te recomienda con qué datos entrenarlo |
+| **Qué mirar** | [informe.pdf](informe.pdf) y [poster.pdf](poster.pdf) | **[La demo, que corre en tu computadora](#correr-la-demo)** |
+| **Para ver cómo se hizo** | Notebooks [1 a 8](#notebooks-del-tp-científico) | Notebooks [9 y 10](#notebooks-del-tp-de-ingeniería) |
+| **En este README** | [TP científico](#tp-científico) | [TP de ingeniería](#tp-de-ingeniería) |
+
+Qué carpeta corresponde a cada uno está en [Qué archivo es de cada TP](#qué-archivo-es-de-cada-tp).
+
+---
+
+# TP de ingeniería
+
+## Qué es
+
+Si querés que un modelo de lenguaje mejore en algo, tenés que elegir con qué datos entrenarlo.
+Probar uno por uno es lento y necesita GPU. Este TP es un **selector de datos**: a partir de
+unas pocas preguntas con su respuesta, recomienda con cuál de 6 conjuntos de datos conviene
+entrenar, **sin entrenar nada**.
+
+Cómo funciona, en tres pasos:
+
+1. **Tus preguntas.** Calcula hacia dónde habría que mover los parámetros del modelo (Pythia-160M)
+   para que responda mejor esas preguntas. Es una dirección, una "flecha". Tarda 1 o 2 segundos.
+2. **Los datos.** Para cada conjunto de datos ya está calculado hacia dónde mueve al modelo
+   entrenar con él.
+3. **La recomendación.** Compara las flechas. El conjunto cuya flecha más coincide con la de tus
+   preguntas es el recomendado.
+
+Que esa comparación predice qué entrenamiento ayuda es el resultado del TP científico. Lo propio del
+TP de ingeniería es convertirlo en algo que se puede usar:
+
+- **[La demo](demo/)**: una página para probar el selector con temas armados o con preguntas
+  propias. Después entrena el modelo en el momento para ver si la recomendación se cumple.
+- **[El selector](src/selector.py)**: la biblioteca y los comandos de terminal, que también permiten
+  [agregar tareas nuevas](#otras-formas-de-usar-el-selector).
+- **La validación**: contra entrenamientos ya hechos con cada conjunto de datos, el selector
+  acierta el mejor en 8 de 10 tareas (con pasos de entrenamiento chicos; en 5 de 10 con pasos
+  intermedios). Los criterios se escribieron antes de medir y están en
+  los [notebooks 9 y 10](#notebooks-del-tp-de-ingeniería), incluidos los que no se cumplieron.
+
+## Correr la demo
+
+**Qué hace falta:** una computadora con 8 GB de memoria o más, unos 2 GB de disco (más en Linux,
+donde PyTorch incluye las librerías para GPU) e internet la primera vez. **No hace falta GPU** ni
+tener Python instalado.
+
+**1. Instalá [uv](https://docs.astral.sh/uv/getting-started/installation/)**, que se encarga de
+Python y de las dependencias. Después cerrá la terminal y abrí una nueva.
+
+```bash
+# Mac o Linux
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+```powershell
+# Windows (PowerShell)
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+**2. Bajá el repositorio y entrá a la carpeta.**
+
+```bash
+git clone https://github.com/mateofreire/TP_NLP.git
+cd TP_NLP
+```
+
+Sin git: en GitHub, botón verde **Code → Download ZIP**, descomprimilo y abrí la terminal en esa
+carpeta.
+
+**3. Instalá las dependencias** (una sola vez).
+
+```bash
+uv sync --python 3.12
+```
+
+**4. Corré la demo.**
+
+```bash
+uv run python demo/servidor.py
+```
+
+Se abre sola en el navegador; si no, entrá a **http://localhost:8000**. La primera vez descarga el
+modelo (unos 620 MB) y la pantalla de carga queda esperando hasta que termine. Las siguientes
+arranca en unos segundos y no necesita internet. Para cerrarla: **Ctrl+C** en la terminal.
+
+### Qué probar
+
+![La demo: la flecha de las preguntas y las de los 6 conjuntos de datos](demo/captura.png)
+
+1. **Elegí un tema.** Recomendamos empezar por **Ciencias**, donde el resultado se ve más claro.
+2. Tocá **¿Con qué entreno?** La flecha azul son tus preguntas. La verde fuerte es el conjunto de
+   datos recomendado; las verdes claras también ayudarían; las naranjas ayudarían menos o
+   empeorarían.
+3. Tocá **Entrenar y comparar**. Entrena el modelo de verdad dos veces, con el conjunto recomendado
+   y con el último de la lista, y muestra cuánto más seguro queda de tus respuestas con cada uno.
+   Dura unos 45 segundos. En Ciencias da alrededor de 2,3× contra 1,1×.
+4. Probá **Las mías** con tus preguntas: en inglés, con respuestas cortas y al menos dos.
+
+Es un entrenamiento de segundos con un modelo chico, hecho para mostrar la idea. Con temas que no se
+parecen a ninguno de los 6 conjuntos de datos la diferencia es chica y a veces sale al revés. La
+evidencia de que el selector funciona es la validación del
+[notebook 9](notebooks/9_selector.ipynb). Qué calcula exactamente la demo y cómo leer sus números está en
+[demo/COMO_FUNCIONA.md](demo/COMO_FUNCIONA.md).
+
+### Si algo falla
+
+| Qué pasa | Qué hacer |
+|---|---|
+| `uv: command not found` o "no se reconoce" | Cerrá la terminal y abrí una nueva después de instalar uv |
+| "El puerto 8000 está ocupado" | `uv run python demo/servidor.py --puerto 8001` y entrá a http://localhost:8001 |
+| "no se pudo desplegar Pythia-160M" | Falló la descarga del modelo: revisá la conexión y volvé a correr el comando |
+| Va muy lento | Cerrá otros programas: usa hasta unos 4,5 GB de memoria |
+
+La probamos en Mac (con GPU y simulando no tenerla, donde el entrenamiento tarda el doble). En
+Windows y Linux usa las mismas dependencias, pero no la probamos.
+
+## Notebooks del TP de ingeniería
+
+Se pueden leer en GitHub, con los resultados ya a la vista.
+
+| # | Notebook | Qué cuenta |
+|---|---|---|
+| 9 | [9_selector](notebooks/9_selector.ipynb) | Cómo se armó el selector de datos, cómo se validó y qué decisiones tiene la demo |
+| 10 | [10_antes_y_despues](notebooks/10_antes_y_despues.ipynb) | Seguir una recomendación (entrenar con SciQ para mejorar en ARC-Easy) y ver qué cambia, pregunta por pregunta |
+
+## Otras formas de usar el selector
+
+Desde la terminal, con las dependencias ya instaladas:
+
+```bash
+uv run python -m tp_research elegir --objetivo arc_easy      # con qué entrenar para mejorar en ARC-Easy
+uv run python -m tp_research validar                         # cuánto acierta el selector
+uv run python scripts/verificar_selector.py                  # chequea que la validación se reproduce
+```
+
+Para ARC-Easy, el primero del ranking es `arc_easy_train`: un conjunto que agregamos como ejemplo y
+con el que no entrenamos. De los 6 originales, el primero es SciQ.
+
+Agregar un conjunto de datos propio (este ejemplo baja las preguntas de ARC-Easy; tarda unos 7
+minutos en una Mac M4):
+
+```bash
+uv run python scripts/ejemplo_arc_easy_train.py data/selector/arc_easy_train.jsonl
+uv run python -m tp_research agregar candidata arc_easy_train data/selector/arc_easy_train.jsonl
+```
+
+También hay dos páginas que se abren directo en el navegador, sin instalar nada (hay que
+descargarlas, GitHub no las muestra):
+[results/selector/index.html](results/selector/index.html), con el ranking predicho contra lo medido
+para 10 tareas, y [results/antes_despues/index.html](results/antes_despues/index.html), con el antes
+y después del notebook 10. Se rearman con `scripts/selector_pagina.py` y `scripts/antes_despues.py`.
+
+---
+
+# TP científico
+
+## La pregunta y el resultado
+
+**¿La geometría de los gradientes predice la transferencia entre tareas?** Todo con Pythia-160M
+(`EleutherAI/pythia-160m`, revisión `step143000`) y réplica en Pythia-410M.
 
 Entrenamos el modelo con práctica de una tarea A y medimos cuánto cambia otra tarea B. Antes de
 entrenar, predecimos ese cambio con el producto interno entre la dirección en que se mueve el
@@ -14,15 +176,14 @@ no cambia al estimar Adam con otros lotes (0,65 y 0,69). Al subir la tasa la pre
 de a poco: con 1e-6, donde el modelo ya gana aciertos, da 0,34 (apenas arriba de n-gramas), y con
 1e-5 ya no les gana.
 
-El informe está en [informe/informe.pdf](informe/informe.pdf) y el póster en
-[docs/poster/poster.pdf](docs/poster/poster.pdf).
+El trabajo completo está en **[informe.pdf](informe.pdf)** y resumido en **[poster.pdf](poster.pdf)**.
 
-![Resultado principal](figuras/7_conclusion.png)
+![Resultado principal](results/figuras/7_conclusion.png)
 
-## Cómo leer el trabajo
+## Notebooks del TP científico
 
-Los notebooks cuentan la historia en orden. Leen los resultados guardados en `results/`, así que
-corren en una laptop sin GPU.
+Cuentan la historia completa, en orden. Leen los resultados guardados en `results/`, así que corren
+en una laptop sin GPU.
 
 | # | Notebook | Qué cuenta |
 |---|---|---|
@@ -34,27 +195,21 @@ corren en una laptop sin GPU.
 | 6 | [6_entre_tareas](notebooks/6_entre_tareas.ipynb) | La H3 entre tareas: la geometría predice con pasos chicos (0,39–0,43) |
 | 7 | [7_adam_y_trayectoria](notebooks/7_adam_y_trayectoria.ipynb) | **El resultado principal:** con la dirección de Adam sube a 0,63–0,65; qué pasa con pasos grandes |
 | 8 | [8_hasta_donde_llega](notebooks/8_hasta_donde_llega.ipynb) | Hasta dónde llega: otros lotes, tasa 1e-6, LoRA, tasa que baja a cero, ε de Adam, elegir datos; resumen de todo el trabajo |
-| 9 | [9_selector](notebooks/9_selector.ipynb) | TP de ingeniería, parte B: un selector de datos de entrenamiento y su validación |
-| 10 | [10_antes_y_despues](notebooks/10_antes_y_despues.ipynb) | TP de ingeniería, parte A: seguir la recomendación (SciQ para ARC-Easy) y ver qué cambia, pregunta por pregunta |
 
 Para el detalle:
 - [EXPERIMENTOS.md](EXPERIMENTOS.md): bitácora con fecha. Antes de correr cada experimento se
   escribe ahí qué resultado cuenta como éxito; los resultados se agregan después.
 - [SPEC.md](SPEC.md): receta de todo el trabajo (configs, criterios, resultados y trampas conocidas).
 - [LITERATURA.md](LITERATURA.md): trabajos relacionados y caminos sin probar.
-- [survey/main.pdf](survey/main.pdf): el survey (marco teórico e hipótesis iniciales).
-- [figuras/](figuras/): figuras para el informe (`uv run python scripts/figuras.py`).
+- [survey.pdf](survey.pdf): el survey (marco teórico e hipótesis iniciales).
 
-## Instalar
+## Reproducir los experimentos
 
-Hace falta [uv](https://docs.astral.sh/uv/). Las versiones quedan fijadas en `uv.lock`; torch y
-transformers son las mismas que en Kaggle.
+Se instala igual que la demo (pasos 1 a 3 de [Correr la demo](#correr-la-demo)). Las versiones quedan
+fijadas en `uv.lock`; torch y transformers son las mismas que en Kaggle. Para abrir los notebooks:
+`uv run jupyter lab`.
 
-```bash
-uv sync --python 3.12
-```
-
-## Un comando por experimento
+### Un comando por experimento
 
 Cada experimento es un archivo en `configs/` que dice cada etapa: qué comando corre, qué
 archivos produce, si necesita GPU y cuánto tarda.
@@ -95,49 +250,7 @@ GPU no es determinista).
 Análisis sin config (sin GPU): `scripts/geometria_vs_ngramas.py`, `scripts/analyze_adam_1e5.py`,
 `scripts/compare_trayectoria_semillas.py`, `scripts/figuras.py`.
 
-## Selector de datos (TP de ingeniería)
-
-Dada una tarea objetivo, ordena las tareas candidatas para entrenar según la predicción de la
-geometría (Pythia-160M) y muestra lo que se midió al entrenar. Criterios y validación en
-[INGENIERIA.md](INGENIERIA.md); la historia, en los notebooks 9 (selector) y 10 (antes y después).
-
-```bash
-python -m tp_research elegir --objetivo arc_easy            # ranking (ε = 1e-3, tasa 1e-7)
-python -m tp_research validar                               # cuánto acierta, por régimen
-python scripts/ejemplo_arc_easy_train.py data/selector/arc_easy_train.jsonl
-python -m tp_research agregar candidata arc_easy_train data/selector/arc_easy_train.jsonl
-python scripts/selector_pagina.py                           # rearma docs/selector/index.html
-python scripts/verificar_selector.py                        # chequea V1, V2 y la predicción
-python scripts/validar_v3.py --calcular                     # V3: flechas de la laptop contra Kaggle
-python scripts/antes_despues.py                             # parte A: ARC-Easy antes y después de SciQ
-```
-
-Las páginas `docs/selector/index.html` y `docs/antes_despues/index.html` se abren directo en el
-navegador. Agregar una tarea corre el modelo (CPU, MPS o CUDA): una candidata de unas 2000
-preguntas tarda unos 7 minutos en una Mac M4.
-
-## Demo en vivo (AI Fest)
-
-Una página local para probar el selector. Corre en la laptop, en CPU, sin GPU ni internet una vez
-bajado el modelo (la primera vez descarga Pythia-160M, unos 300 MB).
-
-```bash
-uv run python demo/servidor.py          # abre http://localhost:8000 en el navegador
-```
-
-Tiene tres pestañas:
-- **Probá con tu tarea**: escribís preguntas con su respuesta (`pregunta | respuesta`, en inglés) y
-  el selector recomienda con cuál de las 6 tareas entrenar. Calcula el gradiente de esas respuestas
-  en Pythia-160M en el momento (2 o 3 segundos para 8 preguntas).
-  Con "Entrenar y comparar" entrena el modelo unos segundos con la recomendada y con la última
-  (10 pasos, tasa 3e-6) y muestra cuánto más seguro quedó de esas respuestas. Necesita
-  `data/h3t/*_train.npy` (se crean con `scripts/prepare_h3t.py`); tarda unos 25 segundos en una Mac M4.
-- **Tareas conocidas**: para las 10 tareas evaluadas, el ranking predicho al lado del efecto que se
-  midió al entrenar.
-- **Antes y después**: ARC-Easy antes y después de entrenar con la tarea recomendada (SciQ), pregunta
-  por pregunta.
-
-## Correr en Kaggle
+### Correr en Kaggle
 
 1. Subir el repo como dataset privado (`kaggle datasets create -p <carpeta> --dir-mode zip`).
 2. Si el experimento entrena con texto general, agregar también el dataset con `data/h3_50m`.
@@ -149,7 +262,7 @@ Tiene tres pestañas:
 
 Los kernels que se usaron en cada experimento están en `scripts/kaggle_*`.
 
-## Qué no es reproducible tal cual
+### Qué no es reproducible tal cual
 
 - **Los tres experimentos con subdominios (2M, 20M, 50M) quedan como exploratorios.** Sus tablas
   se recalculan desde las pérdidas por ejemplo de `results/h3*/runs`, pero no se vuelven a
@@ -160,22 +273,30 @@ Los kernels que se usaron en cada experimento están en `scripts/kaggle_*`.
 - **Reentrenar en GPU no reproduce bit a bit** (por ejemplo, la condición del issue dio 92,0% y
   89,6% con la misma semilla). Las conclusiones no cambian.
 
-## Estructura
+---
 
-| Carpeta | Contenido |
-|---|---|
-| `notebooks/` | la historia, en orden (1–8) |
-| `results/` | tablas, resúmenes y pérdidas por ejemplo de cada experimento |
-| `figuras/` | figuras para el informe |
-| `informe/` | el informe (LaTeX, formato ACL) y su PDF |
-| `docs/poster/` | el póster A0 y el script que lo arma (`construir.py`) |
-| `configs/`, `tp_research/` | un archivo por experimento y el comando que los corre |
-| `src/` | código común: sketch de gradientes, tareas, entrenamiento, aciertos |
-| `scripts/` | un script por paso; `scripts/kaggle_*` son los kernels de Kaggle |
-| `task_sets_v3/` | las 10 tareas evaluadas (enfoque nuevo) |
-| `task_sets/`, `task_sets_v1/` | versiones de las tareas de la fase de subdominios |
+# Qué archivo es de cada TP
 
-Por fase: la de subdominios usa `src/h1.py`, `src/h2.py`, `src/h3*.py`, `scripts/*h3*` (sin `h3t`),
+| Archivo o carpeta | TP | Contenido |
+|---|---|---|
+| `demo/` | **Ingeniería** | la demo: servidor, página y los textos con los que entrena |
+| `src/selector.py` | **Ingeniería** | el selector de datos |
+| `tp_research/` (`elegir`, `validar`, `agregar`) | **Ingeniería** | los comandos del selector |
+| `scripts/selector_pagina.py`, `antes_despues.py`, `verificar_selector.py`, `validar_v3.py`, `ejemplo_arc_easy_train.py` | **Ingeniería** | páginas, validación y ejemplo |
+| `results/selector/`, `results/antes_despues/` | **Ingeniería** | sus resultados y las dos páginas |
+| `notebooks/9_…` y `10_…` | **Ingeniería** | cómo se hizo |
+| `informe.pdf`, `poster.pdf` | Científico | las versiones finales |
+| `survey.pdf` | Científico | el survey (marco teórico e hipótesis iniciales) |
+| `notebooks/1_…` a `8_…` | Científico | la historia completa |
+| `EXPERIMENTOS.md`, `SPEC.md`, `LITERATURA.md` | Científico | bitácora, receta y trabajos relacionados |
+| `configs/`, `tp_research/` (`lista`, `run`) | Científico | un archivo por experimento y el comando que los corre |
+| el resto de `src/`, `scripts/` y `results/` | Científico | código y resultados de los experimentos |
+| `task_sets_v3/` | Científico | las 10 tareas evaluadas (`task_sets/` y `task_sets_v1/` son versiones anteriores) |
+
+El TP de ingeniería usa del científico el cálculo de gradientes (`src/sketch.py`), las flechas ya
+calculadas y los efectos medidos (`results/h3t*`).
+
+Código del TP científico por fase: la de subdominios usa `src/h1.py`, `src/h2.py`, `src/h3*.py`, `scripts/*h3*` (sin `h3t`),
 `scripts/fetch_*`, `scripts/compute_*sketches.py`; el enfoque nuevo usa `src/entrenamiento.py`,
 `src/aciertos.py`, `src/tareas_v3.py`, `scripts/gate.py`, `scripts/*cordura*`, `scripts/*h3t*`,
 `scripts/*adam*`, `scripts/*trayectoria*` y `scripts/geometria_vs_ngramas.py`.
