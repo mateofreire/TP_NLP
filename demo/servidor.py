@@ -86,8 +86,14 @@ class Modelo:
         self.nombre = NOMBRE
         self.lock = threading.Lock()
         fase("pesos")
-        self.model = GPTNeoXForCausalLM.from_pretrained(MODELO, revision=S.REVISION, dtype=torch.float32).eval()
-        self.tok = AutoTokenizer.from_pretrained(MODELO, revision=S.REVISION)
+
+        def cargar(**kw):
+            return (GPTNeoXForCausalLM.from_pretrained(MODELO, revision=S.REVISION, dtype=torch.float32, **kw).eval(),
+                    AutoTokenizer.from_pretrained(MODELO, revision=S.REVISION, **kw))
+        try:        # primero lo ya bajado: sin internet, consultar a Hugging Face demora casi un minuto
+            self.model, self.tok = cargar(local_files_only=True)
+        except OSError:
+            self.model, self.tok = cargar()
         self.parametros = sum(p.numel() for p in self.model.parameters())
         self.capas = self.model.config.num_hidden_layers
         fase("brujula")

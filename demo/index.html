@@ -394,7 +394,7 @@ const mostrar=r=>{
   $('reco').innerHTML=`<div class="aparece"><small>Para que mejore en ${esc(TEMAS[tema][0].toLowerCase())}</small>
     <span class="big">Entrená con ${esc(CORTO[top.tarea])}</span>
     ${pareja?`<div class="aviso">Pareja: ${esc(CORTO[seg.tarea])} ayudaría casi igual.</div>`:''}
-    <p class="lee">Es la flecha que apunta más parecido a la tuya. Las naranjas apuntan para el otro lado: entrenar con esas empeoraría. Lo calculó ${esc(r.modelo)} en ${coma(r.segundos,1)} segundos, sin entrenar nada.</p>
+    <p class="lee">Es la flecha que apunta más parecido a la tuya. Las naranjas apuntan para el otro lado: entrenar con esas ayudaría menos o empeoraría. Lo calculó ${esc(r.modelo)} en ${coma(r.segundos,1)} segundos, sin entrenar nada.</p>
     <button class="boton v" id="entrenar">Entrenar y comparar</button></div>`;
   ult={pares:preguntas.map(p=>[...p]),mejor:top.tarea,peor:peor.tarea};
   $('entrenar').addEventListener('click',entrenar);};

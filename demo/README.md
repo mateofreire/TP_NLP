@@ -41,7 +41,7 @@ cada visita, pero el servidor sigue con el código con el que arrancó (la pági
    de cada una de las 6 bases. En pantalla: una brújula con tu flecha arriba (azul) y las 6 bases
    girando mientras calcula (mínimo 3,3 segundos, para que se vea). Cuando termina, cada flecha se
    acomoda: la más pegada a la tuya es la recomendada (verde fuerte), las verdes claras también
-   ayudarían, las naranjas empeorarían. El ángulo muestra el orden, agrandado para que se lea; no
+   ayudarían, las naranjas ayudarían menos o empeorarían. El ángulo muestra el orden, agrandado para que se lea; no
    es el ángulo real (los cosenos reales son chicos: el más alto, Ciencias con SciQ, da 0,12).
 3. **Entrenar y comparar**: entrena desde el original con la recomendada y con la última (10 pasos
    de AdamW, tasa 3e-6, 4 textos por paso, en la GPU de la Mac). Arriba dice con qué lo entrena y
@@ -94,7 +94,7 @@ validación.
 3. **¿Con qué entreno?**: que lo toque. Mientras giran las flechas: "Cada pregunta empuja al
    modelo para algún lado cuando aprende. La flecha azul es para dónde lo empujan tus preguntas.
    Las grises son las 6 bases." Cuando se acomodan: "La que quedó pegada a la tuya es la que más
-   te va a ayudar. Las naranjas empujan para el otro lado: lo empeorarían."
+   te va a ayudar. Las naranjas empujan para el otro lado: ayudarían menos o lo empeorarían."
 4. **¿Será cierto?**: que toque *Entrenar y comparar*. "Ahora lo entrenamos de verdad, un ratito
    con la recomendada y otro con la última. Mirá: estos son los textos que lee de SciQ (párrafo,
    pregunta y respuesta). Trata de adivinar cada palabra; donde se equivoca, cambia un poquito sus
