@@ -36,7 +36,7 @@ def load_sketches(domains, group="body", center=False, sketch_dir=SKETCH_DIR):
 
 def load_meta(sketch_dir=SKETCH_DIR):
     p = Path(sketch_dir) / "meta.json"
-    return json.loads(p.read_text()) if p.exists() else {}
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
 
 def cos(a, b):

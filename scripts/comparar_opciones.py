@@ -65,4 +65,4 @@ if __name__ == "__main__":
                              "n": int(len(h["sin_opciones"])), **mcnemar(h["con_opciones"], h["sin_opciones"])}
             print(mname, t, res[mname][t], flush=True)
         del model
-    (OUT / "resumen.json").write_text(json.dumps(res, indent=2, ensure_ascii=False))
+    (OUT / "resumen.json").write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")

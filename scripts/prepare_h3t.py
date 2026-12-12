@@ -54,7 +54,7 @@ def main():
     tok = AutoTokenizer.from_pretrained("EleutherAI/pythia-160m", revision="step143000")
     grams = task_ngrams(tok, [e for t in T.TASKS for e in T.load_task(t, task_dir=TASK_DIR_V3)])
     info_path = out / "prep.json"
-    info = json.loads(info_path.read_text()) if info_path.exists() else {}
+    info = json.loads(info_path.read_text(encoding="utf-8")) if info_path.exists() else {}
     for name in a.only:
         hf, config, split = TRAIN[name]
         ds = T._load_hf(hf, config, split)
@@ -80,7 +80,7 @@ def main():
         info[name] = {**st, "dataset": f"{hf}/{config or ''}/{split}", "ejemplos tomados": len(docs),
                       "entrenamiento": len(chunks) - n_ev - n_gr, "flecha": n_gr, "curva": n_ev}
         print(name, info[name], flush=True)
-        info_path.write_text(json.dumps(info, indent=2, ensure_ascii=False))
+        info_path.write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
 if __name__ == "__main__":

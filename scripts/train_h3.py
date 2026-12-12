@@ -86,7 +86,7 @@ if __name__ == "__main__":
     ap.add_argument("--pilot", action="store_true", help="30 pasos para medir la velocidad")
     args = ap.parse_args()
 
-    meta = json.loads(Path("data/sketches/meta.json").read_text())
+    meta = json.loads(Path("data/sketches/meta.json").read_text(encoding="utf-8"))
     device = pick_device()
     max_len = meta.get("tasks", {}).get("max_len", 2048)
     config = {"model": meta["model"], "revision": meta["revision"], "tokens": args.tokens,
@@ -128,13 +128,13 @@ if __name__ == "__main__":
     (OUT / "runs").mkdir(parents=True, exist_ok=True)
     cfg_path = OUT / "config.json"
     if cfg_path.exists():
-        old = json.loads(cfg_path.read_text())
+        old = json.loads(cfg_path.read_text(encoding="utf-8"))
         diff = {k: (old.get(k), config[k]) for k in FIXED if old.get(k) != config[k]}
         if diff:
             sys.exit(f"La configuración no coincide con la de las corridas ya hechas: {diff}\n"
                      f"Las variables fijas no pueden cambiar entre corridas. Para empezar de "
                      f"nuevo con otra configuración, mover results/h3/ a otra carpeta.")
-    cfg_path.write_text(json.dumps({**config, "device": device}, indent=2))
+    cfg_path.write_text(json.dumps({**config, "device": device}, indent=2), encoding="utf-8")
 
     path = OUT / "runs" / "pretrained_s0.npz"
     if not path.exists():

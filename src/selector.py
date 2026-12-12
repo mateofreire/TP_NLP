@@ -218,7 +218,7 @@ def _guardar(nuevas):
 
 
 def leer_jsonl(path):
-    return [json.loads(l) for l in Path(path).read_text().splitlines() if l.strip()]
+    return [json.loads(l) for l in Path(path).read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
 def agregar_objetivo(nombre, path, **kw):

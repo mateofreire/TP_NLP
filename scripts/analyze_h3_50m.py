@@ -104,7 +104,7 @@ if __name__ == "__main__":
     res["control_dominios_rho"] = h3.spearman(Pd.loc[BASE, Edb.columns].values, Edb.values)
 
     # Curva y comparación de E con los experimentos anteriores
-    res["curva_rho"] = {"2M": 0.123, "20M": json.loads((SEG / "resumen.json").read_text())["principal"]["rho"],
+    res["curva_rho"] = {"2M": 0.123, "20M": json.loads((SEG / "resumen.json").read_text(encoding="utf-8"))["principal"]["rho"],
                         "50M": test["rho"]}
     for nm, path in (("2M", "results/h3/efecto_medido.csv"), ("20M", SEG / "efecto_medido.csv")):
         Eo = pd.read_csv(path, index_col=0).loc[BASE, TT]
@@ -140,5 +140,5 @@ if __name__ == "__main__":
     pd.Series({"rho": test["rho"], "p": test["p"], "ic_inf": ci[0], "ic_sup": ci[1],
                "coincidencias": res["principal"]["coincidencias"], "intervencion_ok": res["intervencion_ok"],
                "respaldada": res["principal"]["respaldada"]}).to_csv(OUT / "verdict.csv")
-    (OUT / "resumen.json").write_text(json.dumps(res, indent=2, ensure_ascii=False, default=float))
+    (OUT / "resumen.json").write_text(json.dumps(res, indent=2, ensure_ascii=False, default=float), encoding="utf-8")
     print(f"-> {OUT / 'resumen.json'}")

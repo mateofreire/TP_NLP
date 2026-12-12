@@ -40,7 +40,7 @@ if __name__ == "__main__":
     d = [res[s]["adam - cruda (recalculadas)"] for s in SETS]
     res["veredicto"] = ("la mejora viene sobre todo de Adam" if all(x > 0.10 for x in d)
                         else "la mejora viene sobre todo de recalcular" if all(x < 0.10 for x in d) else "mixto")
-    (OUT / "resumen_crudas.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
+    (OUT / "resumen_crudas.json").write_text(json.dumps(res, indent=1, ensure_ascii=False), encoding="utf-8")
     for s in SETS:
         print(s)
         for k, v in res[s].items():

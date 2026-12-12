@@ -190,11 +190,11 @@ def fetch_python(n, dataset=PYTHON_DATASET, field=PYTHON_FIELD, seed=0, skip=0, 
 def save_jsonl(docs, path):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w") as f:
+    with open(path, "w", encoding="utf-8") as f:
         for d in docs:
             f.write(json.dumps(d, ensure_ascii=False) + "\n")
 
 
 def load_domain(name, data_dir=DATA_DIR):
-    with open(Path(data_dir) / f"{name}.jsonl") as f:
+    with open(Path(data_dir) / f"{name}.jsonl", encoding="utf-8") as f:
         return [json.loads(line) for line in f]

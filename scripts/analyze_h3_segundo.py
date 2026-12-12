@@ -116,7 +116,7 @@ if __name__ == "__main__":
             print("AVISO: no hay predicción de arxiv_visto (falta geom_h3_segundo.py)")
         for f in ["reproduccion.json", "arxiv_visto_check.json"]:
             if (OUT / f).exists():
-                res[f.removesuffix(".json")] = json.loads((OUT / f).read_text())
+                res[f.removesuffix(".json")] = json.loads((OUT / f).read_text(encoding="utf-8"))
         sec = {}
         for name in ["prediccion_coseno_relativo_corregido.csv", "prediccion_coseno_relativo.csv",
                      "prediccion_coseno_crudo.csv", "prediccion_ngramas.csv"]:
@@ -137,5 +137,5 @@ if __name__ == "__main__":
                    "intervencion_ok": res["intervencion_ok"],
                    "respaldada": res["principal"]["respaldada"]}).to_csv(OUT / "verdict.csv")
 
-    (OUT / "resumen.json").write_text(json.dumps(res, indent=2, ensure_ascii=False, default=float))
+    (OUT / "resumen.json").write_text(json.dumps(res, indent=2, ensure_ascii=False, default=float), encoding="utf-8")
     print(f"-> {OUT / 'resumen.json'}")

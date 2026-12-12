@@ -52,7 +52,7 @@ if __name__ == "__main__":
 
     n_seq = args.tokens // SEQ_LEN
     stats_path = OUT / "prep.json"
-    stats = json.loads(stats_path.read_text()) if stats_path.exists() else {}
+    stats = json.loads(stats_path.read_text(encoding="utf-8")) if stats_path.exists() else {}
     for name in args.only:
         docs = load_domain(name, RAW)
         used_path = DATA_DIR / f"{name}.jsonl"
@@ -78,4 +78,4 @@ if __name__ == "__main__":
               f"{st['descartados por contaminación']} contaminados, {len(train)} secuencias "
               f"({len(train) * SEQ_LEN / 1e6:.1f}M tokens) "
               f"{'OK' if len(train) >= need else f'FALTAN {need - len(train)}'}", flush=True)
-        stats_path.write_text(json.dumps(stats, indent=2, ensure_ascii=False))
+        stats_path.write_text(json.dumps(stats, indent=2, ensure_ascii=False), encoding="utf-8")

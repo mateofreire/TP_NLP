@@ -108,10 +108,10 @@ def main():
         resumen[t] = r
         datos[t] = {"nombre": NOMBRE[t], "resumen": r, "filas": puntos(t, orig, runs, ej)}
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(resumen, indent=1, ensure_ascii=False, default=bool))
+    OUT.write_text(json.dumps(resumen, indent=1, ensure_ascii=False, default=bool), encoding="utf-8")
     PAGINA.parent.mkdir(parents=True, exist_ok=True)
     PAGINA.write_text(TEMPLATE.replace("__DATOS__", json.dumps(datos, ensure_ascii=False, default=bool)
-                                       .replace("</", "<\\/")))
+                                       .replace("</", "<\\/")), encoding="utf-8")
     print(json.dumps(resumen, indent=1, ensure_ascii=False, default=bool))
     print(f"listo: {PAGINA.relative_to(ROOT)}")
 

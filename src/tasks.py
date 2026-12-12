@@ -139,7 +139,7 @@ def _used_in_v1(name):
     path = V1_DIR / f"{name}.jsonl"
     if not path.exists():
         return set()
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         return {int(json.loads(line)["id"].rsplit("-", 1)[1]) for line in f}
 
 
@@ -186,22 +186,22 @@ def build_task(name, n_max=500, seed=1):
 def save_task(name, examples, info=None, task_dir=TASK_DIR):
     task_dir = Path(task_dir)
     task_dir.mkdir(parents=True, exist_ok=True)
-    with open(task_dir / f"{name}.jsonl", "w") as f:
+    with open(task_dir / f"{name}.jsonl", "w", encoding="utf-8") as f:
         for e in examples:
             f.write(json.dumps(e, ensure_ascii=False) + "\n")
     if info is not None:
         path = task_dir / "_info.json"
-        all_info = json.loads(path.read_text()) if path.exists() else {}
+        all_info = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
         all_info[name] = info
-        path.write_text(json.dumps(all_info, indent=2, ensure_ascii=False))
+        path.write_text(json.dumps(all_info, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
 def load_task(name, half=None, task_dir=TASK_DIR):
-    with open(Path(task_dir) / f"{name}.jsonl") as f:
+    with open(Path(task_dir) / f"{name}.jsonl", encoding="utf-8") as f:
         ex = [json.loads(line) for line in f]
     return [e for e in ex if half is None or e["half"] == half]
 
 
 def load_info(task_dir=TASK_DIR):
     path = Path(task_dir) / "_info.json"
-    return json.loads(path.read_text()) if path.exists() else {}
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}

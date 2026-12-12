@@ -86,5 +86,5 @@ if __name__ == "__main__":
              for r in ("160M 1e-7", "160M 1e-6"))
     some = all(res[r]["adam"]["p"] < 0.05 for r in ("160M 1e-7", "160M 1e-6"))
     res["veredicto"] = "sirve para elegir" if ok else ("parcial" if some else "no sirve")
-    (OUT / "resumen.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
+    (OUT / "resumen.json").write_text(json.dumps(res, indent=1, ensure_ascii=False), encoding="utf-8")
     print("VEREDICTO:", res["veredicto"])

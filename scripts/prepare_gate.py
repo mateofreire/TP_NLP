@@ -47,4 +47,4 @@ if __name__ == "__main__":
         info[name] = {**st, "split": split, "secuencias de entrenamiento": len(chunks) - n_eval,
                       "secuencias reservadas": n_eval}
         print(name, info[name], flush=True)
-    (OUT / "prep.json").write_text(json.dumps(info, indent=2, ensure_ascii=False))
+    (OUT / "prep.json").write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8")

@@ -148,5 +148,5 @@ if __name__ == "__main__":
         meta[f"n_{name}"] = n
 
     meta_path = OUT / "meta.json"
-    old = json.loads(meta_path.read_text()) if meta_path.exists() else {}
-    meta_path.write_text(json.dumps({**old, **meta}, indent=2))
+    old = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
+    meta_path.write_text(json.dumps({**old, **meta}, indent=2), encoding="utf-8")

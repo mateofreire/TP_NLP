@@ -62,14 +62,14 @@ if __name__ == "__main__":
     rep = {"pearson": float(np.corrcoef(P.values.ravel(), old.values.ravel())[0, 1]),
            "spearman": h3.spearman(P.values, old.values)}
     rep["reproduce"] = rep["pearson"] > 0.99
-    (OUT / "reproduccion.json").write_text(json.dumps(rep, indent=2))
+    (OUT / "reproduccion.json").write_text(json.dumps(rep, indent=2), encoding="utf-8")
     print("reproducción de la predicción del primer experimento:", rep)
 
     loss = {d: np.load(Path("data/sketches") / f"{d}.npz")["loss"] for d in ["arxiv", "arxiv_visto"]}
     chk = {d: {"media": float(v.mean()), "error estandar": float(v.std(ddof=1) / np.sqrt(len(v))),
                "n": int(len(v))} for d, v in loss.items()}
     chk["valido"] = chk["arxiv_visto"]["media"] < chk["arxiv"]["media"]
-    (OUT / "arxiv_visto_check.json").write_text(json.dumps(chk, indent=2))
+    (OUT / "arxiv_visto_check.json").write_text(json.dumps(chk, indent=2), encoding="utf-8")
     print("chequeo de arxiv_visto:", chk)
 
     np.savez(OUT / "geom_means.npz", **{f"dom:{d}": X.mean(0) for d, X in SD.items()},

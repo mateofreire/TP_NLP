@@ -67,7 +67,7 @@ def compare(new, old, tol, prefixes=None):
 
 
 def run(cfg_path, no_cache, only, force):
-    cfg = yaml.safe_load(Path(cfg_path).read_text())
+    cfg = yaml.safe_load(Path(cfg_path).read_text(encoding="utf-8"))
     print(f"== {cfg['nombre']}: {cfg.get('descripcion', '').strip()}")
     gpu = has_gpu()
     report = []
@@ -127,7 +127,7 @@ def run(cfg_path, no_cache, only, force):
 
 def lista():
     for p in sorted((ROOT / "configs").glob("*.yaml")):
-        c = yaml.safe_load(p.read_text())
+        c = yaml.safe_load(p.read_text(encoding="utf-8"))
         gpu = sum(st.get("minutos", 0) for st in c["etapas"] if st.get("gpu"))
         print(f"{p.relative_to(ROOT)}: {c['nombre']} — {len(c['etapas'])} etapas, ~{gpu} min de GPU")
 

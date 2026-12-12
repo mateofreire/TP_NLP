@@ -70,7 +70,7 @@ def comparar():
         ev["ARC-Easy"]["coseno"] >= 0.999 and ev["ARC-Easy"][f"ε = {S.EPS_DEFECTO:g}"]["ranking igual"])
     res["V3 dirección de Adam (coseno ≥ 0,99)"] = all(
         d["coseno"] >= 0.99 for d in res["dirección de Adam de SciQ"].values())
-    OUT.write_text(json.dumps(res, indent=1, ensure_ascii=False, default=bool))
+    OUT.write_text(json.dumps(res, indent=1, ensure_ascii=False, default=bool), encoding="utf-8")
     print(json.dumps(res, indent=1, ensure_ascii=False, default=bool))
 
 

@@ -96,12 +96,12 @@ if __name__ == "__main__":
     (OUT / "runs").mkdir(parents=True, exist_ok=True)
     cfg_path = OUT / "config.json"
     if cfg_path.exists():
-        old = json.loads(cfg_path.read_text())
+        old = json.loads(cfg_path.read_text(encoding="utf-8"))
         diff = {k: (old.get(k), config[k]) for k in FIXED if old.get(k) != config[k]}
         if diff:
             sys.exit(f"La configuración no coincide con la de las corridas ya hechas: {diff}")
     else:
-        cfg_path.write_text(json.dumps({**config, "device": device}, indent=2))
+        cfg_path.write_text(json.dumps({**config, "device": device}, indent=2), encoding="utf-8")
 
     if args.pretrained:
         path = OUT / "runs" / "pretrained_s0.npz"

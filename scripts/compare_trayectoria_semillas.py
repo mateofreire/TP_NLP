@@ -27,4 +27,4 @@ if __name__ == "__main__":
         res[f"suma de las dos, {name}"] = within_column_test(P0 + P1, load(eff / "efecto.csv"), n_perm=20_000)
     for k, v in res.items():
         print(k, round(v, 3) if isinstance(v, float) else {a: round(b, 3) for a, b in v.items() if a != "por tarea"})
-    (S1 / "comparacion.json").write_text(json.dumps(res, indent=2, ensure_ascii=False))
+    (S1 / "comparacion.json").write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")

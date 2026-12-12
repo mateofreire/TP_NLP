@@ -97,7 +97,7 @@ def run(a):
         model = model.merge_and_unload().eval()
     res = evaluate_all(model, tok, device, a.gsm8k)
     np.savez(OUT / "runs" / f"{name}.npz", **res, train_loss=losses)
-    (OUT / "runs" / f"{name}.json").write_text(json.dumps({**vars(a), "curva": curve, "tokens/s": speed}, indent=1))
+    (OUT / "runs" / f"{name}.json").write_text(json.dumps({**vars(a), "curva": curve, "tokens/s": speed}, indent=1), encoding="utf-8")
     if a.save_weights:
         model.save_pretrained(Path(a.save_weights) / name, safe_serialization=True)
     print(f"{name} listo en {(time.time() - t0) / 60:.1f} min", flush=True)
@@ -108,7 +108,7 @@ def analyze():
     orig = dict(np.load(OUT / "runs" / "original.npz"))
     rows = []
     for p in sorted((OUT / "runs").glob("*.json")):
-        info = json.loads(p.read_text())
+        info = json.loads(p.read_text(encoding="utf-8"))
         r = dict(np.load(p.with_suffix(".npz")))
         for k in sorted(k for k in r if k.startswith("acc:")):
             t = k[4:]
@@ -125,7 +125,7 @@ def analyze():
     res = {"criterio": "en la tarea con la que se entrenó, más aciertos que el original con p < 0,05 (McNemar exacto)",
            "resultado": own.to_dict("records"),
            "cumple": bool(((own["diferencia"] > 0) & (own["p"] < 0.05)).any())}
-    (OUT / "resumen.json").write_text(json.dumps(res, indent=2, ensure_ascii=False, default=float))
+    (OUT / "resumen.json").write_text(json.dumps(res, indent=2, ensure_ascii=False, default=float), encoding="utf-8")
     print("CONDICIÓN:", res["cumple"])
 
 

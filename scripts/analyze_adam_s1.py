@@ -51,6 +51,6 @@ if __name__ == "__main__":
              and res[m]["semilla 1"]["p"] < 0.05 for m in MODELS)
     bad = any(res[m]["semilla 1"]["rho medio"] <= res[m]["cruda"]["rho medio"] for m in MODELS)
     res["veredicto"] = "se replica" if ok else ("no se replica" if bad else "parcial")
-    (OUT / "resumen.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
+    (OUT / "resumen.json").write_text(json.dumps(res, indent=1, ensure_ascii=False), encoding="utf-8")
     print(json.dumps({m: {k: v for k, v in res[m].items() if k != "por tarea semilla 1"} for m in MODELS}, indent=1, ensure_ascii=False))
     print(res["veredicto"])

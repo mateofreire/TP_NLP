@@ -75,7 +75,7 @@ if __name__ == "__main__":
     ap.add_argument("--max-len", type=int, default=2048)
     args = ap.parse_args()
 
-    meta = json.loads(META.read_text())
+    meta = json.loads(META.read_text(encoding="utf-8"))
     device = pick_device()
     print(f"device: {device} | modelo {meta['model']}@{meta['revision']} | k={meta['k']} seed={meta['seed']}")
     tok = AutoTokenizer.from_pretrained(meta["model"], revision=meta["revision"])
@@ -103,4 +103,4 @@ if __name__ == "__main__":
               f"{np.mean(rows['ans_tokens']):.0f} [{time.time() - t0:.0f}s]")
 
     meta["tasks"] = {"max_len": args.max_len}
-    META.write_text(json.dumps(meta, indent=2))
+    META.write_text(json.dumps(meta, indent=2), encoding="utf-8")

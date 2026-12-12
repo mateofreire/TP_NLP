@@ -100,4 +100,4 @@ if __name__ == "__main__":
         print(f"  {k}:", {kk: vv for kk, vv in v.items() if kk != "por tarea"} if isinstance(v, dict) else round(v, 3))
     print("\nEfecto (positivo = ayudó):\n" + E.round(3).to_string())
     print("\nPredicción:\n" + P.round(4).to_string())
-    (OUT / "resumen.json").write_text(json.dumps(res, indent=2, ensure_ascii=False, default=float))
+    (OUT / "resumen.json").write_text(json.dumps(res, indent=2, ensure_ascii=False, default=float), encoding="utf-8")

@@ -87,6 +87,6 @@ if __name__ == "__main__":
     P.to_csv(OUT / "prediccion.csv")
     C.to_csv(OUT / "prediccion_coseno.csv")
     np.savez(OUT / "flechas.npz", **means)
-    (OUT / "confiabilidad.json").write_text(json.dumps(rel, indent=2, ensure_ascii=False))
+    (OUT / "confiabilidad.json").write_text(json.dumps(rel, indent=2, ensure_ascii=False), encoding="utf-8")
     print(P.round(4).to_string())
     print("confiabilidad:", {k: round(v, 2) for k, v in rel.items()})

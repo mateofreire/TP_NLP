@@ -27,7 +27,7 @@ if __name__ == "__main__":
     E = load(OUT / "efecto.csv")
     P = {"adam": load("results/h3t_adam/160m/prediccion_adam.csv"), "cruda": load("results/h3t/prediccion.csv"),
          "n-gramas": load(NGRAMS)}
-    base = json.loads((OUT / "resumen.json").read_text())
+    base = json.loads((OUT / "resumen.json").read_text(encoding="utf-8"))
     res = {"intervencion": base["intervencion"], "intervencion_ok": base["intervencion_ok"]}
     for name, rows in (("todas", None), ("sin PubMedQA", [t for t in TRAIN if t != "pubmedqa"])):
         res[name] = {k: {kk: v for kk, v in within_column_test(p, E, rows=rows, n_perm=20_000).items()}
@@ -46,7 +46,7 @@ if __name__ == "__main__":
         res["veredicto"] = "igual"
     else:
         res["veredicto"] = "peor"
-    (OUT / "resumen_coseno.json").write_text(json.dumps(res, indent=1, ensure_ascii=False, default=float))
+    (OUT / "resumen_coseno.json").write_text(json.dumps(res, indent=1, ensure_ascii=False, default=float), encoding="utf-8")
     print(json.dumps(res["intervencion"]), acc)
     for s in ("todas", "sin PubMedQA"):
         print(s, {k: (round(v["rho medio"], 3), round(v["p"], 4)) for k, v in res[s].items()})

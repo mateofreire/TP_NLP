@@ -83,5 +83,5 @@ if __name__ == "__main__":
         print(D.round(2).to_string())
         print(f"empeora claro: {empeora} de {D.size} | mejora claro: {mejora}")
         print("curva de entrenamiento:\n" + C.round(2).to_string())
-    (OUT / "resumen.json").write_text(json.dumps(res, indent=2, ensure_ascii=False))
+    (OUT / "resumen.json").write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"\n-> {OUT}")

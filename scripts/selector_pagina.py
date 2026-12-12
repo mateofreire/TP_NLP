@@ -210,5 +210,5 @@ dibujar();
 
 if __name__ == "__main__":
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(HTML.replace("__DATOS__", json.dumps(datos(), ensure_ascii=False)))
+    OUT.write_text(HTML.replace("__DATOS__", json.dumps(datos(), ensure_ascii=False)), encoding="utf-8")
     print("listo:", OUT.relative_to(S.ROOT))

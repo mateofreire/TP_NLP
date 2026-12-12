@@ -99,7 +99,7 @@ def run(args):
         np.savez(OUT / "runs" / f"{name}.npz", **res, train_loss=losses)
         (OUT / "runs" / f"{name}.json").write_text(json.dumps(
             {**c, "micro_batch": MICRO, "tokens": args.tokens, "seed": args.seed, "tokens/s": speed,
-             "curva": curve}, indent=1))
+             "curva": curve}, indent=1), encoding="utf-8")
         del model
         torch.cuda.empty_cache()
         print(f"  listo en {(time.time() - t0) / 60:.1f} min", flush=True)
@@ -116,7 +116,7 @@ def analyze():
         p = OUT / "runs" / f"{cid(c)}.json"
         if not p.exists():
             continue
-        info = json.loads(p.read_text())
+        info = json.loads(p.read_text(encoding="utf-8"))
         r = dict(np.load(OUT / "runs" / f"{cid(c)}.npz"))
         mix = [np.mean([pt[d] for d in DOMAINS]) for pt in info["curva"]]
         dom = {d: float(np.mean(r[f"dom:{d}"] - orig[f"dom:{d}"])) for d in DOMAINS}
@@ -137,7 +137,7 @@ def analyze():
                        "en ningún punto; entre las que cumplen, la de menor pérdida final",
            "cumplen": ok["config"].tolist(), "elegida": elegida["config"],
            "elegida cumple": bool(elegida["no sube"]), "fila elegida": elegida.to_dict()}
-    (OUT / "resumen.json").write_text(json.dumps(res, indent=2, ensure_ascii=False, default=float))
+    (OUT / "resumen.json").write_text(json.dumps(res, indent=2, ensure_ascii=False, default=float), encoding="utf-8")
     cols = ["config", "suba máxima", "final", "no sube", "texto reservado vs original",
             "tareas que mejoran", "tareas vs original (media)"]
     print(df[cols].round(4).to_string(index=False))

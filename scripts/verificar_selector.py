@@ -17,7 +17,7 @@ import pandas as pd  # noqa: E402
 
 from src import selector as S  # noqa: E402
 
-ref = json.loads((S.R / "seleccion/resumen.json").read_text())
+ref = json.loads((S.R / "seleccion/resumen.json").read_text(encoding="utf-8"))
 v8, v3 = S.validar(1e-8, n_perm=200), S.validar(1e-3, n_perm=200)
 for reg in S.REGIMENES:
     r = ref[f"160M {reg}"]["adam"]

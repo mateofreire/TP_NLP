@@ -62,4 +62,4 @@ if __name__ == "__main__":
                   if isinstance(v, dict) else round(v, 3))
     print("VEREDICTO:", res["veredicto"])
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "resumen.json").write_text(json.dumps(res, indent=2, ensure_ascii=False))
+    (OUT / "resumen.json").write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")

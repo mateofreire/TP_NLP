@@ -37,10 +37,10 @@ if __name__ == "__main__":
         res[name] = {k: {"rho medio": v["rho medio"], "p": v["p"]} for k, v in res[name].items()}
         res[name]["eps 1e-3 - eps 1e-8"] = res[name]["eps 0.001"]["rho medio"] - res[name]["eps 1e-08"]["rho medio"]
     d = res["entrenado con eps 1e-3"]["eps 1e-3 - eps 1e-8"]
-    ok = json.load(open(OUT / "resumen.json"))["intervencion_ok"]
+    ok = json.load(open(OUT / "resumen.json", encoding="utf-8"))["intervencion_ok"]
     res["veredicto"] = ("no concluyente" if not ok else "el ajuste al optimizador importa" if d > 0.05
                         else "no importa" if d < -0.05 else "empate")
-    (OUT / "resumen_eps.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
+    (OUT / "resumen_eps.json").write_text(json.dumps(res, indent=1, ensure_ascii=False), encoding="utf-8")
     for k in ("entrenado con eps 1e-3", "entrenado con eps 1e-8"):
         print(k, {a: (round(b["rho medio"], 3), round(b["p"], 4)) if isinstance(b, dict) else round(b, 3) for a, b in res[k].items()})
     print("VEREDICTO:", res["veredicto"])

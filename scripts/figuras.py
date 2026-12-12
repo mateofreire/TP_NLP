@@ -58,7 +58,7 @@ def lr_label(lr):
 def curvas():
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))
     for lr, c in zip(LRS, BLUES):
-        cur = json.loads((R / "cordura/runs" / f"sciq_lr{lr}.json").read_text())["curva"]
+        cur = json.loads((R / "cordura/runs" / f"sciq_lr{lr}.json").read_text(encoding="utf-8"))["curva"]
         tok = [r["tokens"] / 1e6 for r in cur]
         axes[0].plot(tok, [r["sciq"] for r in cur], color=c, label=f"tasa {lr_label(lr)}")
         axes[1].plot(tok, [r["mezcla"] for r in cur], color=c, label=f"tasa {lr_label(lr)}")
@@ -137,7 +137,7 @@ def matriz():
 
 
 def por_tarea():
-    res = json.loads((R / "h3t_adam/resumen.json").read_text())
+    res = json.loads((R / "h3t_adam/resumen.json").read_text(encoding="utf-8"))
     fig, axes = plt.subplots(1, 2, figsize=(10, 4.2), sharey=True)
     y = np.arange(len(TASKS))[::-1]
     for ax, m in zip(axes, ["160M", "410M"]):
@@ -202,8 +202,8 @@ def resumen():
 
 
 def trayectoria():
-    runs = [("semilla 0", json.loads((R / "h3t_trayectoria/resumen.json").read_text()), GRAY, BLUE),
-            ("semilla 1", json.loads((R / "h3t_trayectoria_s1/resumen.json").read_text()), AQUA, "#174a8c")]
+    runs = [("semilla 0", json.loads((R / "h3t_trayectoria/resumen.json").read_text(encoding="utf-8")), GRAY, BLUE),
+            ("semilla 1", json.loads((R / "h3t_trayectoria_s1/resumen.json").read_text(encoding="utf-8")), AQUA, "#174a8c")]
     pasos = [0, 25, 50, 75, 102]
     fig, axes = plt.subplots(1, 2, figsize=(10, 4.2), sharey=True)
     for ax, (key, title) in zip(axes, [("1e-5 sin mezcla", "tasa 1e-5"), ("1e-5 con mezcla", "tasa 1e-5 + texto general")]):
@@ -331,7 +331,7 @@ def conclusion(n_boot=1000, seed=0):
 def epsilon():
     def load(p):
         return pd.read_csv(p, index_col=0).loc[TRAIN, TASKS]
-    res = json.loads((R / "h3t_eps/resumen_eps.json").read_text())
+    res = json.loads((R / "h3t_eps/resumen_eps.json").read_text(encoding="utf-8"))
     eps = ["1e-08", "1e-06", "1e-05", "0.0001", "0.001"]
     xl = ["1e-8", "1e-6", "1e-5", "1e-4", "1e-3", "cruda\n(ε → ∞)"]
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.2), gridspec_kw={"width_ratios": [1.15, 1]})

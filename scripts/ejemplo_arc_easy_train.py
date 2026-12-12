@@ -21,7 +21,7 @@ out = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "data/selector/arc_easy_
 out.parent.mkdir(parents=True, exist_ok=True)
 ds = load_dataset("allenai/ai2_arc", "ARC-Easy", split="train")
 n = 0
-with open(out, "w") as f:
+with open(out, "w", encoding="utf-8") as f:
     for r in ds:
         try:
             p, a = FMT["arc_easy"](r)

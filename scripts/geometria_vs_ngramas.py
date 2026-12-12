@@ -93,4 +93,4 @@ if __name__ == "__main__":
         print(m, {k: (round(v, 3) if isinstance(v, float) else v) for k, v in res[m].items() if k != "por tarea"})
         print("   por tarea:", {k: round(v, 2) for k, v in res[m]["por tarea"].items()})
     print("VEREDICTO:", res["veredicto"])
-    Path("results/geometria_vs_ngramas.json").write_text(json.dumps(res, indent=2, ensure_ascii=False))
+    Path("results/geometria_vs_ngramas.json").write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")

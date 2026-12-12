@@ -41,12 +41,12 @@ def _de_json(x):
 class Calculado:
     def __init__(self, path, recalcular):
         self.path, self.recalcular = Path(path), recalcular
-        self.datos = json.loads(self.path.read_text()) if self.path.exists() else {}
+        self.datos = json.loads(self.path.read_text(encoding="utf-8")) if self.path.exists() else {}
         print(f"se recalcula todo desde data/sketches/ y se guarda en {path}" if recalcular else
               f"cálculos con los gradientes: guardados en {path}")
 
     def __call__(self, nombre, cuenta):
         if self.recalcular:
             self.datos[nombre] = _a_json(cuenta())
-            self.path.write_text(json.dumps(self.datos, ensure_ascii=False))
+            self.path.write_text(json.dumps(self.datos, ensure_ascii=False), encoding="utf-8")
         return _de_json(self.datos[nombre])

@@ -77,4 +77,4 @@ if __name__ == "__main__":
             print("  ", kk, {a: (round(b, 3) if isinstance(b, float) else b) for a, b in v.items() if a != "por tarea"}
                   if isinstance(v, dict) else (round(v, 3) if isinstance(v, float) else v))
     print("VEREDICTO:", res["veredicto"])
-    (OUT / "resumen.json").write_text(json.dumps(res, indent=2, ensure_ascii=False))
+    (OUT / "resumen.json").write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")

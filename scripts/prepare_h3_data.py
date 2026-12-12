@@ -33,7 +33,7 @@ if __name__ == "__main__":
     ap.add_argument("--alpha", type=float, default=0.5)
     args = ap.parse_args()
 
-    meta = json.loads(Path("data/sketches/meta.json").read_text())
+    meta = json.loads(Path("data/sketches/meta.json").read_text(encoding="utf-8"))
     tok = AutoTokenizer.from_pretrained(meta["model"], revision=meta["revision"])
     OUT.mkdir(parents=True, exist_ok=True)
 
@@ -56,7 +56,7 @@ if __name__ == "__main__":
         print(f"{name}: {st['documentos']} docs, {st['descartados por contaminación']} descartados, "
               f"{len(train)} secuencias de entrenamiento ({len(train) * SEQ_LEN / 1e6:.2f}M tokens) "
               f"{'OK' if enough else f'FALTAN {need - len(train)}'}")
-    (OUT / "prep.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False))
+    (OUT / "prep.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False), encoding="utf-8")
 
     print(f"\nCon {args.tokens / 1e6:.1f}M tokens por corrida y alpha = {args.alpha}, "
           f"cada dominio necesita {need} secuencias ({need * SEQ_LEN / 1e6:.2f}M tokens).")

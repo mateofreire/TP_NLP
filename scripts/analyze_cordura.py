@@ -46,7 +46,7 @@ def row(name, orig, r, own):
         out.update({"propia": -out["texto"], "propia_error": float("nan")})
     info = OUT / "runs" / f"{name}.json"
     if info.exists():
-        c = json.loads(info.read_text())["curva"]
+        c = json.loads(info.read_text(encoding="utf-8"))["curva"]
         out["curva mezcla (antes -> después)"] = f"{c[0]['mezcla']:.3f} -> {c[-1]['mezcla']:.3f}"
     return out
 
@@ -82,4 +82,4 @@ if __name__ == "__main__":
     print(df.round(4).to_string(index=False))
     for k, v in res.items():
         print(k, v)
-    (OUT / "resumen.json").write_text(json.dumps(res, indent=2, ensure_ascii=False, default=float))
+    (OUT / "resumen.json").write_text(json.dumps(res, indent=2, ensure_ascii=False, default=float), encoding="utf-8")

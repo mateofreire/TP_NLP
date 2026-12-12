@@ -124,7 +124,12 @@ Windows y Linux usa las mismas dependencias, pero no la probamos.
 
 ## Notebooks del TP de ingeniería
 
-Se pueden leer en GitHub, con los resultados ya a la vista.
+Se pueden leer en GitHub, con los resultados ya a la vista. Para ejecutarlos (tardan segundos), con las
+dependencias ya instaladas (pasos 1 a 3 de [Correr la demo](#correr-la-demo)):
+
+```bash
+uv run jupyter lab notebooks
+```
 
 | # | Notebook | Qué cuenta |
 |---|---|---|
@@ -136,9 +141,9 @@ Se pueden leer en GitHub, con los resultados ya a la vista.
 Desde la terminal, con las dependencias ya instaladas:
 
 ```bash
-uv run python -m comandos elegir --objetivo arc_easy      # con qué entrenar para mejorar en ARC-Easy
-uv run python -m comandos validar                         # cuánto acierta el selector
-uv run python scripts/verificar_selector.py                  # chequea que la validación se reproduce
+uv run python -m comandos elegir --objetivo arc_easy   # con qué entrenar para mejorar en ARC-Easy
+uv run python -m comandos validar                      # cuánto acierta el selector
+uv run python scripts/verificar_selector.py            # chequea que la validación se reproduce
 ```
 
 Para ARC-Easy, el primero del ranking es `arc_easy_train`: un conjunto que agregamos como ejemplo y
