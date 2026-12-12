@@ -4,8 +4,76 @@ Registro de lo que se corrió, qué dio y qué se decidió cambiar, en orden cro
 Cada cambio de método se declara acá **antes** de volver a correr; el historial de
 commits de este archivo es la evidencia de ese orden.
 
-Modelo en todos los experimentos: Pythia-160M, checkpoint `step143000`, en float32.
+Modelo en todos los experimentos, salvo las réplicas con Pythia-410M: Pythia-160M, checkpoint
+`step143000`, en float32.
 Gradientes comprimidos con CountSketch (k = 16384, semilla 0), sin embeddings.
+
+---
+
+## Índice
+
+Una fila por experimento. "Criterio" lleva a lo que se declaró antes de correr y "resultado" a lo que
+dio. Donde hay un solo link, las dos cosas están en la misma sección o es un análisis hecho después de ver
+los resultados. ρ es la correlación de Spearman entre lo predicho y lo medido; "n-gramas" es la línea de
+base que solo mira qué palabras comparten los textos. Todas las fechas son de 2026.
+
+**Subdominios (notebooks 1 a 3)**
+
+| Fecha | Experimento | Resultado | Detalle |
+|---|---|---|---|
+| 06/11 | H1: ¿la dirección del gradiente de un subdominio es estable? | **Se cumple.** Coseno entre mitades de 0,89 a 0,93 | [ver](#h1--representatividad-2026-11-06-se-cumple) |
+| 06/11 | H2: ¿cada subdominio se alinea con las tareas de su dominio? | No se cumple: 4 de 8 | [ver](#h2--alineación-dominiotarea-primer-experimento-2026-11-06-no-se-cumple) |
+| 10/11 | H2 otra vez, con ejemplos resueltos en el prompt y otro criterio | **Se cumple, pero parcial:** solo en las tareas de matemática y código | [criterio](#h2--segundo-experimento-cambios-declarados-el-2026-11-10-antes-de-correr), [resultado](#h2--resultado-del-segundo-experimento) |
+| 10/11 | H3 con 2M tokens: ¿la geometría predice la transferencia de subdominio a tarea? | No (ρ = 0,12) | [criterio](#h3--predicción-de-la-transferencia-diseño-declarado-el-2026-11-10-antes-de-entrenar), [resultado](#h3--resultado) |
+| 11/11 | H3 con 20M tokens | Sí (ρ = 0,56), pero empata con n-gramas (0,52) | [criterio](#h3--segundo-experimento-diseño-declarado-el-2026-11-11-antes-de-entrenar), [resultado](#h3--resultado-del-segundo-experimento) |
+| 13/11 | H3 con 50M tokens | No (ρ = 0,29; p = 0,15) | [criterio](#h3--tercer-experimento-50m-tokens-diseño-declarado-el-2026-11-13-antes-de-entrenar), [resultado](#h3--resultado-del-tercer-experimento-50m-tokens) |
+| 19/11 | Los tres entrenamientos contra el modelo original | Entrenar empeora casi todas las tareas: las tres H3 quedan como exploratorias | [ver](#h3--comparación-contra-el-modelo-original-2026-11-19-por-el-issue-4) |
+
+**Cambio de enfoque y cordura (notebooks 4 y 5)**
+
+| Fecha | Experimento | Resultado | Detalle |
+|---|---|---|---|
+| 19/11 | ¿Con qué configuración entrenar? | Tasa 1e-5, lote 64, calentamiento de 200k tokens | [criterio](#barrido-de-la-configuración-de-entrenamiento-declarado-el-2026-11-19-antes-de-correr), [resultado](#barrido-de-la-configuración-de-entrenamiento-resultado) |
+| 19/11 | Condición del issue #4: ¿un modelo entrenado le gana al original? | **Se cumple:** SciQ 80,8% → 92,0%, y 89,6% al repetirlo desde cero | [criterio](#condición-del-issue-4-declarada-el-2026-11-19-antes-de-correr), [resultado](#condición-del-issue-4-resultado), [repetición](#verificación-desde-cero-del-gate-2026-11-19-kaggle---no-cache) |
+| 19/11 | ¿Mostrar las opciones en el prompt empeora al modelo? | En ARC-Easy sí (44,8% → 28,4%), así que no se muestran. En MedMCQA da igual | [ver](#opciones-visibles-o-no-exploratorio-2026-11-19-decidido-después-de-ver-la-condición) |
+| 20/11 | Cordura: ¿lo que empeora es un bug o es olvido? | Es olvido y crece con la tasa. Se elige 1e-7 | [criterio](#chequeos-de-cordura-del-entrenamiento-y-escalera-de-tasas-declarado-el-2026-11-20-antes-de-correr), [resultado](#chequeos-de-cordura--resultado-2026-11-20) |
+| 20/11 | ¿Sirve calcular la pérdida solo en la respuesta? | No: en SciQ olvida más | [criterio](#b-pérdida-solo-en-la-respuesta), [resultado](#b-pérdida-solo-en-la-respuesta-no-sirve) |
+| 24/11 | ¿Sirve mezclar 50% de texto general? | **Cumple el criterio** con 1e-5, aunque las otras tareas siguen empeorando | [criterio](#mezcla-de-texto-general-declarada-el-2026-11-24-antes-de-correr), [resultado](#mezcla-de-texto-general--resultado-2026-11-24) |
+
+**Transferencia entre tareas (notebook 6)**
+
+| Fecha | Experimento | Resultado | Detalle |
+|---|---|---|---|
+| 19/11 | H3 entre tareas, tasa 1e-5 | No (ρ = −0,05; falla el chequeo de PubMedQA) | [criterio](#h3-de-transferencia-entre-tareas-declarada-el-2026-11-19-antes-de-entrenar), [resultado](#h3-de-transferencia-entre-tareas--resultado-2026-11-19) |
+| 20/11 | H3 entre tareas, tasa 1e-7 | **Respaldada** (ρ = 0,39; n-gramas 0,31) | [criterio](#a-h3-entre-tareas-con-tasa-1e-7), [resultado](#a-h3-entre-tareas-con-tasa-1e-7-respaldada) |
+| 24/11 | H3 entre tareas, tasa 1e-5 con mezcla | No (ρ = 0,17; falla el chequeo de PubMedQA) | [criterio](#h3-entre-tareas-con-mezcla-declarada-el-2026-11-24-antes-de-correr), [resultado](#h3-entre-tareas-con-mezcla--resultado-2026-11-24) |
+| 24/11 | Réplica con Pythia-410M, tasa 1e-7 | No se cumple: falla el chequeo de MedMCQA. La correlación se repite (ρ = 0,43) | [criterio](#réplica-de-la-h3-entre-tareas-con-pythia-410m-declarada-el-2026-11-24-antes-de-correr), [resultado](#réplica-con-pythia-410m--resultado-2026-11-25) |
+| 25/11 | ¿La geometría aporta algo que no tengan los n-gramas? | **Sí** (parcial 0,47 y 0,30), pero no predice claramente mejor | [criterio](#geometría-contra-n-gramas-declarado-el-2026-11-25-antes-de-calcular), [resultado](#geometría-contra-n-gramas--resultado-2026-11-25) |
+
+**Dirección de Adam y trayectoria (notebook 7)**
+
+| Fecha | Experimento | Resultado | Detalle |
+|---|---|---|---|
+| 25/11 | Predecir con la dirección que recorre Adam, tasa 1e-7 | **Mejora:** ρ = 0,63 (160M) y 0,65 (410M) | [criterio](#predicción-adaptada-a-adam-declarado-el-2026-11-25-antes-de-correr), [resultado](#predicción-adaptada-a-adam--resultado) |
+| 25/11 | Lo mismo con tasa 1e-5 | No predice (0,13 sin mezcla y 0,22 con mezcla) | [criterio](#flechas-de-adam-con-pasos-grandes-declarado-el-2026-11-25-antes-de-calcular), [resultado](#flechas-de-adam-con-pasos-grandes--resultado) |
+| 30/11 | Recalcular las flechas sobre una trayectoria común, tasa 1e-5 | Parcial: 0,32 sin mezcla y 0,43 con mezcla | [criterio](#flechas-sobre-una-trayectoria-común-declarado-el-2026-11-30-antes-de-correr), [resultado](#flechas-sobre-una-trayectoria-común--resultado) |
+| 01/12 | Réplica de la trayectoria con otra semilla | Se replica por poco (0,28 y 0,32) | [criterio](#réplica-de-la-trayectoria-común-con-otra-semilla-declarado-el-2026-12-01-antes-de-correr), [resultado](#réplica-de-la-trayectoria-común-con-otra-semilla--resultado) |
+| 04/12 | Trayectoria con las flechas crudas, repitiendo la semilla 0 | Mixto. Adam dio 0,28 con mezcla: el 0,43 fue en buena parte suerte | [criterio](#flechas-crudas-sobre-la-trayectoria-común-declarado-el-2026-12-04-antes-de-correr), [resultado](#flechas-crudas-sobre-la-trayectoria-común--resultado) |
+
+**Hasta dónde llega (notebook 8)**
+
+| Fecha | Experimento | Resultado | Detalle |
+|---|---|---|---|
+| 04/12 | Réplica de Adam con otros lotes, tasa 1e-7 | **Se replica:** 0,65 (160M) y 0,69 (410M) | [criterio](#réplica-de-la-predicción-de-adam-con-otros-lotes-declarado-el-2026-12-04-antes-de-correr), [resultado](#réplica-de-la-predicción-de-adam-con-otros-lotes--resultado) |
+| 04/12 | Tasa intermedia 1e-6 | Se sostiene con reservas (0,34; n-gramas 0,28; falla PubMedQA) | [criterio](#tasa-intermedia-1e-6-declarado-el-2026-12-04-antes-de-correr), [resultado](#tasa-intermedia-1e-6--resultado) |
+| 04/12 | Entrenar con LoRA | No predice (0,07): aprende y olvida como con un paso grande | [criterio](#entrenar-con-lora-declarado-el-2026-12-04-antes-de-correr), [resultado](#entrenar-con-lora--resultado) |
+| 04/12 | ¿Sirve para elegir con qué tarea entrenar? | **Sí:** con 1e-7 elige la mejor en 7 de 10. En aciertos la ganancia es chica | [criterio](#elegir-datos-con-la-predicción-declarado-el-2026-12-04-antes-de-calcular), [resultado](#elegir-datos-con-la-predicción--resultado) |
+| 04/12 | Hiperparámetro ε de Adam | **La flecha con ε = 1e-3 predice mejor:** 0,79 contra 0,63 | [criterio](#hiperparámetro-ε-de-adam-declarado-el-2026-12-04-antes-de-correr), [resultado](#hiperparámetro-ε-de-adam--resultado) |
+| 04/12 | Tasa que baja a cero | No concluyente: falla el chequeo de PubMedQA (ρ = 0,42) | [criterio](#tasa-que-baja-a-cero-declarado-el-2026-12-04-antes-de-correr), [resultado](#tasa-que-baja-a-cero--resultado) |
+
+**Rutas viejas.** En las entradas solo se actualizó la carpeta de las tareas (`tareas/`, antes `task_sets`).
+Algunas nombran archivos que después se borraron y quedan en el historial de git: `LITERATURA.md` (los trabajos relacionados están en
+`informe.pdf`) y `results/gate_opciones_visibles/`.
 
 ---
 
@@ -1279,6 +1347,9 @@ Lectura (no declarada antes, es exploratoria):
   flecha de evaluación (pérdida de la respuesta). El chequeo de intervención supone que
   entrenar con A siempre ayuda a A, y eso no vale para MedMCQA en 410M.
 - No se cambia el veredicto por esto: el criterio se fijó antes.
+- *(Corregido el 2026-12-10: con la dirección de Adam ese producto interno es positivo, así que
+  la predicción que mejor funciona no anticipa la falla de MedMCQA, que queda sin explicar. Ver
+  "Predicción adaptada a Adam — resultado".)*
 
 **Olvido con 410M** (`results/cordura_410m`, positivo en "texto" = empeora el texto
 general): a 1e-7, SciQ +0,013 y GSM8K +0,005 (casi nada); a 1e-6, +0,070 y +0,079. La
@@ -1618,32 +1689,6 @@ entre 0,32 y 0,43 (0,42 sumando las dos). La geometría sigue aportando algo pro
 las diferencias que estamos midiendo con tasa 1e-5; con tasa 1e-7 (0,63–0,65) las
 diferencias son mucho más grandes que ese ruido.
 
-## Limpieza del repositorio para la entrega (2026-12-02)
-
-No cambia ningún resultado. Ordena el repo para que se lea como una historia.
-
-- **Notebooks numerados en orden de lectura:** `1_h1_representatividad`, `2_h2_alineacion`,
-  `3_h3_subdominios` (antes `h3_transferencia`) y cuatro nuevos para el enfoque nuevo:
-  `4_cambio_de_enfoque`, `5_cordura`, `6_entre_tareas`, `7_adam_y_trayectoria`. Los nuevos solo
-  leen `results/`, recalculan los números principales con las funciones de los scripts y los
-  comparan con lo guardado (coinciden).
-- **Figura del resultado principal:** `figuras/7_conclusion.png` (`scripts/figuras.py`,
-  función `conclusion`; la misma figura cierra el notebook 7). Cada predicción en cada
-  régimen con IC 95% por bootstrap de las preguntas evaluadas (1000 remuestreos, los mismos
-  para todas las predicciones de un régimen) y la banda del 95% de la nula por permutación
-  dentro de columnas (−0,30 a 0,30). Con tasa 1e-7, el IC de Adam (160M [0,60; 0,70], 410M
-  [0,56; 0,72]) no se superpone con los de n-gramas ni gradiente crudo. El IC solo mide el
-  ruido de las preguntas evaluadas, no el de estimar Adam con 20 lotes. Análisis hecho
-  después de ver los resultados: es una presentación, no una prueba nueva.
-- **Borrado** (queda en el historial de git): `PROPUESTA_ISSUE4.md` (ya implementada),
-  `results/gate_opciones_visibles/` (formato descartado), `results/h2_opciones/` con
-  `scripts/exploratorio_h2_opciones.py` y `scripts/kaggle_h2_opciones/` (exploración previa al
-  issue #4), `scripts/exploratorio_h3_segundo.py`, `scripts/kaggle_smoke/` (prueba de humo),
-  `requirements.txt` (desactualizado; se instala con `uv`) y `docs/bitacora.html` (repetía esta
-  bitácora).
-- `README.md` pasa a ser la puerta de entrada (resultado, figura, orden de lectura) y `SPEC.md`
-  describe todo el trabajo, no solo la fase de subdominios.
-
 ## Réplica de la predicción de Adam con otros lotes (declarado el 2026-12-04, antes de correr)
 
 Motivo: la predicción con la dirección de Adam (0,63 en 160M y 0,65 en 410M, tasa 1e-7) usa
@@ -1970,39 +2015,3 @@ predicción es la distancia que recorre el modelo: el coseno recorre menos. No s
 de "entrenar menos": una tasa constante más baja probablemente daría lo mismo. Mirado después,
 con la flecha de ε = 1e-3 (ver la sección anterior) la predicción sube a 0,56 (0,60 sin
 PubMedQA).
-
-## Revisión de consistencia entre informe, póster y notebooks (2026-12-10)
-
-Sin experimentos nuevos ni cambios de criterio; solo se alinea cómo se cuentan los resultados ya
-registrados.
-
-- **MedMCQA en 410M.** La lectura de "Réplica con Pythia-410M — resultado" decía que la
-  geometría anticipaba la falla porque el producto interno crudo de MedMCQA consigo misma es
-  negativo. Con la dirección de Adam ("Predicción adaptada a Adam — resultado") ese producto
-  interno es claramente positivo, así que la predicción que mejor funciona no anticipa la falla,
-  que queda sin explicar. Corregido en el informe, el notebook 6 y CLAUDE.md.
-- **Notebooks.** Nuevo `notebooks/8_hasta_donde_llega.ipynb` con los experimentos declarados el
-  2026-12-04 (réplica de Adam con otros lotes, tasa 1e-6, LoRA, tasa que baja a cero, ε de Adam,
-  elegir datos) y el resumen final; recalcula la tabla 1 del informe desde `results/` y verifica
-  cada celda. El notebook 7 suma la semilla 0 repetida de la trayectoria (flechas crudas) y ya no
-  presenta el 0,43 con mezcla como resultado estable.
-- **Figura del resultado principal** (`figuras/7_conclusion.png`): suma la tasa 1e-6 y muestra
-  la trayectoria como sus tres corridas (0,43, 0,32 y 0,28 con mezcla) en vez de la suma de dos
-  semillas. Pasa a ser la figura 1 del informe (antes `5_resumen.png`, con los mismos números).
-- **Póster.** La fila de 1e-6 del bloque 5 mezclaba aciertos de la H3 con 1e-6 (87,2%) con el
-  olvido de la escalera de tasas; ahora aciertos y olvido de las tres filas salen de la escalera
-  (80,4%, 86,8% y 90,0%). El coseno de H1 se informa como "entre 0,88 y 0,93" (peor caso 0,876),
-  igual que el informe. El título del bloque 3 describe el daño ("entrenar con una tarea daña a
-  casi todas") en vez de atribuir la falla de la predicción solo al olvido, como la discusión
-  del informe.
-
-## Orden del repo con las versiones finales (2026-12-11)
-
-Sin experimentos nuevos ni números distintos. El informe y el póster quedan en la raíz
-(`informe.pdf`, `poster.pdf`), igual que el survey (`survey.pdf`), y se borran `informe/`, `docs/`, `figuras/` y `survey/` (las fuentes quedan en
-el historial de git). Las entradas anteriores de esta bitácora usan las rutas viejas. Ahora las
-figuras salen a `results/figuras/` y las páginas del TP de ingeniería a
-`results/selector/index.html` y `results/antes_despues/index.html`. En el informe, las mitades A y
-B de los ejemplos evaluados pasan a llamarse mitad de predicción y mitad de medición. También se borra
-`INGENIERIA.md`: sus criterios y resultados están en los notebooks 9 y 10. Y se borra `LITERATURA.md`, que citan
-algunas entradas anteriores: los trabajos relacionados están en el informe.
