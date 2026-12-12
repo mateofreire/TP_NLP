@@ -3,7 +3,7 @@
 
 \subsection{Modelos y tareas}
 
-Usamos Pythia \citep{biderman2023pythia} de 160M y 410M parámetros en su último punto de preentrenamiento (\texttt{step143000}). Entrenamos con seis tareas que tienen datos de práctica: SciQ \citep{welbl2017sciq}, PubMedQA \citep{jin2019pubmedqa}, MedMCQA \citep{pal2022medmcqa}, GSM8K \citep{cobbe2021gsm8k}, AQuA-RAT \citep{ling2017aqua} y HellaSwag \citep{zellers2019hellaswag}. Evaluamos sobre esas seis más ARC-Easy \citep{clark2018arc}, HumanEval \citep{chen2021codex}, MBPP \citep{austin2021mbpp} y LAMBADA \citep{paperno2016lambada}. Cada conjunto de evaluación tiene hasta 500 ejemplos con tres ejemplos resueltos en el prompt y se parte en dos mitades fijas: la mitad A se usa para calcular las predicciones y la mitad B para medir los efectos, así que la predicción nunca ve los ejemplos con que se la juzga. De los datos de entrenamiento descartamos todo ejemplo que comparte una secuencia de 13 tokens con una pregunta evaluada (apéndice~\ref{app:tareas}).
+Usamos Pythia \citep{biderman2023pythia} de 160M y 410M parámetros en su último punto de preentrenamiento (\texttt{step143000}). Entrenamos con seis tareas que tienen datos de práctica: SciQ \citep{welbl2017sciq}, PubMedQA \citep{jin2019pubmedqa}, MedMCQA \citep{pal2022medmcqa}, GSM8K \citep{cobbe2021gsm8k}, AQuA-RAT \citep{ling2017aqua} y HellaSwag \citep{zellers2019hellaswag}. Evaluamos sobre esas seis más ARC-Easy \citep{clark2018arc}, HumanEval \citep{chen2021codex}, MBPP \citep{austin2021mbpp} y LAMBADA \citep{paperno2016lambada}. Cada conjunto de evaluación tiene hasta 500 ejemplos con tres ejemplos resueltos en el prompt y se parte en dos mitades fijas: la \emph{mitad de predicción}, con la que calculamos las predicciones, y la \emph{mitad de medición}, con la que medimos los efectos, así que la predicción nunca ve los ejemplos con que se la juzga. De los datos de entrenamiento descartamos todo ejemplo que comparte una secuencia de 13 tokens con una pregunta evaluada (apéndice~\ref{app:tareas}).
 
 \subsection{Entrenamiento y efecto medido}
 
@@ -13,11 +13,11 @@ Como medida del efecto usamos la pérdida de la respuesta, la entropía cruzada 
 \[
 E[A,B] = L_B(\theta_0) - L_B(\theta_A),
 \]
-con $\theta_0$ el modelo original, $\theta_A$ el entrenado con $A$ y $L_B$ la pérdida media en la mitad B de $B$, promediada sobre las dos semillas; un efecto positivo significa que $A$ ayudó a $B$. Antes de interpretar cada experimento verificamos la intervención: entrenar con $A$ tiene que bajar la pérdida de la propia $A$ en más de dos errores estándar.
+con $\theta_0$ el modelo original, $\theta_A$ el entrenado con $A$ y $L_B$ la pérdida media en la mitad de medición de $B$, promediada sobre las dos semillas; un efecto positivo significa que $A$ ayudó a $B$. Antes de interpretar cada experimento verificamos la intervención: entrenar con $A$ tiene que bajar la pérdida de la propia $A$ en más de dos errores estándar.
 
 \subsection{Predicción}
 
-Si el entrenamiento mueve los parámetros un paso chico $\Delta\theta$, la pérdida de $B$ cambia aproximadamente en $-\langle \Delta\theta, \nabla L_B \rangle$. Llamamos flecha de $B$ a $e_B = \nabla L_B(\theta_0)$, el gradiente de la pérdida de la respuesta promediado sobre la mitad A de $B$, y probamos dos direcciones para $A$:
+Si el entrenamiento mueve los parámetros un paso chico $\Delta\theta$, la pérdida de $B$ cambia aproximadamente en $-\langle \Delta\theta, \nabla L_B \rangle$. Llamamos flecha de $B$ a $e_B = \nabla L_B(\theta_0)$, el gradiente de la pérdida de la respuesta promediado sobre la mitad de predicción de $B$, y probamos dos direcciones para $A$:
 
 \begin{itemize}
 \item \textbf{Cruda}: $g_A$, el gradiente de la pérdida de lenguaje promediado sobre 500 secuencias de práctica de $A$ que no se usan para entrenar. Supone descenso por gradiente simple.
@@ -26,7 +26,7 @@ Si el entrenamiento mueve los parámetros un paso chico $\Delta\theta$, la pérd
 
 La predicción es $P[A,B] = \langle d_A, e_B\rangle$ (o con $g_A$). Los gradientes se calculan en precisión simple sobre todos los parámetros salvo las matrices de embeddings, y se comprimen con un CountSketch de dimensión 16384 \citep{charikar2002countsketch}, que conserva los productos internos en promedio.
 
-\paragraph{Control de palabras compartidas.} Para saber si la geometría aporta algo más que el parecido superficial de los textos, comparamos contra $N[A,B]$, la proporción de secuencias distintas de cuatro tokens de la mitad A de $B$ que aparecen en los datos de entrenamiento de $A$. No usa el modelo.
+\paragraph{Control de palabras compartidas.} Para saber si la geometría aporta algo más que el parecido superficial de los textos, comparamos contra $N[A,B]$, la proporción de secuencias distintas de cuatro tokens de la mitad de predicción de $B$ que aparecen en los datos de entrenamiento de $A$. No usa el modelo.
 
 \subsection{Evaluación de la predicción}
 

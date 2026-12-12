@@ -133,7 +133,7 @@ def matriz():
                 ax.add_patch(plt.Rectangle((j - 0.5, i - 0.5), 1, 1, fill=False, edgecolor=INK, linewidth=1.5))
     ax.set_xticks(range(len(TASKS)), [NAMES[t] for t in TASKS], rotation=30, ha="right")
     ax.set_yticks(range(len(TRAIN)), [NAMES[t] for t in TRAIN])
-    ax.set_xlabel("tarea evaluada (mitad B)")
+    ax.set_xlabel("tarea evaluada (mitad de medición)")
     ax.set_ylabel("entrenado con")
     cb = fig.colorbar(im, ax=ax, fraction=0.03, pad=0.02)
     cb.set_label(f"efecto (nats; azul = ayuda; recortado a ±{lim})")
