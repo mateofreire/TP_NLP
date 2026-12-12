@@ -34,7 +34,7 @@ cada visita, pero el servidor sigue con el código con el que arrancó (la pági
    bases y copiar el modelo a la GPU de la Mac para entrenar. Cada fase se muestra al menos 1,25
    segundos para que se lea (en total unos 5 segundos; la carga real tarda unos 4). También aparece
    sola si abrís la página mientras el servidor arranca.
-1. **Elegí un tema**: Ciencias, Matemática, Historia, Deportes, Situaciones cotidianas o "Las
+1. **Elegí un tema**: Ciencias, Matemática, Historia, Emociones, Charla o "Las
    mías" (preguntas en inglés con su respuesta). Se pueden borrar o sumar preguntas.
 2. **¿Con qué entreno?**: el modelo calcula en el momento hacia dónde empujan esas respuestas al
    modelo (el gradiente de su pérdida, comprimido como en el TP) y lo compara con la flecha de Adam
@@ -116,8 +116,8 @@ diferencia es chica."
 | Ciencias | SciQ 2,3× | AQuA-RAT 1,06× | *gravity* pasa de 7,8% a 31% (con la última, 9%); ya era la primera palabra |
 | Matemática | AQuA-RAT 1,32× | MedMCQA 1,15× | ninguna respuesta se da vuelta; "8" entra entre las 5 más probables (4,7% → 6,5%) |
 | Historia | SciQ 1,18× | GSM8K 0,96× | "1945" pasa a ser la primera palabra |
-| Deportes | SciQ 1,07× | AQuA-RAT 0,72× | la recomendada casi no cambia; la última empeora |
-| Situaciones cotidianas | SciQ 1,01× | MedMCQA 0,96× | casi nada: es el tema más flojo (SciQ y HellaSwag salen parejas) |
+| Emociones | MedMCQA 1,30× | HellaSwag 1,14× | *happy* pasa de 2,5% a 6,3%; "sad" pasa a ser la primera palabra para la que perdió al perro |
+| Charla | HellaSwag 1,07× | PubMedQA 0,97× | cambia poco: es el tema más flojo |
 
 Tiempos: el cálculo de la recomendación tarda 1 a 3,5 segundos en CPU; el entrenamiento, 24 a 25
 segundos en total (los dos), que la página muestra en unos 44. Con la Mac corta de memoria llegó a
@@ -133,8 +133,14 @@ segundos en total (los dos), que la página muestra en unos 44. Con la Mac corta
   probablemente diría". Probamos lo mismo en Historia, Deportes y Situaciones cotidianas y empeoró:
   la recomendación salía al revés (Historia: MedMCQA 1,17× contra HellaSwag 1,28×; Cotidianas:
   GSM8K 0,98× contra MedMCQA 1,18×), porque con 8 palabras hay poca señal. Esos tres temas
-  quedaron con las respuestas anteriores. Con preguntas de una palabra, Ciencias pasó de 3,2× a
+  quedaron con las respuestas anteriores (después, Deportes y Situaciones cotidianas se cambiaron por
+  Emociones y Charla, ver abajo). Con preguntas de una palabra, Ciencias pasó de 3,2× a
   2,3× y *gravity* ya no se da vuelta (ya era la primera).
+- **Emociones y Charla reemplazan a Deportes y Situaciones cotidianas**, para que no todos los temas
+  recomienden SciQ. Salieron de probar 24 temas (21 entrenados con las 6 bases, una corrida cada
+  uno) y elegir los que mejor se ven: son ejemplos elegidos, no evidencia. En esos 21 la recomendada
+  le ganó a la última en 17, pero fue la mejor de las 6 solo en 4 o 5, casi lo mismo que al azar. En
+  Emociones, SciQ habría ayudado un poco más (1,35×) que la recomendada.
 - Con 10 pasos las respuestas generadas casi nunca cambian: por eso la demo muestra las 5 palabras
   más probables y la chance de la correcta, que sí se mueven. Cuando la correcta pasa a ser la
   primera, lo dice.
