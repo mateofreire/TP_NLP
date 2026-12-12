@@ -54,7 +54,8 @@ corrida, salvo que se indique):
   prosa (arXiv–PubMed, coseno 0,75) y formal (Matemática–Python, 0,74; 0,78 en la
   corrida final).
 
-Resultados: `results/h1/` (final) y `results/h1_primer_experimento/` (primera corrida).
+Resultados: `results/h1/` (final). La primera corrida (`results/h1_primer_experimento/`) se borró el
+2026-12-12 y queda en el historial de git.
 
 ---
 
@@ -84,7 +85,8 @@ dominio emparejado es el más alineado de los cuatro (por azar: 2; P(≥ 5 | aza
 El resultado no cambia sin la corrección por confiabilidad ni incluyendo embeddings;
 con la alineación cruda (sin restar la dirección común) da 2 de 8.
 
-Resultados: `results/h2_primer_experimento/`. Ejemplos usados: `task_sets_v1/`.
+Resultados: `results/h2_primer_experimento/` (borrado el 2026-12-12, queda en el historial de
+git). Ejemplos usados: `task_sets_v1/`.
 
 ### Diagnóstico (análisis posterior, exploratorio)
 

@@ -182,8 +182,11 @@ El trabajo completo está en **[informe.pdf](informe.pdf)** y resumido en **[pos
 
 ## Notebooks del TP científico
 
-Cuentan la historia completa, en orden. Leen los resultados guardados en `results/`, así que corren
-en una laptop sin GPU.
+Cuentan la historia completa, en orden, y se pueden leer en GitHub con los resultados ya a la vista.
+
+Para volver a correrlos no hace falta GPU: del 3 al 8 alcanza con los resultados guardados en
+`results/`. El 1 y el 2 necesitan además los gradientes de cada documento (`data/sketches/`), que pesan
+1 GB y no están en el repo; se recrean con los comandos que están al principio de cada notebook.
 
 | # | Notebook | Qué cuenta |
 |---|---|---|
@@ -244,6 +247,12 @@ GPU no es determinista).
 | `h3t_410m.yaml` | Réplica con Pythia-410M (y su escalera de cordura) | 5, 6 | sí (~27 min por entrenamiento) |
 | `h3t_adam.yaml` | Predicción con la dirección de Adam (160M y 410M) | 7 | ~17 + 46 min |
 | `h3t_trayectoria.yaml`, `h3t_trayectoria_s1.yaml` | Flechas sobre una trayectoria común (2 semillas) | 7 | ~1,6–2 h cada una |
+| `h3t_trayectoria_crudas.yaml` | Repite la trayectoria guardando también las flechas crudas | 7, 8 | ~2,3 h |
+| `h3t_adam_s1.yaml` | Réplica de la predicción de Adam con otros lotes (160M y 410M) | 8 | ~20 + 45 min |
+| `h3t_lr1e-06.yaml` | H3 entre tareas, tasa 1e-6 | 8 | sí (~9 min por entrenamiento) |
+| `h3t_lora.yaml` | H3 entre tareas, entrenando con LoRA | 8 | sí (~9 min por entrenamiento) |
+| `h3t_coseno.yaml` | H3 entre tareas, tasa que baja a cero | 8 | sí (~9 min por entrenamiento) |
+| `h3t_eps.yaml` | H3 entre tareas con ε = 1e-3 en Adam, y flechas con varios ε | 8 | sí (~9 min por entrenamiento, más ~20 de flechas) |
 | `datos_h3_50m.yaml` | Texto de los 4 subdominios (`data/h3_50m`) | — | sin GPU, ~3–4 h e internet |
 
 Análisis sin config (sin GPU): `scripts/geometria_vs_ngramas.py`, `scripts/analyze_adam_1e5.py`,
