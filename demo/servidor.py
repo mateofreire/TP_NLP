@@ -1,26 +1,30 @@
-"""Demo del selector de datos (TP de ingeniería) para mostrar en vivo.
+"""Demo del selector de datos (TP de ingeniería) para mostrar en vivo en el AI Fest.
 
-Levanta una página local con tres pestañas:
-  1. Probalo: el visitante elige un tema o escribe sus preguntas (pregunta | respuesta, en
-     inglés); Pythia-160M calcula en la laptop el gradiente de esas respuestas y el selector
-     ordena las 6 bases de entrenamiento. Con "Entrenar y comparar" entrena unos segundos con la
-     recomendada y con la última (10 pasos de AdamW, tasa 3e-6, 4 secuencias de 512 tokens de
-     data/h3t/) y mide cuántas veces más probables quedan las respuestas del visitante.
-  2. ¿Acierta? Lo comprobamos: para las 10 tareas del TP, el orden predicho al lado de lo que se
-     midió al entrenar (resultados guardados, sin GPU).
-  3. Antes y después de entrenar: preguntas de ARC-Easy que el modelo aprende a contestar
-     después de entrenar con la tarea que recomendó el selector (SciQ).
+Una sola pantalla, con Pythia-160M:
+  0. "Desplegar modelo": carga el modelo y avisa cada fase real (leer los pesos, armar la compresión
+     de gradientes, cargar las flechas de las bases, copiarlo a la GPU para entrenar).
+  1. El visitante elige un tema (o escribe sus preguntas con respuesta, en inglés).
+  2. "¿Con qué entreno?": el modelo calcula en CPU el gradiente de la pérdida de esas respuestas
+     (CountSketch k = 16384, semilla 0, grupo body) y lo multiplica por la flecha de Adam
+     precalculada de cada una de las 6 bases (ε = 1e-3, la del selector). La que da más alto es la
+     recomendada.
+  3. "Entrenar y comparar": entrena desde el original con la recomendada y con la última
+     (10 pasos de AdamW, tasa 3e-6, lote 4 de data/h3t/<base>_train.npy, en la GPU de la Mac si
+     hay). Manda lo que hace en cada momento (una línea JSON por evento: los 4 ejemplos que lee
+     en cada paso, cuándo ajusta, cuánto mejora cada pregunta) y al final, para cada pregunta, la
+     probabilidad de la respuesta correcta y las 5 palabras más probables antes y después.
 
 Uso (desde la raíz del repo):
     uv run python demo/servidor.py            # abre http://localhost:8000
     uv run python demo/servidor.py --puerto 8080 --sin-navegador
 
-Solo usa la biblioteca estándar y lo que el repo ya instala. El modelo se carga una vez al
-arrancar (unos segundos) y la recomendación corre en CPU (2 o 3 segundos); "Entrenar y comparar"
-usa la GPU de la Mac si hay (unos 25 segundos). Cómo funciona por dentro: demo/README.md.
+Solo usa la biblioteca estándar y lo que el repo ya instala. Cómo funciona por dentro:
+demo/README.md.
 """
 import argparse
+import gc
 import json
+import re
 import sys
 import threading
 import time
@@ -37,76 +41,67 @@ from src import selector as S  # noqa: E402
 AQUI = Path(__file__).resolve().parent
 MAX_EJEMPLOS, MAX_LARGO = 40, 600
 DATOS_ENTRENO = ROOT / "data" / "h3t"          # secuencias de práctica (scripts/prepare_h3t.py)
-PASOS, LOTE, TASA = 10, 4, 3e-6                # elegido en un barrido a mano (7 temas, 2 tandas): ~10 s por entrenamiento en una Mac M4
+PASOS, LOTE, TASA = 10, 4, 3e-6                # barrido a mano: la recomendada mejora 13 de 14 temas
+
+MODELO = "EleutherAI/pythia-160m"
+NOMBRE = "Pythia-160M"
+FLECHAS = ROOT / "results/h3t_eps/flechas/flechas_adam.npz"      # flechas de Adam con ε = 1e-3
+FASES = ["pesos", "brujula", "flechas", "gpu"]                     # fases del despliegue, en orden
 
 
-def _limpio(v):
-    return None if v is None or (isinstance(v, float) and np.isnan(v)) else v
+def _vaciar():
+    import torch
+    gc.collect()
+    if torch.backends.mps.is_available():
+        torch.mps.empty_cache()
 
 
-def datos_objetivos():
-    """Para cada tarea evaluada: ranking predicho y efectos medidos con tasa 1e-7 y 1e-6."""
-    out = {}
-    for b in S.TASKS:
-        filas = {}
-        for reg in ("1e-7", "1e-6"):
-            t = S.ranking(b, regimen=reg)
-            for a, r in t.iterrows():
-                if a not in S.TRAIN:      # candidatas agregadas a mano: sin efectos medidos
-                    continue
-                f = filas.setdefault(a, {"tarea": a, "nombre": S.NOMBRES.get(a, a),
-                                         "prediccion": float(r["predicción"]),
-                                         "puesto": int(r["puesto predicho"])})
-                f[f"efecto {reg}"] = _limpio(float(r.get("efecto medido (nats)", np.nan)))
-                f[f"puesto {reg}"] = _limpio(float(r.get("puesto medido", np.nan)))
-        orden = sorted(filas.values(), key=lambda f: -f["prediccion"])
-        for i, f in enumerate(orden, 1):
-            f["puesto"] = i
-        out[b] = {"nombre": S.NOMBRES[b], "es candidata": b in S.TRAIN, "filas": orden}
+def prompts(pares):
+    """Mismo formato que las tareas del TP: hasta 3 ejemplos resueltos y la pregunta."""
+    out = []
+    for i, (q, a) in enumerate(pares):
+        shots = [p for j, p in enumerate(pares) if j != i][:3]
+        pre = "".join(f"Question: {sq}\nAnswer: {sa}\n\n" for sq, sa in shots)
+        out.append({"prompt": f"{pre}Question: {q}\nAnswer:", "answer": f" {a}"})
     return out
 
 
-def datos_validacion():
-    v = S.validar(n_perm=200)
-    return {reg: {"ganancia": r["ganancia media"], "elige la mejor": r["elige la mejor"]} for reg, r in v.items()}
-
-
-def datos_antes_despues():
-    """Preguntas de ARC-Easy (mitad B) con aciertos del original y del entrenado con SciQ, tasa 1e-6."""
-    sys.path.insert(0, str(ROOT / "scripts"))
-    import antes_despues as AD
-    from src.tareas_v3 import TASK_DIR_V3
-    from src.tasks import load_task
-    orig = np.load(AD.RUNS / "original.npz")
-    runs = {s: np.load(AD.RUNS / f"{AD.CANDIDATA}_s{s}.npz") for s in AD.SEMILLAS}
-    filas = AD.puntos(AD.OBJETIVO, orig, runs, load_task(AD.OBJETIVO, half="B", task_dir=TASK_DIR_V3))
-    res = json.loads((ROOT / "results/antes_despues/resumen.json").read_text())["arc_easy"]
-    return {"filas": filas, "resumen": res}
+def _sincronizar(dev):
+    """En la GPU de la Mac las cuentas son asíncronas: esperar a que terminen para avisar a tiempo."""
+    import torch
+    if dev == "mps":
+        torch.mps.synchronize()
+    elif dev == "cuda":
+        torch.cuda.synchronize()
 
 
 class Modelo:
-    """Pythia-160M cargado una sola vez; calcula la flecha de una tarea objetivo nueva."""
+    """Pythia-160M cargado una vez: calcula la flecha del visitante (CPU) y entrena (MPS si hay)."""
 
-    def __init__(self):
+    def __init__(self, fase=lambda f: None):
+        import torch
+        from transformers import AutoTokenizer, GPTNeoXForCausalLM
+
+        from src.sketch import CountSketch
+        self.nombre = NOMBRE
         self.lock = threading.Lock()
-        self.model, self.tok, self.sketch = S._modelo("cpu")
-        self.cand, self.obj = S.flechas()          # ε = 1e-3, el del selector
-        self.cand = {a: v for a, v in self.cand.items() if a in S.TRAIN}
-
-    def prompts(self, pares):
-        """Mismo formato que las tareas del TP: hasta 3 ejemplos resueltos y la pregunta."""
-        out = []
-        for i, (q, a) in enumerate(pares):
-            shots = [p for j, p in enumerate(pares) if j != i][:3]
-            pre = "".join(f"Question: {sq}\nAnswer: {sa}\n\n" for sq, sa in shots)
-            out.append({"prompt": f"{pre}Question: {q}\nAnswer:", "answer": f" {a}"})
-        return out
+        fase("pesos")
+        self.model = GPTNeoXForCausalLM.from_pretrained(MODELO, revision=S.REVISION, dtype=torch.float32).eval()
+        self.tok = AutoTokenizer.from_pretrained(MODELO, revision=S.REVISION)
+        self.parametros = sum(p.numel() for p in self.model.parameters())
+        self.capas = self.model.config.num_hidden_layers
+        fase("brujula")
+        self.sketch = CountSketch(self.model, k=S.K, seed=S.SEMILLA_SKETCH)
+        fase("flechas")
+        A = np.load(FLECHAS)
+        self.cand = {t: A[f"adam_eps0.001:{t}"] for t in S.TRAIN}
+        self.tr = None
+        fase("gpu")
+        self._entrenador()          # la copia para entrenar, ya lista para el primer visitante
 
     def recomendar(self, pares):
-        import torch
-
         from src.sketch import answer_loss
-        ej = self.prompts(pares)
+        ej = prompts(pares)
         t0 = time.time()
         with self.lock:
             self.model.zero_grad(set_to_none=True)
@@ -115,68 +110,116 @@ class Modelo:
                 (loss / len(ej)).backward()
             v = self.sketch()["body"].numpy().copy()
             self.model.zero_grad(set_to_none=True)
-            with torch.no_grad():
-                perdida = float(np.mean([answer_loss(self.model, self.tok, e["prompt"], e["answer"], "cpu")[0].item()
-                                         for e in ej]))
-        pred = sorted(({"tarea": a, "nombre": S.NOMBRES[a], "prediccion": float(va @ v)} for a, va in self.cand.items()),
-                      key=lambda f: -f["prediccion"])
         nv = np.linalg.norm(v)
-        parecido = sorted(({"tarea": b, "nombre": S.NOMBRES[b],
-                            "coseno": float(vb @ v / (np.linalg.norm(vb) * nv))} for b, vb in self.obj.items()
-                           if b in S.TASKS), key=lambda f: -f["coseno"])
-        return {"ranking": pred, "parecido": parecido[:3], "n": len(ej), "segundos": round(time.time() - t0, 1),
-                "perdida": perdida}
+        ranking = sorted(({"tarea": a, "nombre": S.NOMBRES[a], "prediccion": float(va @ v),
+                           "coseno": float(va @ v / (np.linalg.norm(va) * nv))} for a, va in self.cand.items()),
+                         key=lambda f: -f["prediccion"])
+        return {"ranking": ranking, "n": len(ej), "segundos": round(time.time() - t0, 1), "modelo": self.nombre}
 
     def _entrenador(self):
         """Segunda copia del modelo para entrenar, en la GPU de la Mac si hay (se crea la primera vez)."""
-        if getattr(self, "tr", None) is None:
+        if self.tr is None:
             import copy
 
             import torch
             dev = "mps" if torch.backends.mps.is_available() else ("cuda" if torch.cuda.is_available() else "cpu")
             m = copy.deepcopy(self.model).to(dev)
             self.tr = (m, dev, {k: v.detach().clone() for k, v in m.state_dict().items()})
+            # un paso de prueba con la forma real (sin actualizar nada): la GPU de la Mac prepara sus
+            # cuentas la primera vez, y si no el primer paso del primer visitante tarda ~25 s
+            ids = torch.zeros((LOTE, 512), dtype=torch.long, device=dev)
+            m.train()
+            m(input_ids=ids, labels=ids).loss.backward()
+            m.zero_grad(set_to_none=True)
+            _sincronizar(dev)
         return self.tr
 
-    def entrenar(self, pares, tareas):
-        """Entrena desde el original con cada tarea y devuelve la pérdida de las respuestas antes y después."""
+    def _medir(self, model, ej, dev, detalle=True):
+        """Por pregunta: pérdida media por token de la respuesta y, si `detalle`, la probabilidad de la
+        primera palabra de la respuesta correcta y las 5 palabras más probables en ese lugar."""
         import torch
+        model.eval()
+        out = []
+        with torch.no_grad():
+            for e in ej:
+                pi, ai = self.tok(e["prompt"])["input_ids"], self.tok(e["answer"])["input_ids"]
+                pi = pi[-(2048 - len(ai)):]
+                lp = torch.log_softmax(model(torch.tensor([pi + ai], device=dev)).logits[0, len(pi) - 1:].float(), -1)
+                tl = lp[torch.arange(len(ai)), torch.tensor(ai, device=dev)]
+                f = {"perdida": float(-tl.mean())}
+                if detalle:
+                    top = torch.topk(lp[0].exp(), 5)
+                    f |= {"p": float(tl[0].exp()), "correcta": self.tok.decode(ai[:1]).strip(),
+                          "top": [[self.tok.decode([i]).strip(), round(float(p), 4)]
+                                  for i, p in zip(top.indices.tolist(), top.values.tolist())]}
+                out.append(f)
+        return out
 
-        from src.sketch import answer_loss
+    def _ejemplo(self, ids):
+        """Un ejemplo legible de una secuencia de práctica (512 tokens con varios ejemplos pegados,
+        separados por <|endoftext|>): el primero completo, separado en texto, pregunta y respuesta."""
+        partes = self.tok.decode(ids).split("<|endoftext|>")
+        completos = [p for p in partes[1:-1] if p.strip()]
+        seg = (completos or sorted(partes, key=len, reverse=True))[0].strip()
+        corto = lambda t, n: " ".join(t.split()) if len(" ".join(t.split())) <= n else " ".join(t.split())[:n].rsplit(" ", 1)[0] + "…"
+        m = re.search(r"(?:^|\n)Question:\s*(.*?)\nAnswer:\s*(.*)$", seg, re.S)
+        if not m:
+            return {"texto": corto(seg, 260), "pregunta": "", "respuesta": "", "entero": bool(completos)}
+        return {"texto": corto(seg[:m.start()], 200), "pregunta": corto(m.group(1), 170),
+                "respuesta": corto(m.group(2), 130), "entero": bool(completos)}
+
+    def entrenar(self, pares, tareas, avisar):
+        """Entrena desde el original con cada tarea; llama a `avisar(evento)` en cada paso."""
+        import torch
         faltan = [a for a in tareas if not (DATOS_ENTRENO / f"{a}_train.npy").exists()]
         if faltan:
             raise FileNotFoundError(f"faltan los datos de entrenamiento en {DATOS_ENTRENO} "
                                     "(se crean con scripts/prepare_h3t.py)")
-        ej = self.prompts(pares)
+        ej = prompts(pares)
         t0 = time.time()
         with self.lock:
             model, dev, base = self._entrenador()
-
-            def perdidas():
-                model.eval()
-                with torch.no_grad():
-                    return [float(answer_loss(model, self.tok, e["prompt"], e["answer"], dev)[0]) for e in ej]
             model.load_state_dict(base)
-            antes = perdidas()
-            out = {}
+            antes = self._medir(model, ej, dev)
+            p0 = float(np.mean([f["perdida"] for f in antes]))
+            avisar({"tipo": "antes", "perdida": p0, "preguntas": antes, "pasos": PASOS, "tareas": tareas,
+                    "lote": LOTE, "parametros": self.parametros})
             for a in tareas:
-                model.load_state_dict(base)
-                model.train()
+                model.load_state_dict(base)          # cada base arranca del modelo original
                 opt = torch.optim.AdamW(model.parameters(), lr=TASA, betas=(0.9, 0.95), eps=1e-8, weight_decay=0)
                 X = np.load(DATOS_ENTRENO / f"{a}_train.npy", mmap_mode="r")
                 rng = np.random.default_rng(0)
-                for _ in range(PASOS):
-                    idx = np.sort(rng.choice(len(X), LOTE, replace=False))
-                    ids = torch.tensor(np.asarray(X[idx]).astype(np.int64), device=dev)
+                lotes = [np.asarray(X[np.sort(rng.choice(len(X), LOTE, replace=False))]).astype(np.int64)
+                         for _ in range(PASOS)]          # los mismos que antes: semilla 0, de a LOTE
+                eot = self.tok.eos_token_id
+                avisar({"tipo": "inicio tarea", "tarea": a, "nombre": S.NOMBRES[a], "textos": PASOS * LOTE,
+                        "tokens": int(sum(x.size for x in lotes)),
+                        "ejemplos": int(sum(int((x == eot).sum()) for x in lotes))})
+                for k, lote in enumerate(lotes, 1):
+                    model.train()
+                    avisar({"tipo": "leyendo", "tarea": a, "paso": k,
+                            "ejemplos": [self._ejemplo(x.tolist()) for x in lote]})
+                    ids = torch.tensor(lote, device=dev)
                     opt.zero_grad(set_to_none=True)
-                    model(input_ids=ids, labels=ids).loss.backward()
+                    perdida_lote = model(input_ids=ids, labels=ids).loss
+                    perdida_lote.backward()
+                    _sincronizar(dev)
+                    avisar({"tipo": "ajustando", "tarea": a, "paso": k, "perdida lote": perdida_lote.item()})
                     opt.step()
+                    _sincronizar(dev)
+                    avisar({"tipo": "probando", "tarea": a, "paso": k})
+                    ult = k == PASOS
+                    m = self._medir(model, ej, dev, detalle=ult)
+                    pm = float(np.mean([f["perdida"] for f in m]))
+                    avisar({"tipo": "paso", "tarea": a, "paso": k, "perdida": pm,
+                            "por pregunta": [f["perdida"] for f in m], "segundos": round(time.time() - t0, 1)})
                 del opt
-                d = np.array(antes) - np.array(perdidas())
-                out[a] = {"nombre": S.NOMBRES[a], "veces": float(np.exp(d.mean())),
-                          "por pregunta": [float(x) for x in np.exp(d)]}
+                d = np.array([f["perdida"] for f in antes]) - np.array([f["perdida"] for f in m])
+                avisar({"tipo": "fin tarea", "tarea": a, "nombre": S.NOMBRES[a], "veces": float(np.exp(d.mean())),
+                        "por pregunta": [float(x) for x in np.exp(d)], "preguntas": m})
             model.load_state_dict(base)
-        return {"tareas": out, "segundos": round(time.time() - t0, 1), "pasos": PASOS, "lote": LOTE, "tasa": TASA}
+        avisar({"tipo": "fin", "segundos": round(time.time() - t0, 1), "pasos": PASOS, "lote": LOTE,
+                "tasa": TASA, "modelo": self.nombre})
 
 
 def parsear(texto):
@@ -188,6 +231,48 @@ def parsear(texto):
         if q and a:
             pares.append((q[:MAX_LARGO], a[:MAX_LARGO]))
     return pares[:MAX_EJEMPLOS]
+
+
+class Estado:
+    """El modelo desplegado y, mientras se despliega, en qué fase está."""
+
+    def __init__(self):
+        self.modelo, self.cargando, self.fase, self.error = None, False, None, None
+        self.lock = threading.Lock()
+
+    def desplegar(self):
+        with self.lock:
+            if self.cargando:
+                return
+            self.cargando, self.fase, self.error = True, None, None
+        threading.Thread(target=self._cargar, daemon=True).start()
+
+    def _cargar(self):
+        """Suelta el modelo que estaba (si había) y carga uno nuevo: nunca dos copias a la vez en memoria."""
+        t0 = time.time()
+
+        def fase(f):
+            self.fase = f
+            print(f"  desplegando: {f}", flush=True)
+        viejo, self.modelo = self.modelo, None
+        if viejo is not None:
+            with viejo.lock:            # espera a que termine lo que esté haciendo
+                viejo.tr = None
+            del viejo
+            _vaciar()
+        try:
+            self.modelo = Modelo(fase)
+            print(f"{NOMBRE} desplegado en {time.time() - t0:.0f} s.", flush=True)
+        except Exception as e:  # noqa: BLE001 — se muestra en la página
+            self.error = f"no se pudo desplegar {NOMBRE}: {e}"
+            print(self.error, flush=True)
+        self.cargando, self.fase = False, None
+
+    def resumen(self):
+        m = self.modelo
+        return {"listo": m is not None, "cargando": self.cargando, "fase": self.fase, "fases": FASES,
+                "error": self.error, "nombre": NOMBRE,
+                "parametros": m.parametros if m else None, "capas": m.capas if m else None}
 
 
 def handler(estado):
@@ -206,34 +291,53 @@ def handler(estado):
         def do_GET(self):
             if self.path in ("/", "/index.html"):
                 return self._enviar((AQUI / "index.html").read_bytes(), "text/html")
-            if self.path == "/api/datos":
-                return self._enviar(estado["datos"])
             if self.path == "/api/estado":
-                return self._enviar({"modelo listo": estado["modelo"] is not None, "error": estado["error"]})
+                return self._enviar(estado.resumen())
             self._enviar({"error": "no existe"}, codigo=404)
 
+        def _leer(self):
+            n = int(self.headers.get("Content-Length", 0))
+            return json.loads(self.rfile.read(min(n, 200_000)) or b"{}")
+
         def do_POST(self):
-            if self.path not in ("/api/probar", "/api/entrenar"):
+            if self.path not in ("/api/probar", "/api/entrenar", "/api/desplegar"):
                 return self._enviar({"error": "no existe"}, codigo=404)
             try:
-                n = int(self.headers.get("Content-Length", 0))
-                pedido = json.loads(self.rfile.read(min(n, 200_000)) or b"{}")
-                pares = parsear(pedido.get("texto", ""))
+                pedido = self._leer()
             except (ValueError, json.JSONDecodeError):
                 return self._enviar({"error": "no pude leer el pedido"}, codigo=400)
+            if self.path == "/api/desplegar":
+                estado.desplegar()
+                return self._enviar(estado.resumen())
+            pares = parsear(pedido.get("texto", ""))
             if len(pares) < 2:
-                return self._enviar({"error": "escribí al menos 2 líneas con la forma pregunta | respuesta"}, codigo=400)
-            if estado["modelo"] is None:
+                return self._enviar({"error": "escribí al menos 2 preguntas con su respuesta"}, codigo=400)
+            m = estado.modelo
+            if m is None:
                 return self._enviar({"error": "el modelo todavía se está cargando, probá en unos segundos"}, codigo=503)
             if self.path == "/api/probar":
-                return self._enviar(estado["modelo"].recomendar(pares))
+                return self._enviar(m.recomendar(pares))
             tareas = [a for a in pedido.get("tareas", []) if a in S.TRAIN][:2]
             if not tareas:
                 return self._enviar({"error": "no sé con qué entrenar"}, codigo=400)
+            # respuesta en partes: una línea JSON por evento (la conexión se cierra al final)
+            self.send_response(200)
+            self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+
+            def avisar(ev):
+                self.wfile.write((json.dumps(ev, ensure_ascii=False) + "\n").encode())
+                self.wfile.flush()
             try:
-                self._enviar(estado["modelo"].entrenar(pares, tareas))
+                m.entrenar(pares, tareas, avisar)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
             except Exception as e:  # noqa: BLE001 — se muestra en la página
-                self._enviar({"error": str(e)}, codigo=500)
+                try:
+                    avisar({"tipo": "error", "error": str(e)})
+                except OSError:
+                    pass
     return H
 
 
@@ -242,18 +346,8 @@ def main():
     ap.add_argument("--puerto", type=int, default=8000)
     ap.add_argument("--sin-navegador", action="store_true")
     a = ap.parse_args()
-    print("Preparando datos del selector...", flush=True)
-    estado = {"datos": {"objetivos": datos_objetivos(), "validacion": datos_validacion(),
-                        "antes_despues": datos_antes_despues()}, "modelo": None, "error": None}
-
-    def cargar():
-        try:
-            estado["modelo"] = Modelo()
-            print("Modelo listo (Pythia-160M en CPU).", flush=True)
-        except Exception as e:  # noqa: BLE001 — se muestra en la página
-            estado["error"] = f"no se pudo cargar el modelo: {e}"
-            print(estado["error"], flush=True)
-    threading.Thread(target=cargar, daemon=True).start()
+    estado = Estado()
+    estado.desplegar()
     try:
         srv = ThreadingHTTPServer(("127.0.0.1", a.puerto), handler(estado))
     except OSError:

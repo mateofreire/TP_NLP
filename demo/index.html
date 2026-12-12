@@ -3,257 +3,615 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>¿Con qué datos entreno?</title>
+<title>¿Con qué datos entreno a la IA?</title>
 <style>
-/* VOICE demo de feria: se entiende parado frente a la pantalla, sin saber nada antes
-   IDEA el póster hecho herramienta: elegís un tema con un toque y la recomendación aparece grande
-   PICTURE las 6 bases de datos como tarjetas ordenadas, con una barra de cuánto ayudarían
-   COLOUR blanco, tinta negra, azul del título del póster, verde de Adam, naranja para lo que empeoró
-   TYPE Helvetica Neue del sistema (sin internet en la feria), condensada para títulos y números
-   LAYOUT pasos 1-2-3 arriba; izquierda tema y preguntas, derecha la recomendación */
-:root{color-scheme:light;--bg:#fff;--ink:#0b0b0b;--ink2:#55575c;--rule:#dcdcd8;--azul:#1238B8;--verde:#00684F;--nar:#C25A00;--panel:#f3f4f6;--suave:#eef2fb}
+/* Demo de feria (AI Fest): se entiende parado frente a la pantalla, sin saber nada antes.
+   Idea: lo que calcula el selector es literalmente un ángulo entre flechas. La brújula muestra
+   tu flecha (azul, arriba) y las 6 bases girando hasta acomodarse: la más cerca de la tuya es la
+   que más ayuda. Todo lo demás queda quieto y sobrio.
+   Color: blanco, tinta, azul del póster (tus preguntas), verde (ayuda), naranja (empeora).
+   Tipo: Avenir Next del sistema (sin internet en la feria); la condensada para números y títulos. */
+:root{color-scheme:light;--bg:#fff;--ink:#15171e;--ink2:#5a5f6b;--rule:#d5dae3;--panel:#eef1f6;
+  --azul:#1238B8;--azul2:#e8edfb;--verde:#00684F;--verde2:#e3f2ec;--nar:#C25A00;--nar2:#fdeedf;--gris:#a3a9b5;
+  --f:"Avenir Next","Avenir","Helvetica Neue",Arial,sans-serif;--fc:"Avenir Next Condensed","Avenir Next","Helvetica Neue",Arial,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:17px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
-.c{font-stretch:condensed;font-weight:800}
-.w{max-width:1320px;margin:0 auto;padding:0 max(3vw,16px)}
-header{padding-top:24px}
-h1{font-size:clamp(34px,4vw,52px);line-height:1.02;margin:0 0 14px;color:var(--azul);letter-spacing:-.01em}
-.pasos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
-.paso{display:flex;gap:12px;align-items:center;background:var(--suave);border-radius:12px;padding:12px 14px}
-.paso .n{flex:none;width:40px;height:40px;border-radius:50%;background:var(--azul);color:#fff;display:grid;place-items:center;font-size:22px}
-.paso b{display:block;font-size:17px;line-height:1.2}
-.paso span{font-size:14px;color:var(--ink2);line-height:1.3;display:block}
-nav{display:flex;gap:4px;border-bottom:2px solid var(--ink);flex-wrap:wrap}
-nav button{font:700 17px/1 "Helvetica Neue",Arial,sans-serif;padding:14px 18px;border:0;background:transparent;color:var(--ink2);cursor:pointer;border-radius:8px 8px 0 0;min-height:48px}
-nav button[aria-selected=true]{background:var(--ink);color:#fff}
+body{background:var(--bg);color:var(--ink);font:18px/1.45 var(--f);overflow-x:clip}
+.w{max-width:1380px;margin:0 auto;padding:0 max(2.4vw,16px)}
+.c{font-family:var(--fc);font-weight:700}
+button{font-family:var(--f)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
-main{padding-top:22px;padding-bottom:50px}
-.pan{display:none}.pan.on{display:block}
-.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
-h2{font-size:26px;line-height:1.1;margin:0 0 10px}
-h2 .n{color:var(--azul)}
-p{margin:0 0 12px}
-.nota{font-size:15px;color:var(--ink2)}
-.temas{display:grid;grid-template-columns:repeat(auto-fill,minmax(11em,1fr));gap:10px;margin-bottom:20px}
-.tema{text-align:left;font:inherit;background:#fff;border:2px solid var(--rule);border-radius:12px;padding:12px 14px;cursor:pointer;color:var(--ink);min-height:78px}
-.tema b{display:block;font-size:18px;margin-bottom:3px}
-.tema span{display:block;font-size:13.5px;color:var(--ink2);line-height:1.3}
-.tema[aria-pressed=true]{border-color:var(--azul);background:var(--suave)}
-.lista{display:grid;gap:6px;margin-bottom:10px;max-height:300px;overflow:auto;padding-right:4px}
-.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--panel);border-radius:8px;padding:6px 6px 6px 12px;font-size:15px;line-height:1.35}
-.it .a{color:var(--verde);font-weight:700}
-.it button{width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:var(--ink2);font-size:22px;cursor:pointer}
-.it button:hover{background:#e3e4e8}
-.agregar{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:8px;margin-bottom:12px}
-.agregar input{font:16px/1.3 "Helvetica Neue",Arial,sans-serif;padding:10px 12px;border:1px solid #9a9a96;border-radius:8px;min-height:44px}
-.agregar button{font:700 16px/1 "Helvetica Neue",Arial,sans-serif;padding:0 16px;border:1px solid var(--azul);background:#fff;color:var(--azul);border-radius:8px;cursor:pointer}
-.boton{font:700 21px/1 "Helvetica Neue",Arial,sans-serif;background:var(--azul);color:#fff;border:0;border-radius:12px;padding:18px 28px;cursor:pointer;min-height:58px;width:100%}
-.boton:disabled{opacity:.55;cursor:wait}
-.estado{font-size:15px;color:var(--ink2);margin-top:8px;min-height:1.5em}
-.err{color:var(--nar);font-weight:600}
-.reco{border-top:2px solid var(--ink);padding-top:12px;margin-bottom:12px}
-.reco small{display:block;font-size:15px;color:var(--ink2)}
-.reco .big{display:block;font-size:clamp(36px,4.4vw,58px);line-height:1.02;color:var(--verde);margin:2px 0 6px}
-.aviso{background:#fff4e8;border-radius:8px;padding:8px 12px;font-size:15px;margin-bottom:12px}
-.bases{display:grid;gap:8px}
-.base{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:4px 12px;align-items:center;padding:10px 12px;border:1px solid var(--rule);border-radius:10px}
-.base .p{grid-row:1/3;font-size:30px;color:var(--ink2);text-align:center}
-.base .t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.base .t b{font-size:18px;white-space:nowrap}
-.base .t span{font-size:13.5px;color:var(--ink2);text-align:right}
-.trk{height:14px;background:var(--panel);border-radius:7px;overflow:hidden}
-.trk i{display:block;height:100%;background:var(--verde);border-radius:7px}
-.trk i.neg{background:var(--nar)}
-.base.uno{border:2px solid var(--verde);background:#f1f8f5}
-.base.uno .p{color:var(--verde)}
-.lee{font-size:14px;color:var(--ink2);margin-top:10px}
-.vivo{margin-top:22px;border-top:2px solid var(--ink);padding-top:14px}
+
+header.w{display:flex;justify-content:space-between;align-items:flex-end;gap:0 24px;padding-top:20px;padding-bottom:0;flex-wrap:wrap;background:linear-gradient(var(--ink),var(--ink)) bottom/100% 2px no-repeat content-box}
+header.w>*{margin-bottom:14px}
+h1{font:700 clamp(28px,2.7vw,40px)/1.04 var(--fc);margin:0;letter-spacing:-.01em;max-width:30ch}
+.modelo{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.modelo .lbl{font-size:15px;color:var(--ink2)}
+.modelo .mnom{font-size:17px}
+.desp{border:2px solid var(--ink);background:#fff;color:var(--ink);font-weight:700;font-size:15px;padding:8px 14px;border-radius:10px;cursor:pointer;min-height:44px}
+.desp:disabled{opacity:.45;cursor:default}
+.estm{font-size:14px;color:var(--ink2);flex-basis:100%;text-align:right;min-height:1.4em}
+.estm .pt{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--verde);margin-right:6px;vertical-align:1px}
+.estm .pt.carga{background:var(--gris);animation:lat 1s ease-in-out infinite}
+.estm .err{color:var(--nar);font-weight:600}
+@keyframes lat{50%{opacity:.25}}
+
+main.w{padding-top:22px;padding-bottom:60px}
+.arriba{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start}
+h2{font:700 24px/1.1 var(--fc);margin:0 0 12px;display:flex;gap:10px;align-items:center}
+h2 .n{flex:none;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:19px}
+.temas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.tema{text-align:left;background:#fff;border:2px solid var(--rule);border-radius:12px;padding:10px 12px;cursor:pointer;color:var(--ink);min-height:64px}
+.tema b{display:block;font-size:17px;line-height:1.2}
+.tema span{display:block;font-size:13px;color:var(--ink2);line-height:1.25;margin-top:2px}
+.tema[aria-pressed=true]{border-color:var(--azul);background:var(--azul2)}
+.lista{display:grid;gap:4px;max-height:236px;overflow:auto;margin-bottom:8px;padding-right:2px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) 30px;gap:6px;align-items:center;background:var(--panel);border-radius:8px;padding:5px 4px 5px 10px;font-size:14px;line-height:1.3}
+.it .a{color:var(--azul);font-weight:700}
+.it button{width:30px;height:30px;border:0;border-radius:6px;background:transparent;color:var(--ink2);font-size:19px;cursor:pointer}
+.it button:hover{background:#dde2ea}
+.vacia{font-size:14px;color:var(--ink2);margin:0 0 8px}
+.agregar{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;gap:6px;margin-bottom:14px}
+.agregar input{font:15px/1.3 var(--f);padding:9px 10px;border:1px solid #9aa0ab;border-radius:8px;min-height:42px}
+.agregar button{font-weight:700;font-size:15px;padding:0 12px;border:2px solid var(--azul);background:#fff;color:var(--azul);border-radius:8px;cursor:pointer}
+.boton{display:block;width:100%;font:700 22px/1 var(--f);background:var(--azul);color:#fff;border:0;border-radius:14px;padding:20px 24px;cursor:pointer;min-height:64px}
 .boton.v{background:var(--verde)}
-.duelo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
-.lado{border-radius:12px;padding:14px;background:var(--panel)}
-.lado.g{background:#e6f3ee}.lado.m{background:#fff0e2}
-.lado small{display:block;font-size:14px;color:var(--ink2);line-height:1.3}
-.lado .x{display:block;font-size:54px;line-height:1;margin:6px 0 4px}
-.lado.g .x{color:var(--verde)}.lado.m .x{color:var(--nar)}
-.pq{display:grid;grid-template-columns:minmax(0,1fr) 4.5em 4.5em;gap:6px 10px;font-size:14px;align-items:center}
-.pq .h{color:var(--ink2);font-size:12.5px}
-.pq .n{text-align:right;font-weight:700}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
-.chips button{font:600 16px/1 "Helvetica Neue",Arial,sans-serif;padding:11px 14px;border:1px solid var(--rule);background:#fff;color:var(--ink);border-radius:22px;cursor:pointer;min-height:44px}
-.chips button[aria-pressed=true]{background:var(--azul);border-color:var(--azul);color:#fff}
-.up{color:var(--verde);font-weight:700}.down{color:var(--nar);font-weight:700}
-.ok{color:var(--verde)}
-.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);margin-bottom:18px}
-.cifras div{padding:12px 12px 12px 0}
-.cifras .big{display:block;font-size:44px;line-height:1}
-.cifras small{display:block;font-size:14px;color:var(--ink2);margin-top:4px}
-.preg{display:grid;grid-template-columns:repeat(auto-fill,minmax(19em,1fr));gap:12px}
-.q{border:1px solid var(--rule);border-radius:10px;padding:14px}
-.q b{display:block;margin-bottom:8px;line-height:1.35}
-.q ul{margin:0 0 10px;padding:0;list-style:none;font-size:15px}
-.q li{padding:2px 0}
-.q li.bien{color:var(--verde);font-weight:700}
-.q li.bien::before{content:"✓ "}
-.pc{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2)}
-.pc .b{flex:1;height:8px;background:var(--panel);border-radius:4px;position:relative}
-.pc .b i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
-@media(max-width:900px){.dos,.pasos{grid-template-columns:minmax(0,1fr)}.agregar{grid-template-columns:minmax(0,1fr)}}
+.boton:disabled{opacity:.5;cursor:default}
+.msg{font-size:15px;color:var(--nar);font-weight:600;min-height:1.4em;margin-top:6px}
+
+/* la brújula */
+.escena{position:relative}
+.brujula{display:block;width:100%;height:auto;max-height:440px;overflow:visible}
+.brujula .anillo{fill:none;stroke:var(--rule);stroke-width:1.5}
+.brujula .anillo.f{stroke-dasharray:3 6}
+.brujula .flecha line{stroke-width:5;stroke-linecap:round}
+.brujula .flecha path{stroke:none}
+.brujula .base line{stroke:var(--gris)}.brujula .base path{fill:var(--gris)}
+.brujula .base.uno line{stroke:var(--verde);stroke-width:8}.brujula .base.uno path{fill:var(--verde)}
+.brujula .base.mal line{stroke:var(--nar)}.brujula .base.mal path{fill:var(--nar)}
+.brujula .base.bien line{stroke:#5f9c88}.brujula .base.bien path{fill:#5f9c88}
+.brujula .tuya line{stroke:var(--azul);stroke-width:9}.brujula .tuya path{fill:var(--azul)}
+.brujula .eti{font:600 15px var(--f);fill:var(--ink);transition:opacity .35s}
+.brujula .eti tspan.s{font-size:12.5px;font-weight:500;fill:var(--ink2)}
+.brujula .eti.uno{font-size:19px;font-weight:700;fill:var(--verde)}
+.brujula .eti.tu{font:700 17px var(--f);fill:var(--azul)}
+.brujula .onda{fill:none;stroke:var(--azul);stroke-width:2;opacity:0}
+.brujula.busca .eti.b{opacity:0}
+.brujula.busca .onda{animation:onda 1.4s ease-out infinite}
+.brujula.busca .onda.o2{animation-delay:.7s}
+@keyframes onda{0%{r:14px;opacity:.55}100%{r:190px;opacity:0}}
+.leyenda{display:flex;justify-content:center;gap:22px;font-size:14px;color:var(--ink2);flex-wrap:wrap;margin-top:-4px}
+.leyenda i{display:inline-block;width:22px;height:5px;border-radius:3px;vertical-align:3px;margin-right:6px}
+.fase{text-align:center;font:600 20px/1.3 var(--f);color:var(--azul);min-height:1.4em;margin:6px 0 0}
+.reco{text-align:center;margin-top:8px}
+.reco small{display:block;font-size:16px;color:var(--ink2)}
+.reco .big{display:block;font:700 clamp(34px,3.6vw,52px)/1.02 var(--fc);color:var(--verde);margin:4px 0 6px}
+.reco .aviso{display:inline-block;background:var(--nar2);border-radius:8px;padding:6px 12px;font-size:15px;margin:4px 0 0}
+.reco .lee{font-size:14px;color:var(--ink2);max-width:60ch;margin:8px auto 14px}
+.reco .boton{max-width:440px;margin:0 auto}
+.aparece{animation:aparece .5s ease-out both}
+@keyframes aparece{from{opacity:0;transform:translateY(8px)}}
+
+/* entrenamiento */
+.abajo{margin-top:34px;border-top:2px solid var(--ink);padding-top:18px}
+.entreno{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+.curva{display:block;width:100%;height:auto}
+.curva .eje{stroke:var(--rule);stroke-width:1}
+.curva .base0{stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:5 6}
+.curva text{font:13px var(--f);fill:var(--ink2)}
+.curva .l{fill:none;stroke-width:4.5;stroke-linejoin:round;stroke-linecap:round}
+.curva .eti{font:700 15px var(--f);paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
+.carriles{display:grid;gap:12px}
+.carril{border-radius:14px;padding:14px 16px;background:var(--panel);transition:background .4s}
+.carril.g{background:var(--verde2)}.carril.m{background:var(--nar2)}
+.carril .t{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.carril small{font-size:14px;color:var(--ink2);line-height:1.3}
+.carril .x{font:700 54px/1 var(--fc);font-variant-numeric:tabular-nums}
+.carril.g .x{color:var(--verde)}.carril.m .x{color:var(--nar)}
+.carril .q{font-size:15px;margin-top:2px}
+.pasos{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:10px}
+.pasos i{height:9px;border-radius:5px;background:#d3d8e1;transition:background .3s}
+.pasos i.on{background:var(--ink)}
+.carril.g .pasos i.on{background:var(--verde)}.carril.m .pasos i.on{background:var(--nar)}
+/* el taller: lo que pasa en cada paso del entrenamiento */
+.banda{scroll-margin-top:14px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:14px}
+.banda-t{font:700 22px/1.25 var(--f);margin:0 0 4px}
+.banda-d{font-size:16px;color:var(--ink2);margin:0;max-width:80ch}
+.pasoN{flex:none;font:700 46px/1 var(--fc);text-align:right;font-variant-numeric:tabular-nums;color:var(--c,var(--ink))}
+.pasoN small{display:block;font:500 14px var(--f);color:var(--ink2)}
+.taller{display:grid;grid-template-columns:minmax(0,1.05fr) 200px minmax(0,1fr);gap:14px;margin-bottom:22px;align-items:stretch}
+.tcol{border:2px solid var(--rule);border-radius:16px;padding:12px 14px 14px;background:#fff;transition:border-color .25s,box-shadow .25s;position:relative}
+.tcol h3{display:flex;gap:9px;align-items:center;font:700 18px/1.2 var(--f);margin:0;color:var(--ink2);transition:color .25s}
+.tcol h3 b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-size:15px;color:var(--ink2);transition:background .25s,color .25s}
+.tcol .cap{font-size:14px;color:var(--ink2);margin:3px 0 10px;line-height:1.3;min-height:2.6em}
+.tcol.on{border-color:var(--c,var(--ink));box-shadow:0 6px 22px rgba(21,23,30,.10)}
+.tcol.on h3{color:var(--ink)}
+.tcol.on h3 b{background:var(--c,var(--ink));color:#fff}
+.tcol.mod{text-align:center}
+.tcol.mod h3{justify-content:center}
+.cinta{display:grid;gap:7px}
+.ej{border-radius:10px;background:var(--panel);padding:7px 10px;font-size:13.5px;line-height:1.3;animation:entra .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*90ms);transition:opacity .35s,transform .35s}
+.ej p{margin:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical}
+.ej .tx{color:var(--ink2);-webkit-line-clamp:2;font-family:Georgia,"Times New Roman",serif}
+.ej .pq{font-weight:600;-webkit-line-clamp:2}
+.ej .rs{color:var(--c,var(--verde));font-weight:700;-webkit-line-clamp:1}
+.ej .k{font-family:var(--f);font-weight:500;color:var(--ink2);font-size:12px;margin-right:4px}
+.cinta.leida .ej{opacity:.35;transform:translateX(14px)}
+@keyframes entra{from{opacity:0;transform:translateX(-22px)}}
+#msvg{display:block;width:100%;max-width:170px;height:auto;margin:2px auto 0}
+#msvg text{font:500 11px var(--f);fill:var(--ink2)}
+#msvg.lee rect{animation:mlee .5s both;animation-delay:calc(var(--r)*55ms)}
+#msvg.ajusta rect.f{animation:mflash .8s both;animation-delay:var(--d)}
+@keyframes mlee{35%{fill:#15171e}}
+@keyframes mflash{0%,15%{fill:var(--c,#00684F)}}
+.tus{display:grid;gap:6px}
+.taller.fin{grid-template-columns:minmax(0,1fr)}
+.taller.fin .tcol:not([data-k="probando"]){display:none}
+.taller.fin .tu,.taller.fin .tus .eje{grid-template-columns:minmax(0,560px) 320px 4em;justify-content:start;column-gap:24px}
+.tu{display:grid;grid-template-columns:minmax(0,1fr) 190px 3.6em;gap:8px;align-items:center;font-size:13.5px;line-height:1.25}
+.tu .q{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tu .q b{color:var(--azul);font-weight:700}.tu .q span{color:var(--ink2)}
+.tu .bb{position:relative;height:20px}
+.tu .bb::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1.5px solid var(--gris)}
+.tu .bb i{position:absolute;height:8px;border-radius:4px;left:50%;width:0;transition:width .6s cubic-bezier(.2,.8,.2,1),left .6s cubic-bezier(.2,.8,.2,1)}
+.tu .bb i.g{top:1px;background:var(--verde)}.tu .bb i.m{top:11px;background:var(--nar)}
+.tu .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;font-size:13px;line-height:1.1}
+.tu .v .g{color:var(--verde)}.tu .v .m{color:var(--nar);display:block}
+.tus .eje{display:grid;grid-template-columns:minmax(0,1fr) 190px 3.6em;gap:8px;font-size:12px;color:var(--ink2)}
+.tus .eje span:nth-child(2){display:flex;justify-content:space-between}
+
+/* despliegue del modelo */
+.velo{position:fixed;inset:0;z-index:10;background:rgba(255,255,255,.9);display:grid;place-items:center;padding:20px;animation:aparece .3s ease-out both}
+.velo .tarj{width:min(1040px,100%);background:#fff;border:2px solid var(--ink);border-radius:18px;padding:22px 26px 24px;box-shadow:0 18px 50px rgba(21,23,30,.16)}
+.velo h2{font-size:30px;margin-bottom:4px}
+.velo .sub{color:var(--ink2);font-size:16px;margin:0 0 8px}
+.dsvg{display:block;width:100%;height:auto;max-height:46vh}
+.dsvg text{font:600 15px var(--f);fill:var(--ink)}
+.dsvg text.s{font-size:13px;font-weight:500;fill:var(--ink2)}
+.fases{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.fases li{border-top:4px solid var(--rule);padding-top:8px;font-size:15px;line-height:1.3;color:var(--gris);transition:color .3s,border-color .3s}
+.fases li b{display:block;font-size:16px;margin-bottom:2px}
+.fases li.on{border-color:var(--azul);color:var(--ink)}
+.fases li.on b{color:var(--azul)}
+.fases li.ya{border-color:var(--ink);color:var(--ink2)}
+.fases li.ya b::after{content:" ✓";color:var(--verde)}
+.foco{margin-top:28px}
+.foco .pregunta{font:700 clamp(22px,2.2vw,30px)/1.15 var(--fc);margin:0 0 4px}
+.foco .frase{font-size:18px;margin:6px 0 14px;max-width:70ch}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.col h3{font:700 16px/1.2 var(--f);margin:0 0 8px;color:var(--ink2)}
+.col.g h3{color:var(--verde)}.col.m h3{color:var(--nar)}
+.pal{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-size:15px;margin-bottom:5px}
+.pal .pw{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0}
+.pal .bar{height:16px;background:var(--panel);border-radius:8px;overflow:hidden}
+.pal .bar i{display:block;height:100%;background:#b9bfca;border-radius:8px;width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.pal .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2);font-size:14px}
+.pal.ok .pw{color:var(--verde)}.pal.ok .bar i{background:var(--verde)}.pal.ok .v{color:var(--verde);font-weight:700}
+.pal.sep{margin-top:6px;border-top:1px dashed var(--rule);padding-top:6px}
+.otras{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 8px}
+.otras button{display:inline-flex;align-items:center;border:1px solid var(--rule);background:#fff;border-radius:20px;padding:7px 12px;font-size:14px;cursor:pointer;color:var(--ink);max-width:30em;min-height:38px}
+.otras button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.otras button b{flex:none}
+.otras button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
+.otras button b{font-weight:700;margin-left:6px}
+.otras button[aria-pressed=true] b{color:#fff!important}
+.letra{font-size:14px;color:var(--ink2);max-width:80ch;margin-top:14px}
+[hidden]{display:none!important}
+
+@media(max-width:980px){.taller,.fases{grid-template-columns:minmax(0,1fr)}.arriba,.entreno{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}.estm{text-align:left}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
 <header class="w">
-  <h1 class="c">¿Con qué datos entreno para que el modelo mejore en lo que quiero?</h1>
-  <div class="pasos">
-    <div class="paso"><span class="n c">1</span><div><b>Elegí un tema</b><span>Unas preguntas con su respuesta dicen qué querés que el modelo haga bien.</span></div></div>
-    <div class="paso"><span class="n c">2</span><div><b>El modelo hace una cuenta</b><span>Calcula hacia dónde lo empujan tus preguntas y lo compara con cada base de datos.</span></div></div>
-    <div class="paso"><span class="n c">3</span><div><b>Te dice con qué entrenar</b><span>La base que empuja para el mismo lado es la que más va a ayudar. Sin entrenar nada.</span></div></div>
+  <h1>¿Con qué datos entreno a la IA para que mejore en lo que quiero?</h1>
+  <div class="modelo">
+    <span class="lbl">Modelo</span><b class="mnom">Pythia-160M</b>
+    <button type="button" class="desp" id="desp" disabled>Desplegar modelo</button>
+    <div class="estm" id="estm" aria-live="polite"><span class="pt carga"></span>Cargando el modelo…</div>
   </div>
-  <nav role="tablist">
-    <button role="tab" aria-selected="true" data-p="probar">Probalo</button>
-    <button role="tab" aria-selected="false" data-p="elegir">¿Acierta? Lo comprobamos</button>
-    <button role="tab" aria-selected="false" data-p="antes">Antes y después de entrenar</button>
-  </nav>
 </header>
+
 <main class="w">
-  <section class="pan on" id="probar">
-    <div class="dos">
-      <div>
-        <h2 class="c"><span class="n">1.</span> Elegí un tema</h2>
-        <div class="temas" id="temas"></div>
-        <h2 class="c" style="font-size:21px">Las preguntas de este tema</h2>
-        <p class="nota">Podés borrar o sumar las tuyas, en inglés (el idioma del modelo).</p>
-        <div class="lista" id="lista"></div>
-        <form class="agregar" id="agregar" autocomplete="off">
-          <input id="nq" placeholder="Pregunta, ej.: What is the capital of Italy?" aria-label="Pregunta">
-          <input id="na" placeholder="Respuesta, ej.: Rome" aria-label="Respuesta">
-          <button type="submit">Sumar</button>
-        </form>
-        <button class="boton" id="ir">2. ¿Con qué entreno?</button>
-        <div class="estado" id="estado"></div>
-      </div>
-      <div id="res"><p class="nota">Cargando el modelo…</p></div>
-    </div>
-  </section>
+  <div class="arriba">
+    <section>
+      <h2><span class="n">1</span>Elegí un tema</h2>
+      <div class="temas" id="temas"></div>
+      <div class="lista" id="lista"></div>
+      <form class="agregar" id="agregar" autocomplete="off">
+        <input id="nq" placeholder="Pregunta en inglés" aria-label="Pregunta">
+        <input id="na" placeholder="Respuesta" aria-label="Respuesta">
+        <button type="submit">Sumar</button>
+      </form>
+      <h2><span class="n">2</span>Buscá la mejor base</h2>
+      <button class="boton" id="ir">¿Con qué entreno?</button>
+      <div class="msg" id="msg" aria-live="polite"></div>
+    </section>
 
-  <section class="pan" id="elegir">
-    <div class="dos">
-      <div>
-        <h2 class="c">¿Lo que recomienda es lo que de verdad ayuda?</h2>
-        <p>Para estas 10 tareas lo medimos: entrenamos el modelo con cada una de las 6 bases y vimos cuánto mejoró cada tarea. Elegí una y compará lo que dice el selector con lo que pasó.</p>
-        <div class="chips" id="objs"></div>
-        <p class="nota" id="valida"></p>
+    <section class="escena" aria-live="polite">
+      <svg class="brujula" id="brujula" viewBox="0 0 680 470" role="img" aria-label="Tu flecha y las de las 6 bases de datos">
+        <circle class="anillo" cx="340" cy="245" r="170"/>
+        <circle class="anillo f" cx="340" cy="245" r="95"/>
+        <circle class="onda" cx="340" cy="245" r="14"/>
+        <circle class="onda o2" cx="340" cy="245" r="14"/>
+        <g id="flechas"></g>
+        <g id="etis"></g>
+        <circle cx="340" cy="245" r="9" fill="var(--ink)"/>
+      </svg>
+      <div class="leyenda" id="leyenda">
+        <span><i style="background:var(--azul)"></i>hacia dónde empujan tus preguntas al modelo</span>
+        <span><i style="background:var(--gris)"></i>hacia dónde lo empuja cada base de datos</span>
       </div>
-      <div id="tabla"></div>
-    </div>
-  </section>
+      <p class="fase" id="fase"></p>
+      <div class="reco" id="reco"></div>
+    </section>
+  </div>
 
-  <section class="pan" id="antes">
-    <h2 class="c">Seguimos la recomendación y entrenamos</h2>
-    <p>Para mejorar en preguntas de ciencias de la escuela (ARC-Easy), el selector recomienda entrenar con SciQ. Lo hicimos dos veces y comparamos con el modelo original en 250 preguntas que nunca usamos para elegir.</p>
-    <div class="cifras" id="cifras"></div>
-    <h2 class="c" style="font-size:23px">Preguntas que antes erraba y después acierta</h2>
-    <p class="nota">La barra es cuánta confianza le da el modelo a la respuesta correcta: gris antes, verde después.</p>
-    <div class="preg" id="preg"></div>
-    <p class="nota" style="margin-top:16px" id="aviso"></p>
+  <section class="abajo" id="abajo" hidden>
+    <h2><span class="n">3</span>¿Será cierto? Lo entrenamos ahora</h2>
+    <div class="banda" id="banda" aria-live="polite">
+      <div><p class="banda-t" id="bandaT"></p><p class="banda-d" id="bandaD"></p></div>
+      <div class="pasoN" id="pasoN"></div>
+    </div>
+    <div class="taller" id="taller">
+      <div class="tcol" data-k="leyendo"><h3><b>1</b>Lee 4 textos de la base</h3>
+        <p class="cap">y trata de adivinar cada palabra siguiente. Así se ven:</p><div class="cinta" id="cinta"></div></div>
+      <div class="tcol mod" data-k="ajustando"><h3><b>2</b>Se corrige</h3>
+        <p class="cap" id="capMod">Cambia un poquito sus 162 millones de números, según en qué se equivocó</p><svg id="msvg" viewBox="0 0 150 240" aria-hidden="true"></svg></div>
+      <div class="tcol" data-k="probando"><h3><b>3</b><span id="tusT">Prueba tus preguntas</span></h3>
+        <p class="cap" id="tusD">No aprende de ellas: solo mira cuánto más seguro está de cada respuesta</p><div class="tus" id="tus"></div></div>
+    </div>
+    <div class="entreno">
+      <div>
+        <svg class="curva" id="curva" viewBox="0 0 640 270" role="img" aria-label="Error del modelo en tus respuestas, paso a paso"></svg>
+      </div>
+      <div class="carriles" id="carriles"></div>
+    </div>
+    <div class="foco" id="foco" hidden></div>
   </section>
 </main>
+
+<div class="velo" id="velo" hidden role="dialog" aria-modal="true" aria-labelledby="veloT">
+  <div class="tarj">
+    <h2 id="veloT">Desplegando Pythia-160M</h2>
+    <p class="sub">Ponemos el modelo en marcha en esta compu, sin internet.</p>
+    <svg class="dsvg" id="dsvg" viewBox="0 -14 720 344" aria-hidden="true"></svg>
+    <ol class="fases" id="dfases"></ol>
+  </div>
+</div>
+
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const coma=(v,d=2)=>v==null?'–':v.toFixed(d).replace('.',',').replace('-','−');
-const BASES={sciq:"Preguntas de ciencias con respuesta corta",pubmedqa:"Preguntas sobre papers médicos: sí, no o quizás",
- medmcqa:"Examen de ingreso a medicina, con 4 opciones",gsm8k:"Problemas de matemática de la escuela",
- aqua_rat:"Problemas de álgebra con 5 opciones",hellaswag:"Elegir cómo sigue una situación cotidiana",
- arc_easy:"Preguntas de ciencias de la escuela, con opciones",humaneval:"Escribir funciones de Python",mbpp:"Problemas cortos de programación en Python",lambada:"Adivinar la última palabra de un párrafo"};
-const CORTO={sciq:"preguntas de ciencias",pubmedqa:"preguntas sobre papers médicos",medmcqa:"exámenes de medicina",gsm8k:"problemas de matemática",aqua_rat:"problemas de álgebra",hellaswag:"situaciones cotidianas"};
-const may=s=>s[0].toUpperCase()+s.slice(1);
+const coma=(v,d=1)=>v.toFixed(d).replace('.',',').replace('-','−');
 const veces=v=>coma(v,1)+'×';
+const pct=p=>{const x=p*100;return (x>=10?coma(x,0):x>=1?coma(x,1):coma(x,2))+'%';};
+const QUIETO=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SVG='http://www.w3.org/2000/svg';
+const BASES={sciq:["Ciencias","SciQ"],pubmedqa:["Papers médicos","PubMedQA"],medmcqa:["Exámenes de medicina","MedMCQA"],
+  gsm8k:["Problemas de matemática","GSM8K"],aqua_rat:["Problemas de álgebra","AQuA-RAT"],hellaswag:["Situaciones cotidianas","HellaSwag"]};
+const CORTO={sciq:"preguntas de ciencias",pubmedqa:"preguntas sobre papers médicos",medmcqa:"exámenes de medicina",
+  gsm8k:"problemas de matemática",aqua_rat:"problemas de álgebra",hellaswag:"situaciones cotidianas"};
 const TEMAS=[
- ["Ciencias","¿Qué gas exhalamos?",[["What do plants need to make their own food?","sunlight"],["What is the boiling point of water at sea level?","100 degrees Celsius"],["Which planet is closest to the Sun?","Mercury"],["What gas do humans exhale?","carbon dioxide"],["What part of the cell contains DNA?","the nucleus"],["What force pulls objects toward the Earth?","gravity"],["What is the hardest natural substance?","diamond"],["Which organ pumps blood through the body?","the heart"]]],
- ["Matemática","Tom tiene 3 manzanas y compra 5…",[["Tom has 3 apples and buys 5 more. How many apples does he have?","8"],["A shirt costs 20 dollars and is on sale for half price. What does it cost?","10"],["Sara reads 12 pages a day. How many pages does she read in 5 days?","60"],["There are 24 students split into 4 equal groups. How many students per group?","6"],["A train travels 60 miles per hour for 3 hours. How far does it go?","180 miles"],["John had 15 marbles and lost 7. How many are left?","8"],["A box holds 9 eggs. How many eggs are in 4 boxes?","36"],["What is 25 percent of 80?","20"]]],
+ ["Ciencias","¿Qué gas respiramos?",[["What do plants need to make their own food?","sunlight"],["What gas do we need to breathe?","oxygen"],["Which planet is closest to the Sun?","Mercury"],["What force pulls objects toward the Earth?","gravity"],["What is the hardest natural substance?","diamond"],["Which organ pumps blood through the body?","heart"],["What part of the cell contains DNA?","nucleus"],["Which planet is known as the Red Planet?","Mars"]]],
+ ["Matemática","Tom tiene 3 manzanas…",[["Tom has 3 apples and buys 5 more. How many apples does he have?","8"],["A shirt costs 20 dollars and is on sale for half price. What does it cost?","10"],["Sara reads 12 pages a day. How many pages does she read in 5 days?","60"],["There are 24 students split into 4 equal groups. How many students per group?","6"],["A train travels 60 miles per hour for 3 hours. How many miles does it go?","180"],["John had 15 marbles and lost 7. How many are left?","8"],["A box holds 9 eggs. How many eggs are in 4 boxes?","36"],["What is 25 percent of 80?","20"]]],
  ["Historia","¿Quién pintó la Mona Lisa?",[["Who was the first president of the United States?","George Washington"],["In which year did World War II end?","1945"],["Which ancient civilization built the pyramids of Giza?","the Egyptians"],["Who painted the Mona Lisa?","Leonardo da Vinci"],["Which empire was ruled by Julius Caesar?","the Roman Empire"],["In which year did Columbus reach America?","1492"],["Who wrote the Declaration of Independence?","Thomas Jefferson"],["Which wall fell in 1989?","the Berlin Wall"]]],
+ ["Deportes","¿Cuántos jugadores hay…?",[["How many players are on a soccer team on the field?","eleven"],["In which sport do you hit a shuttlecock?","badminton"],["How many rings are on the Olympic flag?","five"],["In tennis, what is a score of zero called?","love"],["Which country won the 2022 FIFA World Cup?","Argentina"],["How long is a marathon in kilometers?","about 42"],["In basketball, how many points is a free throw worth?","one"],["What color is the center of an archery target?","gold"]]],
  ["Situaciones cotidianas","Abrió el horno y…",[["The man put on his running shoes and","went for a jog in the park."],["She opened the oven and","took out a tray of fresh cookies."],["The kids built a sandcastle and","watched the waves wash it away."],["He poured water into the pot and","put it on the stove to boil."],["The dog heard the doorbell and","ran to the door barking."],["She picked up the paintbrush and","started painting the fence white."],["The baby started crying so","her father picked her up."],["They pitched the tent and","started a small campfire."]]],
- ["Las mías","Empezá de cero",[]]];
-let preguntas=[],tema=0;
-const tabs=[...document.querySelectorAll('nav button')];
-const abrir=p=>{for(const t of tabs)t.setAttribute('aria-selected',String(t.dataset.p===p));for(const s of document.querySelectorAll('.pan'))s.classList.toggle('on',s.id===p);};
-for(const t of tabs)t.addEventListener('click',()=>abrir(t.dataset.p));
-if(['probar','elegir','antes'].includes(location.hash.slice(1)))abrir(location.hash.slice(1));
-const barra=(v,mx)=>`<div class="trk"><i class="${v<0?'neg':''}" style="width:${Math.max(1.5,Math.abs(v)/mx*100).toFixed(1)}%"></i></div>`;
+ ["Las mías","Escribí las tuyas",[]]];
+let preguntas=[],tema=0,ocupado=false,ult=null;
 
-// ---- probar
-const pintarLista=()=>{$('lista').innerHTML=preguntas.length?preguntas.map((p,i)=>`<div class="it"><div>${esc(p[0])} <span class="a">→ ${esc(p[1])}</span></div><button type="button" data-i="${i}" aria-label="Borrar">×</button></div>`).join(''):'<p class="nota">Todavía no hay preguntas: sumá al menos 2 abajo.</p>';};
-const elegirTema=i=>{tema=i;preguntas=TEMAS[i][2].map(p=>[...p]);for(const b of $('temas').children)b.setAttribute('aria-pressed',String(+b.dataset.i===i));pintarLista();};
+// ---------------- tema y preguntas
+const pintarLista=()=>{$('lista').innerHTML=preguntas.length?preguntas.map((p,i)=>`<div class="it"><div>${esc(p[0])} <span class="a">${esc(p[1])}</span></div><button type="button" data-i="${i}" aria-label="Borrar esta pregunta">×</button></div>`).join(''):'<p class="vacia">Escribí abajo al menos 2 preguntas en inglés con su respuesta.</p>';};
+const elegirTema=i=>{tema=i;preguntas=TEMAS[i][2].map(p=>[...p]);for(const b of $('temas').children)b.setAttribute('aria-pressed',String(+b.dataset.i===i));pintarLista();if(!preguntas.length)$('nq').focus();};
 $('temas').innerHTML=TEMAS.map((t,i)=>`<button type="button" class="tema" data-i="${i}" aria-pressed="false"><b>${esc(t[0])}</b><span>${esc(t[1])}</span></button>`).join('');
-$('temas').addEventListener('click',e=>{const b=e.target.closest('.tema');if(!b)return;elegirTema(+b.dataset.i);if(preguntas.length>=2)$('ir').click();else{$('res').innerHTML='<p class="nota">Sumá tus preguntas a la izquierda y tocá “¿Con qué entreno?”.</p>';$('nq').focus();}});
-$('lista').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;preguntas.splice(+b.dataset.i,1);pintarLista();});
+$('temas').addEventListener('click',e=>{const b=e.target.closest('.tema');if(!b||ocupado)return;elegirTema(+b.dataset.i);reposo();});
+$('lista').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||ocupado)return;preguntas.splice(+b.dataset.i,1);pintarLista();});
 $('agregar').addEventListener('submit',e=>{e.preventDefault();const q=$('nq').value.trim().replace(/\|/g,'/'),a=$('na').value.trim().replace(/\|/g,'/');
-  if(!q||!a){$('estado').innerHTML='<span class="err">Escribí la pregunta y la respuesta.</span>';return;}
-  preguntas.push([q,a]);$('nq').value='';$('na').value='';$('estado').textContent='';pintarLista();$('lista').scrollTop=1e6;$('nq').focus();});
-const mostrar=r=>{
-  const R=r.ranking,top=R[0],seg=R[1],mx=Math.max(...R.map(f=>Math.abs(f.prediccion)))||1;
-  const pareja=seg.prediccion>0&&top.prediccion<2*seg.prediccion;
-  $('res').innerHTML=`<div class="reco"><small>3. Para que el modelo mejore en ${esc(TEMAS[tema][0].toLowerCase())}</small><span class="big c">Entrená con ${esc(CORTO[top.tarea]||top.nombre)}</span><small>Base de datos ${esc(top.nombre)}: ${esc(BASES[top.tarea]||'')}</small></div>
-  ${pareja?`<div class="aviso"><b>Recomendación pareja:</b> ${esc(top.nombre)} y ${esc(seg.nombre)} ayudarían parecido. Pasa cuando ninguna base se parece mucho a tu tema.</div>`:''}
-  <div class="bases">${R.map((f,i)=>`<div class="base${i===0?' uno':''}"><span class="p c">${i+1}</span><div class="t"><b>${esc(may(CORTO[f.tarea]||f.nombre))}</b><span>${esc(f.nombre)}</span></div>${barra(f.prediccion,mx)}</div>`).join('')}</div>
-  <p class="lee">Barra verde más larga = entrenar con esa base ayudaría más a tus ${r.n} preguntas. Naranja = las empeoraría. Calculado en ${coma(r.segundos,1)} segundos en esta compu, con el modelo Pythia-160M.</p>
-  <div class="vivo" id="vivo"><h2 class="c" style="font-size:22px">¿Será cierto? Entrenalo ahora</h2>
-  <p class="nota">Entrenamos el modelo unos segundos dos veces: con la recomendada y con la última de la lista. Después medimos qué tan seguro quedó de tus respuestas correctas.</p>
-  <button class="boton v" id="entrenar">Entrenar y comparar</button><div class="estado" id="estado2"></div><div id="duelo"></div></div>`;
-  ultimo={pares:preguntas.map(p=>[...p]),mejor:top.tarea,peor:R[R.length-1].tarea};
-  $('entrenar').addEventListener('click',entrenar);};
-let ultimo=null;
-const entrenar=async()=>{
-  const b=$('entrenar'),st=$('estado2'),u=ultimo;b.disabled=true;const t0=Date.now();
-  const tic=setInterval(()=>{st.textContent=`Entrenando… ${((Date.now()-t0)/1000).toFixed(0)} s (tarda unos 25)`;},200);
-  try{const res=await fetch('/api/entrenar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texto:u.pares.map(p=>p[0]+' | '+p[1]).join('\n'),tareas:[u.mejor,u.peor]})});
-    const r=await res.json();if(!res.ok)throw new Error(r.error||'falló el pedido');clearInterval(tic);st.textContent='';
-    const g=r.tareas[u.mejor],m=r.tareas[u.peor],cls=v=>v>1.05?'g':v<0.95?'m':'';
-    const frase=v=>v>1.05?'más seguro de las respuestas correctas':v<0.95?'menos seguro: empeoró':'casi igual que antes';
-    $('duelo').innerHTML=`<div class="duelo">
-      <div class="lado ${cls(g.veces)}"><small>Entrenado con ${esc(CORTO[u.mejor])} (la recomendada)</small><span class="x c">${veces(g.veces)}</span><small>${frase(g.veces)}</small></div>
-      <div class="lado ${cls(m.veces)}"><small>Entrenado con ${esc(CORTO[u.peor])} (la última)</small><span class="x c">${veces(m.veces)}</span><small>${frase(m.veces)}</small></div></div>
-      <div class="pq"><span class="h">Pregunta</span><span class="h n">recomendada</span><span class="h n">última</span>
-      ${u.pares.map((p,i)=>`<span>${esc(p[0])}</span><span class="n ${g['por pregunta'][i]>=1?'up':'down'}">${veces(g['por pregunta'][i])}</span><span class="n ${m['por pregunta'][i]>=1?'up':'down'}">${veces(m['por pregunta'][i])}</span>`).join('')}</div>
-      <p class="lee">“3×” quiere decir que el modelo le da 3 veces más chance a cada palabra de la respuesta correcta que antes de entrenar. Fueron ${r.pasos} pasos con ${r.lote} textos de cada base, en ${coma(r.segundos,0)} segundos. Es un entrenamiento cortito: con temas que no se parecen a ninguna base la diferencia puede ser chica o salir al revés.</p>`;}
-  catch(e){clearInterval(tic);st.innerHTML=`<span class="err">${esc(e.message)}</span>`;}
-  finally{b.disabled=false;}};
-$('ir').addEventListener('click',async()=>{
-  if(preguntas.length<2){$('estado').innerHTML='<span class="err">Hacen falta al menos 2 preguntas.</span>';return;}
-  const b=$('ir'),st=$('estado');b.disabled=true;const t0=Date.now();
-  const tic=setInterval(()=>{st.textContent=`El modelo está haciendo la cuenta… ${((Date.now()-t0)/1000).toFixed(0)} s`;},200);
-  try{const res=await fetch('/api/probar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texto:preguntas.map(p=>p[0]+' | '+p[1]).join('\n')})});
-    const r=await res.json();if(!res.ok)throw new Error(r.error||'falló el pedido');clearInterval(tic);st.textContent='';mostrar(r);}
-  catch(e){clearInterval(tic);st.innerHTML=`<span class="err">${esc(e.message)}</span>`;}
-  finally{b.disabled=false;}});
-elegirTema(0);
-(async()=>{for(let i=0;i<120;i++){try{const e=await (await fetch('/api/estado')).json();if(e['modelo listo'])return $('ir').click();if(e.error){$('res').innerHTML=`<p class="err">${esc(e.error)}</p>`;return;}}catch(_){}await new Promise(r=>setTimeout(r,1000));}})();
+  if(!q||!a){$('msg').textContent='Escribí la pregunta y la respuesta.';return;}
+  preguntas.push([q,a]);$('nq').value='';$('na').value='';$('msg').textContent='';pintarLista();$('lista').scrollTop=1e6;$('nq').focus();});
 
-// ---- datos guardados
-fetch('/api/datos').then(r=>r.json()).then(D=>{
-  const O=D.objetivos,ids=Object.keys(O);
-  $('objs').innerHTML=ids.map(b=>`<button type="button" aria-pressed="${b==='arc_easy'}" data-b="${b}">${esc(O[b].nombre)}</button>`).join('');
-  const tabla=b=>{const o=O[b],F=o.filas,mx=Math.max(...F.map(f=>Math.abs(f.prediccion)))||1,mejor=F.find(f=>f['puesto 1e-7']===1);
-    $('tabla').innerHTML=`<div class="reco"><small>${esc(o.nombre)}: ${esc(BASES[b]||'')}</small><span class="big c">Recomienda ${esc(F[0].nombre)}</span>
-      <small>${mejor&&mejor.tarea===F[0].tarea?'<b class="ok">Acertó:</b> fue la que más ayudó al entrenar.':'<b class="down">No acertó:</b> la que más ayudó fue '+esc(mejor?mejor.nombre:'–')+'.'}</small></div>
-    <div class="bases">${F.map((f,i)=>{const e=f['efecto 1e-7'];return `<div class="base${i===0?' uno':''}"><span class="p c">${i+1}</span><div class="t"><b>${esc(f.nombre)}</b><span>al entrenar <span class="${e>0?'up':'down'}">${e>0?'ayudó':'empeoró'}</span>: fue la ${f['puesto 1e-7']??'–'}ª</span></div>${barra(f.prediccion,mx)}</div>`;}).join('')}</div>
-    <p class="lee">Orden y barras: lo que predice el selector. A la derecha: lo que pasó al entrenar de verdad, con pasos chicos (tasa 1e-7).${o['es candidata']?' Esta tarea también es una base, así que no se recomienda a sí misma.':''}</p>`;};
-  $('objs').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;for(const o of $('objs').children)o.setAttribute('aria-pressed',String(o===x));tabla(x.dataset.b);});
-  tabla('arc_easy');
-  const v=D.validacion['1e-7'];
-  $('valida').innerHTML=`<b style="font-size:19px;color:var(--ink)">Acierta la mejor base en ${esc(v['elige la mejor'].replace('/',' de '))} tareas.</b> Eligiendo al azar se acertaría 1 de cada 5.`;
-  const A=D.antes_despues,R=A.resumen,s0=R['semilla 0'],s1=R['semilla 1'];
-  $('cifras').innerHTML=`<div><span class="big c">${coma(R['aciertos original']*100,1)}%</span><small>aciertos del modelo original</small></div>
-   <div><span class="big c" style="color:var(--verde)">${coma(s0['aciertos entrenado']*100,1)}% y ${coma(s1['aciertos entrenado']*100,1)}%</span><small>después de entrenar con SciQ (dos veces)</small></div>
-   <div><span class="big c">+${s0.ganadas} / −${s0.perdidas}</span><small>preguntas que pasó a acertar / a errar</small></div>
-   <div><span class="big c">${R['ganadas en ambas semillas']} de ${s0.ganadas}</span><small>se repiten las dos veces (por azar serían unas ${Math.round(R['esperado por azar'])})</small></div>`;
-  const pcb=(v,c)=>`<div class="b"><i style="width:${(v*100).toFixed(0)}%;background:${c}"></i></div>`;
-  $('preg').innerHTML=A.filas.filter(f=>!f.a0&&f.a1&&f.a2).map(f=>`<div class="q"><b>${esc(f.q)}</b><ul>${f.ops.map((o,j)=>`<li class="${j===f.c?'bien':''}">${esc(o)}</li>`).join('')}</ul>
-    <div class="pc">antes ${pcb(f.p0,'#8b8b86')} ${coma(f.p0)}</div><div class="pc">después ${pcb((f.p1+f.p2)/2,'var(--verde)')} ${coma((f.p1+f.p2)/2)}</div></div>`).join('');
-  $('aviso').textContent=`La mejora es chica: con 250 preguntas no alcanza para ser significativa (p = ${coma(s0['McNemar p'])} y ${coma(s1['McNemar p'])}), aunque las preguntas ganadas se repiten mucho más que por azar. Y tiene un costo: en preguntas médicas de sí o no (PubMedQA) baja de 54% a 41%.`;
-}).catch(()=>{$('tabla').innerHTML='<p class="err">No se pudieron cargar los datos: ¿está corriendo demo/servidor.py?</p>';});
+// ---------------- la brújula
+// Ángulo en grados desde "arriba" (tu flecha), positivo a la derecha. Cada base es una flecha.
+const CX=340,CY=245,LB=150,LT=178;
+const IDS=Object.keys(BASES);
+const fl={};      // id -> {g, ang, w (giro por segundo), meta}
+const pos=(a,r)=>[CX+r*Math.sin(a*Math.PI/180),CY-r*Math.cos(a*Math.PI/180)];
+const flecha=(cls,L)=>{const g=document.createElementNS(SVG,'g');g.setAttribute('class','flecha '+cls);
+  g.innerHTML=`<line x1="${CX}" y1="${CY}" x2="${CX}" y2="${CY-L+14}"/><path d="M${CX-12} ${CY-L+18} L${CX} ${CY-L-4} L${CX+12} ${CY-L+18} Z"/>`;return g;};
+const tuya=flecha('tuya',LT);
+const rotar=(g,a)=>g.setAttribute('transform',`rotate(${a.toFixed(2)} ${CX} ${CY})`);
+for(const [i,id] of IDS.entries()){const g=flecha('base',LB);$('flechas').appendChild(g);fl[id]={g,ang:[-150,-95,-40,40,95,150][i],w:(i%2?-1:1)*(110+i*23)};rotar(g,fl[id].ang);}
+$('flechas').appendChild(tuya);
+const etiquetas=(cls={})=>{
+  $('etis').innerHTML=IDS.map(id=>{const a=fl[id].ang,[x,y]=pos(a,LB+20),der=Math.sin(a*Math.PI/180)>=0,yy=y+(Math.cos(a*Math.PI/180)<-.3?14:0);
+    return `<text class="eti b ${cls[id]||''}" x="${x.toFixed(1)}" y="${yy.toFixed(1)}" text-anchor="${Math.abs(Math.sin(a*Math.PI/180))<.2?'middle':der?'start':'end'}">${esc(BASES[id][0])}<tspan class="s" x="${x.toFixed(1)}" dy="1.15em">${esc(BASES[id][1])}</tspan></text>`;}).join('')
+    +`<text class="eti tu" x="${CX}" y="${CY-LT-14}" text-anchor="middle">tus preguntas</text>`;};
+const reposo=()=>{if(ocupado)return;ult=null;$('reco').innerHTML='';$('fase').textContent='Elegí un tema y tocá «¿Con qué entreno?»';$('abajo').hidden=true;
+  for(const [i,id] of IDS.entries()){fl[id].ang=[-150,-95,-40,40,95,150][i];fl[id].g.setAttribute('class','flecha base');rotar(fl[id].g,fl[id].ang);}
+  tuya.style.opacity=.35;etiquetas();};
+
+// Ángulo destino: el orden de la predicción, agrandado para que se vea. Las que ayudarían quedan en
+// la mitad de arriba (la mejor casi pegada a tu flecha); las que empeorarían, en la de abajo.
+const destinos=R=>{
+  const mx=Math.max(...R.map(f=>f.prediccion)),mn=Math.min(...R.map(f=>f.prediccion));
+  const th=R.map(f=>f.prediccion>=0?(mx>0?14+74*(1-f.prediccion/mx):88):92+76*(mn<0?f.prediccion/mn:0));
+  const out={},lados=[[],[]];R.forEach((f,i)=>lados[i%2].push({id:f.tarea,t:th[i],pos:f.prediccion>=0}));
+  for(const [s,L] of lados.entries())for(const [lo,hi,G] of [[14,88,L.filter(o=>o.pos)],[92,168,L.filter(o=>!o.pos)]]){
+    if(!G.length)continue;G.sort((a,b)=>a.t-b.t);const gap=Math.min(24,(hi-lo)/Math.max(1,G.length-1));
+    for(let i=1;i<G.length;i++)G[i].t=Math.max(G[i].t,G[i-1].t+gap);          // separadas para que se lean
+    G[G.length-1].t=Math.min(G[G.length-1].t,hi);
+    for(let i=G.length-2;i>=0;i--)G[i].t=Math.min(G[i].t,G[i+1].t-gap);
+    for(const o of G){o.t=Math.max(o.t,lo);out[o.id]=(s?-1:1)*o.t;}}
+  return out;};
+
+let giro=null;
+const girar=()=>{   // mientras calcula: las 6 flechas dan vueltas y tu flecha crece
+  $('brujula').classList.add('busca');tuya.style.opacity=1;
+  for(const id of IDS)fl[id].g.setAttribute('class','flecha base');
+  let t0=performance.now(),last=t0;
+  const paso=now=>{const dt=(now-last)/1000;last=now;
+    for(const id of IDS){fl[id].ang+=fl[id].w*dt;rotar(fl[id].g,fl[id].ang);}
+    const k=Math.min(1,(now-t0)/1400);tuya.setAttribute('transform',`translate(${CX} ${CY}) scale(1 ${(.15+.85*(1-(1-k)**3)).toFixed(3)}) translate(${-CX} ${-CY})`);
+    giro=requestAnimationFrame(paso);};
+  if(!QUIETO)giro=requestAnimationFrame(paso);};
+const acomodar=(dest,cls)=>new Promise(fin=>{   // frenan y se alinean donde dice la cuenta
+  cancelAnimationFrame(giro);tuya.removeAttribute('transform');
+  const ini={},del={};
+  for(const id of IDS){const a=fl[id].ang,w=fl[id].w;let d=dest[id]-a;
+    d=w>0?((d%360)+360)%360:-((((-d)%360)+360)%360);if(Math.abs(d)<90)d+=w>0?360:-360;ini[id]=a;del[id]=d;}
+  const T=QUIETO?1:1500,t0=performance.now();
+  const ease=x=>1-Math.pow(1-x,3)*(1-2.2*x*(1-x));     // frena y se pasa un poquito
+  const paso=now=>{let listo=true;
+    IDS.forEach((id,i)=>{const k=Math.min(1,Math.max(0,(now-t0-i*70)/T));if(k<1)listo=false;fl[id].ang=ini[id]+del[id]*ease(k);rotar(fl[id].g,fl[id].ang);});
+    if(!listo)return requestAnimationFrame(paso);
+    for(const id of IDS){fl[id].ang=dest[id];fl[id].g.setAttribute('class','flecha base '+(cls[id]||''));}
+    $('brujula').classList.remove('busca');etiquetas(cls);fin();};
+  requestAnimationFrame(paso);});
+
+const FASES=['Leyendo tus preguntas…','Calculando hacia dónde empujan al modelo…','Comparando con las 6 bases de datos…'];
+$('ir').addEventListener('click',async()=>{
+  if(ocupado)return;
+  if(preguntas.length<2){$('msg').textContent='Hacen falta al menos 2 preguntas con su respuesta.';return;}
+  ocupado=true;$('ir').disabled=true;$('msg').textContent='';$('reco').innerHTML='';$('abajo').hidden=true;
+  let f=0;$('fase').textContent=FASES[0];const tf=setInterval(()=>{f=Math.min(f+1,FASES.length-1);$('fase').textContent=FASES[f];},1100);
+  girar();const t0=Date.now();
+  try{
+    const res=await fetch('/api/probar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texto:preguntas.map(p=>p[0]+' | '+p[1]).join('\n')})});
+    const r=await res.json();if(!res.ok)throw new Error(r.error||'falló el pedido');
+    await new Promise(ok=>setTimeout(ok,Math.max(0,(QUIETO?0:3300)-(Date.now()-t0))));   // mínimo para que se vea
+    clearInterval(tf);$('fase').textContent='';
+    const R=r.ranking,cls={};R.forEach((x,i)=>cls[x.tarea]=i===0?'uno':x.prediccion<0?'mal':'bien');
+    await acomodar(destinos(R),cls);
+    mostrar(r);
+  }catch(e){clearInterval(tf);cancelAnimationFrame(giro);$('brujula').classList.remove('busca');tuya.removeAttribute('transform');$('fase').textContent='';$('msg').textContent=e.message;reposo();}
+  finally{ocupado=false;$('ir').disabled=false;}});
+
+const mostrar=r=>{
+  const R=r.ranking,top=R[0],seg=R[1],peor=R[R.length-1];
+  const pareja=seg.prediccion>0&&top.prediccion<1.25*seg.prediccion;
+  $('reco').innerHTML=`<div class="aparece"><small>Para que mejore en ${esc(TEMAS[tema][0].toLowerCase())}</small>
+    <span class="big">Entrená con ${esc(CORTO[top.tarea])}</span>
+    ${pareja?`<div class="aviso">Pareja: ${esc(CORTO[seg.tarea])} ayudaría casi igual.</div>`:''}
+    <p class="lee">Es la flecha que apunta más parecido a la tuya. Las naranjas apuntan para el otro lado: entrenar con esas empeoraría. Lo calculó ${esc(r.modelo)} en ${coma(r.segundos,1)} segundos, sin entrenar nada.</p>
+    <button class="boton v" id="entrenar">Entrenar y comparar</button></div>`;
+  ult={pares:preguntas.map(p=>[...p]),mejor:top.tarea,peor:peor.tarea};
+  $('entrenar').addEventListener('click',entrenar);};
+
+// ---------------- entrenar: curva en vivo
+const C={W:640,H:270,l:54,r:200,t:16,b:34};
+let cur=null;   // estado de la curva
+const curvaVacia=()=>{cur={p0:null,lin:{},dom:[0,1],domT:[0,1],raf:null};$('curva').innerHTML='';};
+const xs=k=>C.l+(C.W-C.l-C.r)*k/10;
+const ys=v=>C.t+(C.H-C.t-C.b)*(cur.dom[1]-v)/(cur.dom[1]-cur.dom[0]||1);
+const dibujar=()=>{
+  if(!cur||cur.p0==null)return;
+  let mov=false;for(const i of [0,1]){const d=cur.domT[i]-cur.dom[i];if(Math.abs(d)>1e-4){cur.dom[i]+=d*.12;mov=true;}}
+  let h=`<line class="eje" x1="${C.l}" y1="${C.H-C.b}" x2="${C.W-C.r}" y2="${C.H-C.b}"/>`;
+  for(const k of [0,5,10])h+=`<text x="${xs(k)}" y="${C.H-C.b+22}" text-anchor="middle">${k===0?'antes':k===10?'paso 10':'paso 5'}</text>`;
+  h+=`<line class="base0" x1="${C.l}" y1="${ys(cur.p0)}" x2="${C.W-C.r}" y2="${ys(cur.p0)}"/>`;
+  h+=`<text x="${C.l-8}" y="${C.t+4}" text-anchor="end">más</text><text x="${C.l-8}" y="${C.H-C.b}" text-anchor="end">menos</text>`;
+  h+=`<text x="${C.l-40}" y="${(C.t+C.H-C.b)/2}" transform="rotate(-90 ${C.l-40} ${(C.t+C.H-C.b)/2})" text-anchor="middle">error en tus respuestas</text>`;
+  for(const [id,L] of Object.entries(cur.lin)){
+    // la punta avanza suave hacia el último punto que llegó
+    const n=L.pts.length;if(L.vis<n-1){L.vis=Math.min(n-1,L.vis+(QUIETO?1:.06));mov=true;}
+    const k=Math.floor(L.vis),fr=L.vis-k,pts=L.pts.slice(0,k+1).map((v,i)=>[xs(i),ys(v)]);
+    if(fr>0&&k+1<n){const a=L.pts[k],b=L.pts[k+1];pts.push([xs(k+fr),ys(a+(b-a)*fr)]);}
+    const [tx,ty]=pts[pts.length-1];
+    h+=`<path class="l" stroke="${L.color}" d="M${pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L')}"/>`;
+    h+=`<circle cx="${tx}" cy="${ty}" r="${L.activa?8:6}" fill="${L.color}"/>`;
+    h+=`<text class="eti" x="${tx+14}" y="${ty+5}" style="fill:${L.color}">${esc(L.nombre)}</text>`;}
+  $('curva').innerHTML=h;
+  if(mov||cur.vivo)cur.raf=requestAnimationFrame(dibujar);else cur.raf=null;};
+const empujar=()=>{if(cur&&!cur.raf)cur.raf=requestAnimationFrame(dibujar);};
+const dominio=()=>{const v=[cur.p0,...Object.values(cur.lin).flatMap(L=>L.pts)];const mn=Math.min(...v),mx=Math.max(...v);
+  cur.domT=[Math.min(mn,cur.p0-.25)-.05,Math.max(mx,cur.p0+.08)+.05];};
+
+// ---------------- el taller del entrenamiento
+const QUE={sciq:'un párrafo de ciencias, una pregunta y su respuesta corta',pubmedqa:'el resumen de un paper médico, una pregunta y la respuesta: sí, no o quizás',
+  medmcqa:'una pregunta de examen de medicina y su respuesta',gsm8k:'un problema de matemática y su resolución paso a paso',
+  aqua_rat:'un problema de álgebra con 5 opciones, la correcta y la explicación',hellaswag:'una situación cotidiana y cómo sigue'};
+// el modelo: 12 capas de números (cada cuadradito es un montón de ellos). Al leer, el texto las
+// atraviesa de abajo hacia arriba; al corregirse, muchos cambian un poquito de valor.
+const tono=()=>`hsl(222,14%,${52+Math.random()*36}%)`;
+{ let h='';for(let r=0;r<12;r++)for(let c=0;c<12;c++)h+=`<rect style="--r:${r}" x="${4+c*13.5}" y="${206-r*16.5}" width="11" height="13" rx="2.5" fill="${tono()}"/>`;
+  h+=`<text x="85" y="236" text-anchor="middle">entra el texto</text><text x="85" y="9" text-anchor="middle">sale su adivinanza</text>`;
+  $('msvg').setAttribute('viewBox','0 -4 170 244');$('msvg').innerHTML=h;}
+const reanimar=(el,cls)=>{el.classList.remove('lee','ajusta','quieto');
+  if(cls==='ajusta')for(const r of el.querySelectorAll('rect')){const f=Math.random()<.45;r.classList.toggle('f',f);
+    if(f){r.setAttribute('fill',tono());r.style.setProperty('--d',(Math.random()*.35).toFixed(2)+'s');}}
+  void el.getBoundingClientRect();el.classList.add(cls);};
+const activa=(k,c)=>{for(const x of $('taller').children){x.classList.toggle('on',x.dataset.k===k);if(c)x.style.setProperty('--c',c);}
+  if(c){$('pasoN').style.setProperty('--c',c);$('msvg').style.setProperty('--c',c);}};
+const banda=(t,d,paso)=>{$('bandaT').innerHTML=t;$('bandaD').innerHTML=d;$('pasoN').innerHTML=paso||'';};
+const tarjetas=(E,c)=>{$('cinta').classList.remove('leida');$('cinta').style.setProperty('--c',c);
+  $('cinta').innerHTML=E.map((e,i)=>`<div class="ej" style="--i:${i}">${e.texto?`<p class="tx">${esc(e.texto)}</p>`:''}${e.pregunta?`<p class="pq"><span class="k">Pregunta</span>${esc(e.pregunta)}</p>`:''}${e.respuesta?`<p class="rs"><span class="k">Respuesta</span>${esc(e.respuesta)}</p>`:''}</div>`).join('');};
+const LN20=Math.log(20);
+const barra=(el,f)=>{const w=Math.min(1,Math.abs(Math.log(f))/LN20)*50;el.style.width=w.toFixed(1)+'%';el.style.left=(f>=1?50:50-w).toFixed(1)+'%';};
+const tusPreguntas=(pares)=>{$('tus').innerHTML=`<div class="eje"><span></span><span><span>peor</span><span>igual</span><span>mejor</span></span><span></span></div>`
+  +pares.map((p,i)=>`<div class="tu"><span class="q" title="${esc(p[0])}"><b>${esc(p[1])}</b> <span>${esc(p[0])}</span></span><span class="bb"><i class="g" id="bg${i}"></i><i class="m" id="bm${i}"></i></span><span class="v"><span class="g" id="vg${i}"></span><span class="m" id="vm${i}"></span></span></div>`).join('');};
+
+const carril=(id,tipo,rol)=>`<div class="carril" id="c-${id}" data-t="${tipo}"><div class="t"><div><small>${rol}</small><div class="q"><b>${esc(BASES[id][0])}</b> <small>${esc(BASES[id][1])}</small></div></div><span class="x" id="x-${id}">1,0×</span></div>
+  <div class="pasos">${'<i></i>'.repeat(10)}</div><small id="s-${id}">esperando</small></div>`;
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+const entrenar=async()=>{
+  if(ocupado||!ult)return;const u=ult;ocupado=true;$('ir').disabled=true;$('entrenar').disabled=true;$('desp').disabled=true;
+  $('abajo').hidden=false;$('foco').hidden=true;$('foco').innerHTML='';$('taller').classList.remove('fin');$('tusT').textContent='Prueba tus preguntas';$('tusD').textContent='No aprende de ellas: solo mira cuánto más seguro está de cada respuesta';
+  $('carriles').innerHTML=carril(u.mejor,'g','Con la recomendada')+carril(u.peor,'m','Con la última de la lista');
+  const n=u.pares.length;
+  banda('Antes de entrenar',`Medimos qué tan seguro está el modelo original de tus ${n} respuestas: es el punto de partida.`);
+  activa('probando');$('cinta').innerHTML='';tusPreguntas(u.pares);reanimar($('msvg'),'quieto');
+  curvaVacia();cur.vivo=true;
+  $('banda').scrollIntoView({behavior:QUIETO?'auto':'smooth',block:'start'});
+  const COL={[u.mejor]:'#00684F',[u.peor]:'#C25A00'},CLS={[u.mejor]:'g',[u.peor]:'m'};
+  const ROL={[u.mejor]:'La recomendada',[u.peor]:'La última de la lista'};
+  let antes=null,mill='162 millones',termino=false,real=0;const fin={};
+  // Los eventos llegan del servidor a su ritmo (~1 s por paso). Se muestran en orden, cada uno un
+  // mínimo de tiempo para que se pueda seguir: los 3 primeros pasos más lento, después más rápido.
+  const cola=[];let drenando=null;
+  const MIN={antes:900,'inicio tarea':2600,leyendo:1100,ajustando:650,probando:500,paso:350,'fin tarea':900};
+  const aplicar=ev=>{
+    const t=ev.tarea,c=COL[t];
+    if(ev.tipo==='antes'){antes=ev;mill=Math.round(ev.parametros/1e6)+' millones';$('capMod').textContent=`Cambia un poquito sus ${mill} de números, según en qué se equivocó`;
+      cur.p0=ev.perdida;cur.dom=[ev.perdida-.3,ev.perdida+.13];dominio();empujar();}
+    if(ev.tipo==='inicio tarea'){
+      banda(`${ROL[t]}: le damos a leer <b style="color:${c}">${esc(BASES[t][1])}</b>`,
+        `Cada ejemplo trae ${QUE[t]}. Son ${ev.textos} textos con unos ${ev.ejemplos} ejemplos (unas ${Math.round(ev.tokens*.75/1000)}.000 palabras), de a 4 por paso. ${t===u.peor?'Arranca otra vez del modelo original, sin lo aprendido con la otra base.':'Entrenar es eso: leer y corregirse para adivinar mejor la palabra siguiente.'}`,
+        `0<small>de 10 pasos</small>`);
+      activa('',c);$('cinta').innerHTML='';$(`c-${t}`).classList.add(CLS[t]);
+      for(let i=0;i<n;i++){barra($(`b${CLS[t]}${i}`),1);$(`v${CLS[t]}${i}`).textContent='1,0×';}}
+    if(ev.tipo==='leyendo'){activa('leyendo',c);tarjetas(ev.ejemplos,c);reanimar($('msvg'),'lee');$('pasoN').innerHTML=`${ev.paso}<small>de 10 pasos</small>`;}
+    if(ev.tipo==='ajustando'){activa('ajustando',c);$('cinta').classList.add('leida');reanimar($('msvg'),'ajusta');}
+    if(ev.tipo==='probando')activa('probando',c);
+    if(ev.tipo==='paso'){
+      ev['por pregunta'].forEach((p,i)=>{const f=Math.exp(antes.preguntas[i].perdida-p);barra($(`b${CLS[t]}${i}`),f);$(`v${CLS[t]}${i}`).textContent=veces(f);});
+      let L=cur.lin[t];
+      if(!L){for(const o of Object.values(cur.lin))o.activa=false;L=cur.lin[t]={pts:[cur.p0],vis:0,color:c,nombre:BASES[t][0],activa:true};}
+      L.pts.push(ev.perdida);dominio();empujar();
+      [...$(`c-${t}`).querySelectorAll('.pasos i')].forEach((x,j)=>x.classList.toggle('on',j<ev.paso));
+      $(`x-${t}`).textContent=veces(Math.exp(cur.p0-ev.perdida));$(`s-${t}`).textContent=`${ev.paso} de 10 pasos hechos`;}
+    if(ev.tipo==='fin tarea'){fin[t]=ev;$(`x-${t}`).textContent=veces(ev.veces);activa('',c);
+      $(`s-${t}`).textContent=ev.veces>1.05?'más seguro de tus respuestas correctas':ev.veces<.95?'menos seguro: empeoró':'casi igual que antes';}
+    if(ev.tipo==='fin'){
+      banda(`Listo: 10 pasos con cada base`,`Las dos empezaron del mismo modelo y leyeron la misma cantidad de texto: lo único distinto fue la base. El entrenamiento real tardó ${coma(real,0)} segundos; acá lo mostramos más despacio para que se vea.`);
+      activa('');reanimar($('msvg'),'quieto');$('taller').classList.add('fin');$('tusT').textContent='Cómo quedó cada pregunta tuya';
+      $('tusD').innerHTML=`Cuántas veces más chance le da a tu respuesta: <b style="color:var(--verde)">con la recomendada</b> y <b style="color:var(--nar)">con la última</b>.`;
+      for(const o of Object.values(cur.lin))o.activa=false;cur.vivo=false;empujar();
+      foco(u,antes,fin);}};
+  // ritmo: los 3 primeros pasos de la recomendada despacio, el resto más rápido, la última más todavía
+  const factor=ev=>!ev.paso?1:ev.tarea===u.mejor?(ev.paso<=3?1:.55):.45;
+  const pausa=ev=>ev.tipo==='leyendo'&&ev.paso===1?(ev.tarea===u.mejor?3200:2200):(MIN[ev.tipo]||0)*factor(ev);
+  const drenar=async()=>{while(cola.length){const ev=cola.shift();aplicar(ev);await espera(QUIETO?0:pausa(ev));}drenando=null;};
+  const encolar=ev=>{cola.push(ev);if(!drenando)drenando=drenar();};
+  try{
+    const res=await fetch('/api/entrenar',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({texto:u.pares.map(p=>p[0]+' | '+p[1]).join('\n'),tareas:[u.mejor,u.peor]})});
+    if(!res.ok){const r=await res.json().catch(()=>({}));throw new Error(r.error||'falló el pedido');}
+    const rd=res.body.getReader(),dec=new TextDecoder();let buf='';
+    for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
+      let i;while((i=buf.indexOf('\n'))>=0){const ln=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!ln)continue;const ev=JSON.parse(ln);
+        if(ev.tipo==='error')throw new Error(ev.error);
+        if(ev.tipo==='inicio tarea'&&ev.textos==null)throw new Error('El servidor que está corriendo es una versión vieja: cortalo con Ctrl+C y volvé a correr uv run python demo/servidor.py');
+        if(ev.tipo==='fin'){termino=true;real=ev.segundos;}
+        encolar(ev);}}
+    if(!termino)throw new Error('El servidor que está corriendo es una versión vieja: cortalo con Ctrl+C y volvé a correr uv run python demo/servidor.py');
+    while(drenando)await drenando;
+  }catch(e){cola.length=0;banda(`<span style="color:var(--nar)">${esc(e.message)}</span>`,'');activa('');if(cur){cur.vivo=false;}}
+  finally{ocupado=false;$('ir').disabled=false;$('desp').disabled=false;const b=$('entrenar');if(b)b.disabled=false;}};
+
+// ---------------- antes y después, pregunta por pregunta
+const foco=(u,antes,fin)=>{
+  const g=fin[u.mejor],m=fin[u.peor];if(!antes||!g||!m)return;
+  const A=antes.preguntas,G=g.preguntas,M=m.preguntas;
+  const relleno=w=>['the','a','an'].includes(w.toLowerCase());
+  const enTop=F=>F.top.some(t=>t[0]===F.correcta);
+  // prefiere cambios que se vean en las barras: que pase a primera, que entre al top 5 o que suba mucho
+  const puntaje=i=>Math.log(G[i].p/A[i].p)+5*(G[i].p-A[i].p)+(G[i].top[0][0]===G[i].correcta&&A[i].top[0][0]!==A[i].correcta?3:0)
+    +(enTop(G[i])&&!enTop(A[i])?1.5:0)+(enTop(G[i])?.5:0)-(relleno(A[i].correcta)?2:0);
+  const orden=u.pares.map((_,i)=>i).sort((a,b)=>puntaje(b)-puntaje(a));
+  const col=(titulo,cls,F,mx)=>{let filas=F.top.map(([w,p])=>({w,p,ok:w===F.correcta}));
+    if(!filas.some(f=>f.ok))filas.push({w:F.correcta,p:F.p,ok:true,sep:true});
+    return `<div class="col ${cls}"><h3>${titulo}</h3>${filas.map(f=>`<div class="pal${f.ok?' ok':''}${f.sep?' sep':''}"><span class="pw">${esc(f.w||'·')}</span><span class="bar"><i data-w="${Math.max(1,f.p/mx*100).toFixed(1)}"></i></span><span class="v">${pct(f.p)}</span></div>`).join('')}</div>`;};
+  const ver=i=>{
+    const a=A[i],gg=G[i],mm=M[i],c=a.correcta,mx=Math.max(...[a,gg,mm].flatMap(F=>F.top.map(t=>t[1])),a.p,gg.p,mm.p);
+    let frase;
+    if(gg.top[0][0]===c&&a.top[0][0]!==c)frase=`Antes, lo primero que diría era «${esc(a.top[0][0])}». Entrenado con ${esc(CORTO[u.mejor])}, ahora dice «${esc(c)}»: la respuesta correcta.`;
+    else if(gg.top.some(t=>t[0]===c)&&!a.top.some(t=>t[0]===c))frase=`Antes, «${esc(c)}» ni estaba entre las 5 palabras que más probablemente diría. Entrenado con ${esc(CORTO[u.mejor])}, entra: su chance pasó de ${pct(a.p)} a <b style="color:var(--verde)">${pct(gg.p)}</b> (con la última, ${pct(mm.p)}).`;
+    else frase=`La chance de que empiece con la palabra correcta, «${esc(c)}», pasó de ${pct(a.p)} a <b style="color:var(--verde)">${pct(gg.p)}</b> con la recomendada, y a <b style="color:var(--nar)">${pct(mm.p)}</b> con la última.`;
+    $('fq').innerHTML=`<p class="pregunta">${esc(u.pares[i][0])}</p><p class="frase">${frase}</p>
+      <div class="cols">${col('Antes de entrenar','',a,mx)}${col('Con la recomendada','g',gg,mx)}${col('Con la última','m',mm,mx)}</div>`;
+    for(const b of $('otras').children)b.setAttribute('aria-pressed',String(+b.dataset.i===i));
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const x of $('fq').querySelectorAll('.bar i'))x.style.width=x.dataset.w+'%';}));};
+  $('foco').innerHTML=`<h2 style="font-size:21px">Las palabras que más probablemente diría, antes y después</h2>
+    <div id="fq"></div>
+    <div class="otras" id="otras">${orden.map(i=>`<button type="button" data-i="${i}" aria-pressed="false"><span>${esc(u.pares[i][0])}</span><b style="color:${g['por pregunta'][i]>=1?'var(--verde)':'var(--nar)'}">${veces(g['por pregunta'][i])}</b></button>`).join('')}</div>
+    <p class="letra">«${veces(g.veces)}» quiere decir que el modelo le da ${coma(g.veces,1)} veces más chance a cada palabra de tus respuestas que antes de entrenar (promedio de las ${u.pares.length} preguntas). Fueron 10 pasos de entrenamiento con 4 textos de cada base, tasa 3e-6. Es un entrenamiento cortito: con temas que no se parecen a ninguna base la diferencia puede ser chica o salir al revés.</p>`;
+  $('otras').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ver(+b.dataset.i);});
+  $('foco').hidden=false;ver(orden[0]);
+  setTimeout(()=>$('abajo').scrollIntoView({behavior:QUIETO?'auto':'smooth',block:'start'}),600);};
+
+// ---------------- desplegar el modelo: las 4 fases reales que avisa el servidor
+const DF=[['pesos','Lee el modelo','Del disco a la memoria: 162 millones de números, en 12 capas.'],
+  ['brujula','Arma la brújula','Una forma fija de resumir cada empujón en 16.384 números.'],
+  ['flechas','Carga las 6 flechas','Las de las bases de datos, calculadas antes en una GPU.'],
+  ['gpu','Copia a la GPU','Una segunda copia en la GPU de la Mac, para entrenarla en vivo.']];
+const D={on:false,shown:0,t0:0,server:0,raf:null,listo:null};
+const MIN=QUIETO?0:1250;
+{ // la escena: disco, el modelo (12 capas), la brújula con 6 flechas y la GPU
+  const ns=(t,a)=>{const e=document.createElementNS(SVG,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
+  const g=$('dsvg');
+  g.append(ns('path',{d:'M45 112 v88 a55 16 0 0 0 110 0 v-88',fill:'#eef1f6',stroke:'#a3a9b5','stroke-width':2}),
+    ns('ellipse',{cx:100,cy:112,rx:55,ry:16,fill:'#fff',stroke:'#a3a9b5','stroke-width':2}));
+  const t1=ns('text',{x:100,y:250,'text-anchor':'middle'});t1.textContent='Disco';const t2=ns('text',{x:100,y:270,'text-anchor':'middle',class:'s'});t2.textContent='650 MB';
+  g.append(t1,t2);
+  D.anillo=ns('circle',{cx:360,cy:165,r:140,fill:'none',stroke:'#1238B8','stroke-width':3,'stroke-dasharray':'880','stroke-dashoffset':'880',transform:'rotate(-90 360 165)'});
+  g.append(D.anillo);
+  D.capas=[];for(let i=0;i<12;i++){const r=ns('rect',{x:300,y:262-i*18,width:120,height:13,rx:4,fill:'#eef1f6',stroke:'#d5dae3'});g.append(r);D.capas.push(r);}
+  const t3=ns('text',{x:360,y:52,'text-anchor':'middle'});t3.textContent='Pythia-160M';const t4=ns('text',{x:290,y:170,'text-anchor':'end',class:'s'});t4.textContent='12 capas';
+  g.append(t3,t4);
+  D.fl=[0,45,135,180,225,315].map(a=>{const e=ns('g',{transform:`rotate(${a} 360 165)`,opacity:0});
+    e.append(ns('line',{x1:360,y1:23,x2:360,y2:2,stroke:'#5a5f6b','stroke-width':4,'stroke-linecap':'round'}),ns('path',{d:'M352 6 L360 -8 L368 6 Z',fill:'#5a5f6b'}));g.append(e);return e;});
+  g.append(ns('rect',{x:560,y:95,width:130,height:150,rx:12,fill:'#fff',stroke:'#15171e','stroke-width':2}));
+  for(let i=0;i<6;i++)g.append(ns('line',{x1:548,y1:110+i*24,x2:560,y2:110+i*24,stroke:'#15171e','stroke-width':2}),ns('line',{x1:690,y1:110+i*24,x2:702,y2:110+i*24,stroke:'#15171e','stroke-width':2}));
+  D.gcapas=[];for(let i=0;i<12;i++){const r=ns('rect',{x:585,y:226-i*11,width:80,height:7,rx:3,fill:'#eef1f6'});g.append(r);D.gcapas.push(r);}
+  const t5=ns('text',{x:625,y:270,'text-anchor':'middle'});t5.textContent='GPU de la Mac';g.append(t5);
+  D.pts=[...Array(6)].map(()=>{const c=ns('circle',{r:4.5,fill:'#15171e',opacity:0});g.append(c);return c;});
+  $('dfases').innerHTML=DF.map(([k,t,d],i)=>`<li data-i="${i}"><b>${i+1}. ${t}</b>${d}</li>`).join('');
+}
+const dibujarD=now=>{
+  const el=now-D.t0;
+  if(D.server>D.shown&&el>=MIN&&D.shown<4){D.shown++;D.t0=now;}
+  const pr=i=>i<D.shown?1:i>D.shown?0:D.server>D.shown?Math.min(1,el/MIN):.9*Math.min(1,el/(MIN||1))+.08*(1-Math.exp(-Math.max(0,el-MIN)/1500));
+  const p=[0,1,2,3].map(pr);
+  D.capas.forEach((r,i)=>r.setAttribute('fill',p[0]*12>i+.5?'#15171e':'#eef1f6'));
+  D.anillo.setAttribute('stroke-dashoffset',(880*(1-p[1])).toFixed(1));
+  D.fl.forEach((e,i)=>e.setAttribute('opacity',Math.max(0,Math.min(1,p[2]*6-i)).toFixed(2)));
+  D.gcapas.forEach((r,i)=>r.setAttribute('fill',p[3]*12>i+.5?'#00684F':'#eef1f6'));
+  const via=D.shown===0?[155,300]:D.shown===3?[420,560]:null;   // números viajando
+  D.pts.forEach((c,i)=>{if(!via||QUIETO){c.setAttribute('opacity',0);return;}const f=((now/900)+i/6)%1;
+    c.setAttribute('cx',(via[0]+(via[1]-via[0])*f).toFixed(1));c.setAttribute('cy',(165+Math.sin(f*Math.PI*2+i)*10).toFixed(1));c.setAttribute('opacity',(Math.sin(f*Math.PI)).toFixed(2));});
+  for(const li of $('dfases').children){const i=+li.dataset.i;li.classList.toggle('on',i===D.shown&&D.shown<4);li.classList.toggle('ya',i<D.shown);}
+  if(D.shown>=4){if(!D.listo){D.listo=now;$('veloT').textContent='Pythia-160M desplegado';}
+    if(now-D.listo>(QUIETO?0:1100)){$('velo').hidden=true;D.on=false;return;}}
+  D.raf=requestAnimationFrame(dibujarD);};
+const abrirD=()=>{if(D.on)return;D.on=true;D.shown=0;D.server=0;D.t0=performance.now();D.listo=null;
+  $('veloT').textContent='Desplegando Pythia-160M';$('velo').hidden=false;D.raf=requestAnimationFrame(dibujarD);};
+const pintarModelo=e=>{
+  if(!('listo' in e)){$('estm').innerHTML='<span class="err">El servidor que está corriendo es una versión vieja: cortalo con Ctrl+C y volvé a correr uv run python demo/servidor.py</span>';return;}
+  $('desp').disabled=!!e.cargando||ocupado;
+  $('estm').innerHTML=e.cargando?'<span class="pt carga"></span>Desplegando…'
+    :e.error?`<span class="err">${esc(e.error)}</span>`
+    :e.listo?`<span class="pt"></span>Listo: ${Math.round(e.parametros/1e6)} millones de números, ${e.capas} capas`:'Sin desplegar';
+  if(D.on){D.server=e.cargando?Math.max(D.server,DF.findIndex(f=>f[0]===e.fase)):4;
+    if(e.error){$('velo').hidden=true;D.on=false;cancelAnimationFrame(D.raf);}}};
+const sondear=async()=>{for(;;){try{const e=await (await fetch('/api/estado')).json();pintarModelo(e);if(!e.cargando)return e;}catch(_){}
+  await new Promise(r=>setTimeout(r,200));}};
+$('desp').addEventListener('click',async()=>{if(ocupado)return;$('desp').disabled=true;reposo();abrirD();
+  const e=await (await fetch('/api/desplegar',{method:'POST'})).json();pintarModelo(e);await sondear();});
+
+elegirTema(0);reposo();
+fetch('/api/estado').then(r=>r.json()).then(e=>{if(e.cargando)abrirD();pintarModelo(e);return sondear();}).catch(()=>sondear());
 }
 </script>
 </body>
