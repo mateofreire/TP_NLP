@@ -5,3 +5,7 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 *.cache
+# scripts/figuras.py arma las 8; en el repo van solo las que usan el README y el notebook 8
+results/figuras/*
+!results/figuras/7_conclusion.png
+!results/figuras/8_epsilon.png

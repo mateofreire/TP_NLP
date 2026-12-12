@@ -6,7 +6,7 @@ existe en este repo y está probado; este documento no repite fórmulas que el c
 implementa, salvo las que definen un criterio. La bitácora `EXPERIMENTOS.md` registra, con
 fecha, cada decisión tomada antes de correr y cada resultado.
 
-**Resultado principal** (figura `figuras/7_conclusion.png`). Con pasos de entrenamiento chicos (tasa 1e-7), el producto interno
+**Resultado principal** (figura `results/figuras/7_conclusion.png`). Con pasos de entrenamiento chicos (tasa 1e-7), el producto interno
 entre la dirección que sigue Adam al entrenar con una tarea A (m/√v) y el gradiente de la
 respuesta de otra tarea B predice el orden de cuánto ayuda A a B: Spearman medio por tarea
 evaluada **0,63 en Pythia-160M y 0,65 en Pythia-410M**, contra 0,31–0,39 de una línea de base
@@ -397,12 +397,11 @@ Cada fila costó un experimento. Quien rehaga el trabajo debería evitarlas desd
 - `notebooks/`, numerados en orden de lectura: `1_h1_representatividad`, `2_h2_alineacion`,
   `3_h3_subdominios` (fase 1); `4_cambio_de_enfoque`, `5_cordura`, `6_entre_tareas`,
   `7_adam_y_trayectoria`, `8_hasta_donde_llega` (fases 2–6). Leen `results/` y corren sin GPU.
-- `figuras/`: figuras para el informe (`uv run python scripts/figuras.py`).
+- `results/figuras/`: figuras del informe (`uv run python scripts/figuras.py` las arma todas).
   `7_conclusion.png` resume el trabajo: cada predicción en cada régimen (1e-7, 1e-6 y 1e-5),
   con intervalos del 95% y la banda de lo que da el azar. Es la figura 1 del informe y la del
   final del notebook 8.
-- `informe/`: el informe (LaTeX, formato ACL; `informe/informe.pdf`).
-- `docs/poster/`: el póster A0 (`poster.pdf`; se arma con `docs/poster/construir.py`, que
-  verifica cada número contra `results/`).
+- `informe.pdf`: el informe (formato ACL), versión final.
+- `poster.pdf`: el póster A0, versión final.
 - `results/`: tablas, resúmenes y pérdidas por ejemplo de cada experimento.
 - `LITERATURA.md`: trabajos relacionados y caminos sin probar.

@@ -1,13 +1,12 @@
-"""TP de ingeniería, parte A: antes y después de seguir la recomendación del selector.
+"""TP de ingeniería: antes y después de seguir la recomendación del selector.
 
 Objetivo ARC-Easy → el selector recomienda entrenar con SciQ. Con las corridas de tasa 1e-6 del TP
 científico (sin GPU), compara pregunta por pregunta el modelo original y el entrenado con SciQ
-(semillas 0 y 1) en la mitad B de ARC-Easy, y muestra PubMedQA como costo. Criterios A1–A3 en
-INGENIERIA.md.
+(semillas 0 y 1) en la mitad de medición de ARC-Easy, y muestra PubMedQA como costo. Criterios en el notebook 10.
 
 Uso:
     python scripts/antes_despues.py     # escribe results/antes_despues/resumen.json
-                                        # y docs/antes_despues/index.html
+                                        # y results/antes_despues/index.html
 """
 import html
 import json
@@ -24,7 +23,7 @@ from src.tasks import load_task  # noqa: E402
 
 RUNS = ROOT / "results/h3t_lr1e-06/runs"
 OUT = ROOT / "results/antes_despues/resumen.json"
-PAGINA = ROOT / "docs/antes_despues/index.html"
+PAGINA = ROOT / "results/antes_despues/index.html"
 OBJETIVO, CANDIDATA, COSTO, SEMILLAS = "arc_easy", "sciq", "pubmedqa", (0, 1)
 NOMBRE = {"arc_easy": "ARC-Easy", "pubmedqa": "PubMedQA", "sciq": "SciQ"}
 
@@ -55,7 +54,7 @@ def analizar(tarea, orig, runs):
             "signos p": binomtest(sube, sube + baja, 0.5).pvalue,
             "cambio medio de p(correcta)": float((p1 - p0).mean()),
         }
-    # A2: solapamiento de las ganadas entre semillas contra el azar (hipergeométrica)
+    # criterio 2: solapamiento de las ganadas entre semillas contra el azar (hipergeométrica)
     errores = int((a0 == 0).sum())
     g0, g1 = ganadas[SEMILLAS[0]], ganadas[SEMILLAS[1]]
     k = len(g0 & g1)
@@ -69,10 +68,10 @@ def criterios(r):
     out = {}
     for s in SEMILLAS:
         d = r[f"semilla {s}"]
-        out[f"A1 semilla {s}"] = d["ganadas"] > d["perdidas"]
-        out[f"A1 se distingue del azar, semilla {s}"] = d["McNemar p"] < 0.05
-        out[f"A3 semilla {s}"] = d["p(correcta) sube"] > d["p(correcta) baja"] and d["signos p"] < 0.05
-    out["A2"] = r["solapamiento p"] < 0.05
+        out[f"criterio 1 semilla {s}"] = d["ganadas"] > d["perdidas"]
+        out[f"criterio 1 se distingue del azar, semilla {s}"] = d["McNemar p"] < 0.05
+        out[f"criterio 3 semilla {s}"] = d["p(correcta) sube"] > d["p(correcta) baja"] and d["signos p"] < 0.05
+    out["criterio 2"] = r["solapamiento p"] < 0.05
     return out
 
 
@@ -171,8 +170,8 @@ respuesta correcta. El color marca si la pregunta cambió de error a acierto o a
 <div class="lista"><div><h3 style="font-size:15px"><i class="mark" style="background:var(--gan)"></i><span id="tg"></span></h3><div id="lg"></div></div>
 <div><h3 style="font-size:15px"><i class="mark" style="background:var(--per)"></i><span id="tp"></span></h3><div id="lp"></div></div></div>
 <details><summary>Ver todos los números como tabla</summary><div id="tabla"></div></details>
-<p class="nota" style="margin-top:24px">Generado por <code>scripts/antes_despues.py</code>. Criterios declarados antes
-de mirar las preguntas en INGENIERIA.md (parte A).</p>
+<p class="nota" style="margin-top:24px">Generado por <code>scripts/antes_despues.py</code>. Criterios y análisis en el
+notebook 10.</p>
 </main><div id="tip"></div>
 <script>
 const D = __DATOS__;

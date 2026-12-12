@@ -1,9 +1,9 @@
-"""Página del selector de datos (TP de ingeniería, ver INGENIERIA.md). Sin GPU.
+"""Página del selector de datos (TP de ingeniería, ver el notebook 9). Sin GPU.
 
 Uso:
     python scripts/selector_pagina.py
 
-Arma docs/selector/index.html: un único archivo HTML, sin servidor ni dependencias, con los
+Arma results/selector/index.html: un único archivo HTML, sin servidor ni dependencias, con los
 datos incrustados. Para cada tarea objetivo muestra las candidatas ordenadas por la predicción
 (dirección de Adam con ε = 1e-3 o 1e-8) y, al lado, el efecto medido al entrenar con cada una
 (tasas 1e-7, 1e-6 y 1e-5, Pythia-160M). Incluye las candidatas y objetivos agregados con
@@ -18,7 +18,7 @@ import numpy as np  # noqa: E402
 
 from src import selector as S  # noqa: E402
 
-OUT = S.ROOT / "docs" / "selector" / "index.html"
+OUT = S.ROOT / "results" / "selector" / "index.html"
 
 
 def datos():
@@ -199,7 +199,7 @@ function dibujar() {
   const V = D.validacion[eps];
   $("val").innerHTML = `Con ε = ${eps}, eligiendo para cada una de las 10 tareas evaluadas la candidata con la predicción más alta: ` +
     ["1e-7", "1e-6", "1e-5"].map(r => `con tasa ${r} elige la mejor en ${V[r].mejor} y logra ${V[r].ganancia.toFixed(2).replace(".", ",")} de la ganancia posible`).join("; ") +
-    ` (1 = siempre la mejor, 0 = al azar). Detalle en INGENIERIA.md.`;
+    ` (1 = siempre la mejor, 0 = al azar). Detalle en el notebook 9.`;
 }
 ["obj", "eps", "reg"].forEach(id => $(id).onchange = dibujar);
 dibujar();

@@ -1,9 +1,9 @@
-"""Figuras para el informe, a partir de los resultados del repo. Sin GPU.
+"""Figuras del informe, a partir de los resultados del repo. Sin GPU.
 
 Uso:
     python scripts/figuras.py
 
-Salida en figuras/:
+Salida en results/figuras/ (en el repo están solo la 7 y la 8, que usan el README y el notebook 8):
     1_curvas.png          pérdida en SciQ y en texto general durante el entrenamiento, por tasa
     2_aprender_olvidar.png  cuánto mejora la tarea propia, cuánto empeora el texto general y aciertos
     3_matriz_efectos.png  efecto de entrenar con cada tarea sobre cada tarea (160M, tasa 1e-7)
@@ -13,7 +13,6 @@ Salida en figuras/:
     7_conclusion.png      resultado principal: cada predicción en cada régimen (1e-7, 1e-6 y 1e-5), con IC 95%
                           (bootstrap de preguntas evaluadas) y la banda del azar (misma figura que el notebook 8)
     8_epsilon.png         Spearman medio según el ε de la flecha de Adam, y ε = 1e-3 contra 1e-8 en otros regímenes
-Cada figura también sale en PDF y SVG vectoriales en figuras/vector/ (para el póster).
 """
 import json
 import sys
@@ -31,7 +30,7 @@ from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm  # noqa: E40
 from scripts.analyze_h3t import TRAIN, within_column_test  # noqa: E402
 from src.tasks import TASKS  # noqa: E402
 
-OUT = Path("figuras")
+OUT = Path("results/figuras")
 R = Path("results")
 # paleta de referencia (skill dataviz): categóricos en orden fijo, neutros y divergente azul-gris-rojo
 BLUE, ORANGE, AQUA, GRAY = "#2a78d6", "#eb6834", "#1baf7a", "#8a8984"
@@ -47,15 +46,9 @@ plt.rcParams.update({"font.size": 10, "axes.edgecolor": INK2, "axes.labelcolor":
                      "figure.facecolor": SURF, "axes.facecolor": SURF, "legend.frameon": False,
                      "lines.linewidth": 2, "savefig.dpi": 200, "savefig.bbox": "tight"})
 
-plt.rcParams.update({"pdf.fonttype": 42, "svg.fonttype": "none"})   # texto editable en los vectoriales
-
 
 def save(fig, name):
-    """PNG para el informe y la bitácora; PDF y SVG vectoriales (figuras/vector/) para imprimir el póster."""
     fig.savefig(OUT / f"{name}.png")
-    (OUT / "vector").mkdir(exist_ok=True)
-    for ext in ("pdf", "svg"):
-        fig.savefig(OUT / "vector" / f"{name}.{ext}")
 
 
 def lr_label(lr):

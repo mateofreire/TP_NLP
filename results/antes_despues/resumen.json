@@ -26,13 +26,13 @@
   "esperado por azar": 1.855072463768116,
   "solapamiento p": 5.8330235859697146e-18,
   "criterios": {
-   "A1 semilla 0": true,
-   "A1 se distingue del azar, semilla 0": false,
-   "A3 semilla 0": false,
-   "A1 semilla 1": true,
-   "A1 se distingue del azar, semilla 1": false,
-   "A3 semilla 1": false,
-   "A2": true
+   "criterio 1 semilla 0": true,
+   "criterio 1 se distingue del azar, semilla 0": false,
+   "criterio 3 semilla 0": false,
+   "criterio 1 semilla 1": true,
+   "criterio 1 se distingue del azar, semilla 1": false,
+   "criterio 3 semilla 1": false,
+   "criterio 2": true
   }
  },
  "pubmedqa": {

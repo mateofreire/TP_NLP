@@ -1993,3 +1993,13 @@ registrados.
   igual que el informe. El título del bloque 3 describe el daño ("entrenar con una tarea daña a
   casi todas") en vez de atribuir la falla de la predicción solo al olvido, como la discusión
   del informe.
+
+## Orden del repo con las versiones finales (2026-12-11)
+
+Sin experimentos nuevos ni números distintos. El informe y el póster quedan en la raíz
+(`informe.pdf`, `poster.pdf`), igual que el survey (`survey.pdf`), y se borran `informe/`, `docs/`, `figuras/` y `survey/` (las fuentes quedan en
+el historial de git). Las entradas anteriores de esta bitácora usan las rutas viejas. Ahora las
+figuras salen a `results/figuras/` y las páginas del TP de ingeniería a
+`results/selector/index.html` y `results/antes_despues/index.html`. En el informe, las mitades A y
+B de los ejemplos evaluados pasan a llamarse mitad de predicción y mitad de medición. También se borra
+`INGENIERIA.md`: sus criterios y resultados están en los notebooks 9 y 10.
