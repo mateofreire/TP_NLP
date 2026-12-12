@@ -1,4 +1,4 @@
-"""Aciertos por ejemplo (issue #4, punto de evaluación). Usa los conjuntos de task_sets_v3/.
+"""Aciertos por ejemplo (issue #4, punto de evaluación). Usa los conjuntos de tareas/v3/.
 
   * Opción múltiple (SciQ, ARC-Easy, PubMedQA, MedMCQA, AQuA, HellaSwag): se puntúa cada
     opción por la suma del log-prob de sus tokens después del prompt; acierta si la

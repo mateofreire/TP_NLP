@@ -6,7 +6,7 @@ Uso:
     python scripts/gate.py --analizar
 
 Entrena con el split de entrenamiento de la tarea (data/gate/, ver prepare_gate.py) y
-evalúa todas las tareas en la mitad B de task_sets_v3: pérdida (como H3) y aciertos.
+evalúa todas las tareas en la mitad B de tareas/v3/: pérdida (como H3) y aciertos.
 Guarda los pesos. Salida en results/gate/.
 """
 import argparse

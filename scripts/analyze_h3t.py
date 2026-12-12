@@ -4,7 +4,7 @@ Uso:
     python scripts/analyze_h3t.py [--out results/h3t_lr1e-07] [--pred results/h3t]
 
 E[A, B] = pérdida de B en el original − pérdida de B en el modelo entrenado con A
-(mitad B de task_sets_v3, solo la respuesta; promedio sobre ejemplos y semillas).
+(mitad B de tareas/v3/, solo la respuesta; promedio sobre ejemplos y semillas).
 Positivo = entrenar con A ayudó a B.
 
 Criterio principal: para cada tarea evaluada B, Spearman entre P[·, B] y E[·, B] sobre las

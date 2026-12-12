@@ -1,6 +1,6 @@
-"""Tareas, versión 3 (issue #4): mismos ejemplos que task_sets/, con opciones y aciertos.
+"""Tareas, versión 3 (issue #4): mismos ejemplos que tareas/v2/, con opciones y aciertos.
 
-Cambios respecto de task_sets/ (versión 2):
+Cambios respecto de tareas/v2/ (versión 2):
   * ARC-Easy y MedMCQA: se probó mostrar las opciones en el prompt (fmt_arc_v3,
     fmt_medmcqa_v3) y se descartó: en ARC baja los aciertos de 44,8% a 28,4% sobre las
     mismas preguntas (ver EXPERIMENTOS.md). Quedan con el prompt de la versión 2.
@@ -10,10 +10,10 @@ Cambios respecto de task_sets/ (versión 2):
     respuesta) y "correct" (índice de la correcta). GSM8K guarda "final" (el número
     después de ####). LAMBADA no necesita nada: el acierto es acertar la última palabra.
 
-Los ejemplos (ids y mitades A/B) son exactamente los de task_sets/: solo cambia el
+Los ejemplos (ids y mitades A/B) son exactamente los de tareas/v2/: solo cambia el
 formato. Los ejemplos resueltos del prompt se toman en el mismo orden que antes,
 salteando los ejemplos del conjunto; fuera de PubMedQA son los mismos que en la versión 2.
-Se guardan en task_sets_v3/.
+Se guardan en tareas/v3/.
 """
 import random
 import re
@@ -21,7 +21,7 @@ from pathlib import Path
 
 from src import tasks as T
 
-TASK_DIR_V3 = Path("task_sets_v3")
+TASK_DIR_V3 = Path("tareas/v3")
 MC = ["sciq", "arc_easy", "pubmedqa", "medmcqa", "aqua_rat", "hellaswag"]
 
 
@@ -70,7 +70,7 @@ def gsm8k_final(text):
 
 
 def build_v3(name, ds, old):
-    """ds: el split de HF de la versión 2. old: ejemplos de task_sets/<name>.jsonl."""
+    """ds: el split de HF de la versión 2. old: ejemplos de tareas/v2/<name>.jsonl."""
     fmt = FMT[name]
     used = {int(e["id"].rsplit("-", 1)[1]) for e in old}
     split = old[0]["id"].split("-")[-2]

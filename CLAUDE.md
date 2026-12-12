@@ -13,7 +13,7 @@ al entrenar? Todo está en español.
 3. [EXPERIMENTOS.md](EXPERIMENTOS.md): registro cronológico. Regla del proyecto: **antes de
    correr cada experimento se escribe ahí qué resultado cuenta como éxito**; los
    resultados se agregan después en una sección aparte, sin cambiar el criterio.
-4. [README.md](README.md): instalar y correr (`python -m tp_research run configs/<x>.yaml`).
+4. [README.md](README.md): instalar y correr (`python -m comandos run configs/<x>.yaml`).
 5. [SPEC.md](SPEC.md): receta de todo el trabajo (fases, configs, criterios, resultados y
    trampas conocidas).
 
@@ -62,7 +62,7 @@ ganancia en aciertos es de menos de un punto. La falla de MedMCQA en 410M queda 
 
 - `src/sketch.py`: gradientes comprimidos (CountSketch k = 16384, semilla 0, parámetros
   "body"). Lo usan H1, H2 y H3; no cambiarlo sin declarar.
-- `src/tasks.py`, `src/tareas_v3.py`, `task_sets_v3/`: las 10 tareas de evaluación
+- `src/tasks.py`, `src/tareas_v3.py`, `tareas/v3/`: las 10 tareas de evaluación
   (mitad A para gradientes, mitad B para medir efectos). v3 = prompts de v2 + campos para
   contar aciertos + PubMedQA con ejemplos yes/no/maybe.
 - `src/entrenamiento.py`: entrenamiento (AdamW 0,9/0,95, lote = 8 × acumulación, fp16,
@@ -91,7 +91,7 @@ ganancia en aciertos es de menos de un punto. La falla de MedMCQA en 410M queda 
   (el 3 escribe además `results/h3*/` y `results/h3_comparacion/`).
 - `scripts/*cordura*.py`: chequeos de cordura (`--out` elige la carpeta de resultados).
 - `gate.py --answer-only`: pérdida solo en la respuesta (`answer_labels` en `src/entrenamiento.py`).
-- `tp_research/`: el comando único. `configs/`: un archivo por experimento.
+- `comandos/`: el comando único. `configs/`: un archivo por experimento.
 - TP de ingeniería (criterios y resultados en los notebooks 9 y 10):
   `src/selector.py` (selector de datos), comandos `elegir` / `validar` / `agregar`,
   `scripts/selector_pagina.py` → `results/selector/index.html`, `scripts/verificar_selector.py`,
@@ -106,7 +106,7 @@ ganancia en aciertos es de menos de un punto. La falla de MedMCQA en 410M queda 
 
 ## Histórico (no usar para trabajo nuevo)
 
-- `task_sets_v1/`, `task_sets/` (v2): versiones anteriores de las tareas.
+- `tareas/v1/`, `tareas/v2/`: versiones anteriores de las tareas.
 - `src/h3.py`, `src/h3_segundo.py`, `src/h3_train.py`, `scripts/train_h3*.py`,
   `*_h3_segundo.py`, `*_h3_50m.py`: las tres H3 con subdominios.
 - Borrado en la limpieza del 2026-12-02 (queda en el historial de git): `PROPUESTA_ISSUE4.md`,

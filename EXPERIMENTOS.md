@@ -86,7 +86,7 @@ El resultado no cambia sin la corrección por confiabilidad ni incluyendo embedd
 con la alineación cruda (sin restar la dirección común) da 2 de 8.
 
 Resultados: `results/h2_primer_experimento/` (borrado el 2026-12-12, queda en el historial de
-git). Ejemplos usados: `task_sets_v1/`.
+git). Ejemplos usados: `tareas/v1/`.
 
 ### Diagnóstico (análisis posterior, exploratorio)
 
@@ -147,7 +147,7 @@ p = 0,020. Por eso se evalúa sobre **ejemplos nuevos**.
 Las tareas usan ejemplos que no se usaron en el primer experimento: otro split del
 dataset (SciQ, AQuA-RAT, MBPP) o el mismo split excluyendo los ya usados. HumanEval
 tiene solo 164 ejemplos y se reutiliza: queda como limitación. El origen de cada
-conjunto se registra en `task_sets/_info.json`.
+conjunto se registra en `tareas/v2/_info.json`.
 
 ### Lo que no cambia
 
@@ -786,7 +786,7 @@ aciertos.
 
 **Datos.**
 - Split de entrenamiento de SciQ (11.679 ejemplos), en el formato de evaluación de
-  `task_sets_v3` sin ejemplos resueltos: prompt + respuesta, separados por fin de texto y
+  `tareas/v3/` sin ejemplos resueltos: prompt + respuesta, separados por fin de texto y
   empaquetados en secuencias de 512.
 - Se descartan los que comparten un 13-grama con cualquier ejemplo de evaluación (289).
 - Quedan 2.194 secuencias para entrenar (~1,1M tokens) y 200 reservadas para la curva.
@@ -798,7 +798,7 @@ aciertos.
 - Se guardan los pesos.
 
 **Medición.**
-- Mitad B de `task_sets_v3` (250 preguntas de SciQ), aciertos por opción múltiple como en
+- Mitad B de `tareas/v3/` (250 preguntas de SciQ), aciertos por opción múltiple como en
   `src/aciertos.py`.
 - El original se evalúa igual, en la misma corrida.
 
@@ -832,7 +832,7 @@ p < 0,05 en un test de McNemar exacto (preguntas que uno acierta y el otro no).
   (28,4% → 24,4%, p = 0,23). Son muy pocos pasos para concluir algo.
 
 **Observaciones.**
-- Con las opciones visibles en el prompt (task_sets_v3), el original acierta 28,4% en
+- Con las opciones visibles en el prompt (tareas/v3/), el original acierta 28,4% en
   ARC-Easy y 24,8% en MedMCQA, casi azar (25%).
 - En el análisis exploratorio de H2 con los prompts de la versión 2 (sin opciones
   visibles), el mismo modelo acertaba 41% en ARC-Easy, aunque sobre otras preguntas.
@@ -864,7 +864,7 @@ p < 0,05 en un test de McNemar exacto (preguntas que uno acierta y el otro no).
 
 **Decisión (2026-11-19).**
 - ARC-Easy y MedMCQA vuelven al prompt de la versión 2, sin opciones visibles. En
-  `task_sets_v3/`, todas las tareas tienen el mismo prompt que en la versión 2 salvo
+  `tareas/v3/`, todas las tareas tienen el mismo prompt que en la versión 2 salvo
   PubMedQA (ejemplos resueltos yes, no, maybe).
 - Siguen agregados los campos para contar aciertos.
 - La condición del issue #4 sigue valiendo: SciQ no cambió de formato, y sus datos de
@@ -884,7 +884,7 @@ perjudica) entrenar con una tarea A a otra tarea B? Reemplaza a la H3 de subdomi
   AQuA-RAT y HellaSwag, con sus splits de práctica en Hugging Face. Datos:
   `scripts/prepare_h3t.py` -> `data/h3t/` (formato de evaluación sin ejemplos resueltos;
   se descartan ejemplos que comparten un 13-grama con cualquier pregunta evaluada).
-- Tareas evaluadas (10): las de siempre, mitad B de `task_sets_v3`.
+- Tareas evaluadas (10): las de siempre, mitad B de `tareas/v3/`.
 - Entrenamiento: mismo presupuesto para todas, 6582 secuencias de 512 tokens (≈ 3,37M
   tokens), tasa 1e-5, lote 64, calentamiento 200k tokens (lo elegido en el barrido),
   semillas 0 y 1. SciQ y GSM8K tienen menos datos (1694 y 1254 secuencias) y se recorren
@@ -896,7 +896,7 @@ perjudica) entrenar con una tarea A a otra tarea B? Reemplaza a la H3 de subdomi
 - Flecha de entrenamiento de A: gradiente de la pérdida de lenguaje en 500 secuencias de
   práctica de A reservadas (no se entrenan).
 - Flecha de evaluación de B: gradiente de la pérdida de la respuesta en la mitad A de
-  `task_sets_v3`.
+  `tareas/v3/`.
 - P[A, B] = producto interno de las dos, con el mismo CountSketch de H1/H2 (k = 16384,
   semilla 0, parámetros "body").
 

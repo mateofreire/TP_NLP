@@ -136,8 +136,8 @@ Se pueden leer en GitHub, con los resultados ya a la vista.
 Desde la terminal, con las dependencias ya instaladas:
 
 ```bash
-uv run python -m tp_research elegir --objetivo arc_easy      # con qué entrenar para mejorar en ARC-Easy
-uv run python -m tp_research validar                         # cuánto acierta el selector
+uv run python -m comandos elegir --objetivo arc_easy      # con qué entrenar para mejorar en ARC-Easy
+uv run python -m comandos validar                         # cuánto acierta el selector
 uv run python scripts/verificar_selector.py                  # chequea que la validación se reproduce
 ```
 
@@ -149,7 +149,7 @@ minutos en una Mac M4):
 
 ```bash
 uv run python scripts/ejemplo_arc_easy_train.py data/selector/arc_easy_train.jsonl
-uv run python -m tp_research agregar candidata arc_easy_train data/selector/arc_easy_train.jsonl
+uv run python -m comandos agregar candidata arc_easy_train data/selector/arc_easy_train.jsonl
 ```
 
 También hay dos páginas que se abren directo en el navegador, sin instalar nada (hay que
@@ -225,15 +225,21 @@ Cada experimento es un archivo en `configs/` que dice cada etapa: qué comando c
 archivos produce, si necesita GPU y cuánto tarda.
 
 ```bash
-uv run python -m tp_research lista
-uv run python -m tp_research run configs/gate.yaml               # reproduce las tablas desde lo ya calculado
-uv run python -m tp_research run configs/gate.yaml --no-cache    # recalcula todo
-uv run python -m tp_research run configs/gate.yaml --etapas tabla
+uv run python -m comandos lista
+uv run python -m comandos run configs/gate.yaml               # reproduce las tablas desde lo ya calculado
+uv run python -m comandos run configs/gate.yaml --no-cache    # recalcula todo
+uv run python -m comandos run configs/gate.yaml --etapas tabla
 ```
 
 **Sin `--no-cache`**, una etapa cuyos archivos ya existen no se vuelve a correr. Los resultados
-están en el repo (`results/`, `task_sets*/`), así que en una laptop el comando reproduce las
+están en el repo (`results/`, `tareas/`), así que en una laptop el comando reproduce las
 tablas en segundos.
+
+Hay dos excepciones, porque `data/` no está en el repo:
+
+- `cordura.yaml`, `cordura_mezcla.yaml` y `cordura_respuesta.yaml` empiezan por preparar los textos de
+  entrenamiento. Para usar solo lo ya calculado, agregar `--etapas analisis`.
+- `datos_h3_50m.yaml` solo baja datos, así que no tiene resultados guardados para mostrar.
 
 **Con `--no-cache`**, cada etapa se recalcula desde cero. Lo calculado antes se aparta (sufijo
 `.cache`) y al final se compara contra lo nuevo, con la tolerancia que declara el config:
@@ -297,7 +303,7 @@ Los kernels que se usaron en cada experimento están en `scripts/kaggle_*`.
 |---|---|---|
 | `demo/` | **Ingeniería** | la demo: servidor, página y los textos con los que entrena |
 | `src/selector.py` | **Ingeniería** | el selector de datos |
-| `tp_research/` (`elegir`, `validar`, `agregar`) | **Ingeniería** | los comandos del selector |
+| `comandos/` (`elegir`, `validar`, `agregar`) | **Ingeniería** | los comandos del selector |
 | `scripts/selector_pagina.py`, `antes_despues.py`, `verificar_selector.py`, `validar_v3.py`, `ejemplo_arc_easy_train.py` | **Ingeniería** | páginas, validación y ejemplo |
 | `results/selector/`, `results/antes_despues/` | **Ingeniería** | sus resultados y las dos páginas |
 | `notebooks/9_…` y `10_…` | **Ingeniería** | cómo se hizo |
@@ -305,9 +311,9 @@ Los kernels que se usaron en cada experimento están en `scripts/kaggle_*`.
 | `survey.pdf` | Científico | el survey (marco teórico e hipótesis iniciales) |
 | `notebooks/1_…` a `8_…` | Científico | la historia completa |
 | `EXPERIMENTOS.md`, `SPEC.md` | Científico | bitácora y receta |
-| `configs/`, `tp_research/` (`lista`, `run`) | Científico | un archivo por experimento y el comando que los corre |
+| `configs/`, `comandos/` (`lista`, `run`) | Científico | un archivo por experimento y el comando que los corre |
 | el resto de `src/`, `scripts/` y `results/` | Científico | código y resultados de los experimentos |
-| `task_sets_v3/` | Científico | las 10 tareas evaluadas (`task_sets/` y `task_sets_v1/` son versiones anteriores) |
+| `tareas/v3/` | Científico | las 10 tareas evaluadas (`tareas/v2/` y `tareas/v1/` son versiones anteriores) |
 
 El TP de ingeniería usa del científico el cálculo de gradientes (`src/sketch.py`), las flechas ya
 calculadas y los efectos medidos (`results/h3t*`).

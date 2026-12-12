@@ -2,8 +2,8 @@
 
 Mismas preguntas (mitad B de ARC-Easy y MedMCQA), mismas opciones y misma forma de
 puntuar (suma de log-probs del texto de cada opción). Lo único que cambia es el prompt:
-  * sin_opciones: prompt de task_sets/ (versión 2), que no muestra las opciones;
-  * con_opciones: prompt de task_sets_v3/, con "Options: A) … B) …".
+  * sin_opciones: prompt de tareas/v2/ (versión 2), que no muestra las opciones;
+  * con_opciones: prompt de tareas/v3/, con "Options: A) … B) …".
 
 Uso:
     python scripts/comparar_opciones.py [--pesos carpeta_de_un_modelo_entrenado ...]

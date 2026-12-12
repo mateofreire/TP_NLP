@@ -31,9 +31,9 @@ usada para elegir con qué tarea entrenar acierta la mejor en 7 de 10 casos.
   (versiones fijadas en `uv.lock`). Todo se corre desde la raíz del repo.
 - **Un comando por experimento.** Cada experimento es un archivo en `configs/`:
   ```bash
-  uv run python -m tp_research lista
-  uv run python -m tp_research run configs/<x>.yaml              # usa lo ya calculado
-  uv run python -m tp_research run configs/<x>.yaml --no-cache   # recalcula todo
+  uv run python -m comandos lista
+  uv run python -m comandos run configs/<x>.yaml              # usa lo ya calculado
+  uv run python -m comandos run configs/<x>.yaml --no-cache   # recalcula todo
   ```
   Sin `--no-cache`, una etapa cuyas salidas ya existen no se corre: como `results/` está en
   el repo, cada config reproduce sus tablas en segundos sin GPU. Con `--no-cache` se
@@ -65,7 +65,7 @@ usada para elegir con qué tarea entrenar acierta la mejor en 7 de 10 casos.
 
 ### 2.1 Tareas evaluadas (en el repo)
 
-`task_sets_v3/*.jsonl`: 10 tareas, hasta 500 ejemplos cada una, con campos `id, half,
+`tareas/v3/*.jsonl`: 10 tareas, hasta 500 ejemplos cada una, con campos `id, half,
 prompt, answer` y, en opción múltiple, `options` (no se muestran en el prompt) y `correct`.
 **Mitad A**: gradiente de evaluación de la tarea. **Mitad B**: medir efectos y aciertos.
 
@@ -86,7 +86,7 @@ Aciertos de opción múltiple: se puntúa cada opción por su log-probabilidad d
 aciertos + PubMedQA con ejemplos yes/no/maybe (`scripts/build_tareas_v3.py`, etapa
 `tareas_v3` de `configs/gate.yaml`). **No se muestran las opciones en el prompt** (ver §4.4).
 
-`task_sets/` (v2) y `task_sets_v1/` son las versiones de la fase 1.
+`tareas/v2/` y `tareas/v1/` son las versiones de la fase 1.
 
 ### 2.2 Datos de entrenamiento (no están en el repo: `data/` pesa GB)
 

@@ -11,18 +11,18 @@ Segundo experimento de H2 (ver EXPERIMENTOS.md):
     ejemplos resueltos, FIJOS para toda la tarea. Así el formato de la respuesta
     queda resuelto por el contexto y el gradiente refleja el contenido.
   * Ejemplos nuevos: se excluyen los ejemplos usados en el primer experimento
-    (task_sets_v1/), o se toma otro split del dataset, siempre que haya
+    (tareas/v1/), o se toma otro split del dataset, siempre que haya
     suficientes. Si no los hay (HumanEval), se reutilizan y queda registrado.
 
-Los conjuntos se guardan en task_sets/<tarea>.jsonl y SE COMMITEAN.
+Los conjuntos se guardan en tareas/v2/<tarea>.jsonl y SE COMMITEAN.
 """
 import json
 import random
 import re
 from pathlib import Path
 
-TASK_DIR = Path("task_sets")
-V1_DIR = Path("task_sets_v1")   # ejemplos del primer experimento (para excluirlos)
+TASK_DIR = Path("tareas/v2")
+V1_DIR = Path("tareas/v1")   # ejemplos del primer experimento (para excluirlos)
 N_SHOTS = 3
 MIN_FRESH = 100                 # mínimo de ejemplos nuevos para no reutilizar
 

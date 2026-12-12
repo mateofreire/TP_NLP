@@ -7,7 +7,7 @@ Arma results/selector/index.html: un único archivo HTML, sin servidor ni depend
 datos incrustados. Para cada tarea objetivo muestra las candidatas ordenadas por la predicción
 (dirección de Adam con ε = 1e-3 o 1e-8) y, al lado, el efecto medido al entrenar con cada una
 (tasas 1e-7, 1e-6 y 1e-5, Pythia-160M). Incluye las candidatas y objetivos agregados con
-`python -m tp_research agregar`.
+`python -m comandos agregar`.
 """
 import json
 import sys

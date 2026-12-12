@@ -8,7 +8,7 @@ Con el modelo original (Pythia-160M step143000) y el mismo CountSketch de H1/H2
   * flecha de entrenamiento de cada tarea A: gradiente de la pérdida de lenguaje (todos
     los tokens, como al entrenar) en las 500 secuencias de data/h3t/<A>_grad.npy;
   * flecha de evaluación de cada tarea B: gradiente de la pérdida solo sobre la respuesta,
-    en la mitad A de task_sets_v3 (la mitad B es la que se evalúa).
+    en la mitad A de tareas/v3/ (la mitad B es la que se evalúa).
 Predicción: P[A, B] = <flecha de entrenamiento de A, flecha de evaluación de B>. Por la
 expansión de primer orden, dar un paso en la dirección que baja la pérdida de A cambia
 la pérdida de B en proporción a ese producto (positivo = ayuda).

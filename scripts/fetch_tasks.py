@@ -1,15 +1,15 @@
-"""Descarga y formatea las 10 tareas a task_sets/<tarea>.jsonl.
+"""Descarga y formatea las 10 tareas a tareas/v2/<tarea>.jsonl.
 
 Uso:
     python scripts/fetch_tasks.py              # descarga las que falten
     python scripts/fetch_tasks.py --show       # solo muestra un ejemplo de cada una
 
 Segundo experimento de H2: requiere que los ejemplos del primer experimento
-estén en task_sets_v1/ (para excluirlos). Ver EXPERIMENTOS.md.
+estén en tareas/v1/ (para excluirlos). Ver EXPERIMENTOS.md.
 
 IMPORTANTE: revisá el ejemplo que imprime cada tarea. El prompt y la respuesta
 tienen que tener sentido; la pérdida se calcula solo sobre la respuesta.
-task_sets/ se commitea (son variables fijas del experimento).
+tareas/v2/ se commitea (son variables fijas del experimento).
 """
 import argparse
 import sys
@@ -40,7 +40,7 @@ if __name__ == "__main__":
 
     if not args.show and not V1_DIR.exists():
         print(f"AVISO: no existe {V1_DIR}/. No se van a excluir los ejemplos del primer "
-              f"experimento. Si ya lo corriste, mové task_sets/ a {V1_DIR}/ antes de seguir.")
+              f"experimento. Si ya lo corriste, mové tareas/v2/ a {V1_DIR}/ antes de seguir.")
     for name in args.only:
         path = TASK_DIR / f"{name}.jsonl"
         if not args.show and not path.exists():

@@ -15,8 +15,8 @@ tolerancia: 0.05
 etapas:
   - nombre: tareas_v3
     comando: python scripts/build_tareas_v3.py
-    salidas: [task_sets_v3/sciq.jsonl, task_sets_v3/arc_easy.jsonl, task_sets_v3/pubmedqa.jsonl, task_sets_v3/_info.json]
-    comparar: [task_sets_v3/sciq.jsonl, task_sets_v3/arc_easy.jsonl, task_sets_v3/pubmedqa.jsonl]
+    salidas: [tareas/v3/sciq.jsonl, tareas/v3/arc_easy.jsonl, tareas/v3/pubmedqa.jsonl, tareas/v3/_info.json]
+    comparar: [tareas/v3/sciq.jsonl, tareas/v3/arc_easy.jsonl, tareas/v3/pubmedqa.jsonl]
     minutos: 2
   - nombre: datos
     comando: python scripts/prepare_gate.py

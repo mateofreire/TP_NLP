@@ -1,5 +1,5 @@
 """Datos para la condición del issue #4: entrenar con ejemplos de la tarea (split de
-entrenamiento), en el mismo formato que la evaluación (task_sets_v3, sin ejemplos resueltos).
+entrenamiento), en el mismo formato que la evaluación (tareas/v3/, sin ejemplos resueltos).
 
 Uso:
     python scripts/prepare_gate.py

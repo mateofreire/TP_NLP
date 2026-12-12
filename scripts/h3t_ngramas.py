@@ -4,7 +4,7 @@ Uso:
     python scripts/h3t_ngramas.py
 
 P0[A, B] = proporción de las secuencias distintas de 4 tokens de la tarea B (mitad A de
-task_sets_v3; solo la pregunta y la respuesta, sin los ejemplos resueltos del prompt)
+tareas/v3/; solo la pregunta y la respuesta, sin los ejemplos resueltos del prompt)
 que aparecen al menos una vez en los datos de entrenamiento de A (data/h3t/<A>_train.npy).
 No usa el modelo ni gradientes: es contar coincidencias de texto.
 Salida: results/h3t/prediccion_ngramas.csv

@@ -3,7 +3,7 @@
 Uso:
     python scripts/analyze_cordura.py [--out results/cordura_respuesta]
 
-Para cada corrida, contra el original (mitad B de task_sets_v3 y texto reservado de los 4
+Para cada corrida, contra el original (mitad B de tareas/v3/ y texto reservado de los 4
 subdominios):
   * propia: cuánto bajó la pérdida de la tarea con la que se entrenó (positivo = mejoró);
   * texto: cuánto subió la pérdida en texto general (positivo = empeoró);

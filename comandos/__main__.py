@@ -1,21 +1,21 @@
 """Un comando por experimento (issue #4, reproducibilidad).
 
 Uso:
-    python -m tp_research lista
-    python -m tp_research run configs/gate.yaml               # usa lo ya calculado
-    python -m tp_research run configs/gate.yaml --no-cache    # recalcula todo
-    python -m tp_research run configs/gate.yaml --etapas original sciq
+    python -m comandos lista
+    python -m comandos run configs/gate.yaml               # usa lo ya calculado
+    python -m comandos run configs/gate.yaml --no-cache    # recalcula todo
+    python -m comandos run configs/gate.yaml --etapas original sciq
 
 Selector de datos (TP de ingeniería, ver el notebook 9):
-    python -m tp_research elegir --objetivo arc_easy [--eps 1e-3] [--regimen 1e-7]
-    python -m tp_research validar [--eps 1e-3]
-    python -m tp_research agregar objetivo <nombre> <archivo.jsonl>     # "prompt" y "answer"
-    python -m tp_research agregar candidata <nombre> <archivo.jsonl>    # "texto" (o "prompt" + "answer")
+    python -m comandos elegir --objetivo arc_easy [--eps 1e-3] [--regimen 1e-7]
+    python -m comandos validar [--eps 1e-3]
+    python -m comandos agregar objetivo <nombre> <archivo.jsonl>     # "prompt" y "answer"
+    python -m comandos agregar candidata <nombre> <archivo.jsonl>    # "texto" (o "prompt" + "answer")
 
 Cada experimento es un archivo en configs/ con sus etapas, en orden. Cada etapa es un
 comando del repo y la lista de archivos que produce:
   * Sin --no-cache, una etapa cuyas salidas ya existen no se corre ("cache"). Las salidas
-    que están en el repo (results/, task_sets*/) sirven de cache: con ellas el comando
+    que están en el repo (results/, tareas/) sirven de cache: con ellas el comando
     reproduce las tablas en segundos.
   * Con --no-cache, las salidas existentes se apartan (sufijo .cache), la etapa se corre
     de cero y, si la etapa declara `comparar`, se compara lo nuevo con lo apartado con la
@@ -178,7 +178,7 @@ def agregar(tipo, nombre, archivo, lotes):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(prog="python -m tp_research")
+    ap = argparse.ArgumentParser(prog="python -m comandos")
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run")
     r.add_argument("config")

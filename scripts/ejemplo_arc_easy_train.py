@@ -2,7 +2,7 @@
 
 Uso:
     python scripts/ejemplo_arc_easy_train.py data/selector/arc_easy_train.jsonl
-    python -m tp_research agregar candidata arc_easy_train data/selector/arc_easy_train.jsonl
+    python -m comandos agregar candidata arc_easy_train data/selector/arc_easy_train.jsonl
 
 El split train no se usó en el TP científico (las tareas usan test/validation); los textos que
 compartan 13-gramas con las tareas de evaluación se descartan al agregar la candidata.

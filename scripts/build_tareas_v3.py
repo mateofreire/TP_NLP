@@ -1,4 +1,4 @@
-"""Arma task_sets_v3/ desde task_sets/ (ver src/tareas_v3.py). Baja los datasets de HF.
+"""Arma tareas/v3/ desde tareas/v2/ (ver src/tareas_v3.py). Baja los datasets de HF.
 
 Uso:
     python scripts/build_tareas_v3.py
@@ -26,6 +26,6 @@ if __name__ == "__main__":
         same = sum(a["prompt"] == b["prompt"] for a, b in zip(new, old))
         if name in SAME_FORMAT:
             assert same == len(old), f"{name}: {same} de {len(old)} prompts iguales a la v2"
-        T.save_task(name, new, {"desde": "task_sets (v2)", "few-shot": n_shots, "n": len(new),
+        T.save_task(name, new, {"desde": "tareas/v2", "few-shot": n_shots, "n": len(new),
                                 "prompts iguales a v2": same}, task_dir=TASK_DIR_V3)
         print(f"{name}: {len(new)} ejemplos | {n_shots} resueltos | prompts iguales a v2: {same}", flush=True)
