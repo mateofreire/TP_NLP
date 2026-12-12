@@ -184,9 +184,18 @@ El trabajo completo está en **[informe.pdf](informe.pdf)** y resumido en **[pos
 
 Cuentan la historia completa, en orden, y se pueden leer en GitHub con los resultados ya a la vista.
 
-Para volver a correrlos no hace falta GPU: del 3 al 8 alcanza con los resultados guardados en
-`results/`. El 1 y el 2 necesitan además los gradientes de cada documento (`data/sketches/`), que pesan
-1 GB y no están en el repo; se recrean con los comandos que están al principio de cada notebook.
+**Los 10 notebooks se pueden ejecutar** en una laptop, sin GPU y sin bajar nada más que el repo:
+
+```bash
+uv sync --python 3.12      # una sola vez
+uv run jupyter lab notebooks
+```
+
+Leen los resultados guardados en `results/` y con eso rehacen las tablas, las figuras y los veredictos. Lo
+que no repiten es el cálculo de gradientes ni el entrenamiento, que se hicieron una vez y se pueden
+rehacer con los comandos de [Reproducir los experimentos](#reproducir-los-experimentos).
+
+La mayoría tarda segundos; el 6 tarda unos 3 minutos y el 8, unos 6.
 
 | # | Notebook | Qué cuenta |
 |---|---|---|
@@ -208,8 +217,7 @@ Para el detalle:
 ## Reproducir los experimentos
 
 Se instala igual que la demo (pasos 1 a 3 de [Correr la demo](#correr-la-demo)). Las versiones quedan
-fijadas en `uv.lock`; torch y transformers son las mismas que en Kaggle. Para abrir los notebooks:
-`uv run jupyter lab`.
+fijadas en `uv.lock`; torch y transformers son las mismas que en Kaggle.
 
 ### Un comando por experimento
 
